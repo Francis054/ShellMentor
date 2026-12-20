@@ -1,0 +1,138 @@
+slug: grc-vendor-risk-scoring
+module: grc
+title: "Kente Mutual Insurance: score the vendor questionnaires"
+level: intermediate
+lab: workbench
+minutes: 35
+order: 4
+summary: Score eight third-party security questionnaires against a weighted scoring sheet with grep, awk or python3, find the vendors that fail mandatory controls, the riskiest vendor and a data residency breach.
+brief_md: |
+  ## Situation
+  **Kente Mutual Insurance** (a fictional insurer in Accra) renews its supplier contracts in January. Before that, the third-party risk team sent every vendor a short security questionnaire. Eight answers came back as YAML files, and the Board Risk Committee wants a ranked list by Monday. The analyst who usually scores them is on leave, so the job is yours.
+
+  ## Your evidence (in `~/missions/grc-vendor-risk-scoring/`)
+  - `vendors/*.yaml`: one questionnaire per vendor. Each has `vendor_id`, `name`, `handles_personal_data`, `data_location` and an `answers:` block with one line per question (`  Q01: yes`).
+  - `scoring-sheet.csv`: for each question, its `weight`, whether it is `mandatory`, and the `pass_answer`.
+  - `data-residency-policy.md`: where vendors may keep personal data.
+
+  ## Method
+  - An answer **passes** only when it equals the question's `pass_answer`. Watch out: for one question the safe answer is `no`.
+  - An answer that is **missing** from the file, or is anything other than the pass answer (for example `unknown`), counts as a **fail**.
+  - **Risk score** of a vendor = the sum of the weights of the questions it fails. Higher is worse.
+  - A vendor **fails a mandatory control** when it fails at least one question marked `mandatory=yes`.
+
+  ## Tools you will use
+  - `grep -H` and `grep -L` over `vendors/*.yaml` to see who answered what, or who did not answer at all.
+  - `awk` to join the scoring sheet with the answers. Reading the CSV first into arrays (`NR==FNR`) and then the YAML files works well.
+  - A short `python3` script if you prefer: read the CSV with the `csv` module and split each `  Qxx: answer` line on `:`. (There is no YAML library in the workbench, but these files are simple enough to read line by line.)
+
+  ## Rules
+  Score exactly as described above. Do not edit the questionnaires or the scoring sheet.
+objectives:
+  - key: no_mfa_count
+    prompt: How many vendors answered no to Q01 (multi-factor authentication)?
+    answers: ["2"]
+    points: 10
+    hint: "grep for the exact line 'Q01: no' across vendors/*.yaml and count the files with -l."
+    teach: >-
+      Third-party risk management means checking that suppliers who touch your data protect it as well as you
+      would, because a breach at a vendor is still your breach. Questionnaires are the usual first step.
+      Multi-factor authentication (MFA) is one of the most important answers: without it, one phished password
+      opens the vendor's systems.
+    steps:
+      - say: >-
+          Look at one questionnaire to see the format: two spaces, the question ID, a colon and the answer.
+        run: cat vendors/v01-adinkra-cloud-hosting-ltd.yaml
+      - say: Show every vendor's answer to Q01. -H prints the file name in front of each match.
+        run: grep -H 'Q01:' vendors/*.yaml
+      - say: >-
+          List only the files where the answer is exactly no, and count them. -l prints each matching file
+          name once; ^ and $ anchor the start and end of the line so nothing else can match.
+        run: 'grep -l ''^  Q01: no$'' vendors/*.yaml | wc -l'
+    look_for: >-
+      The number printed by the last command. Type the number only.
+  - key: residency_vendor
+    prompt: Which vendor keeps personal data outside the approved locations? Give its vendor_id.
+    answers: ["V03", "Kakum Contact Centre Ltd", "Kakum Contact Centre"]
+    points: 10
+    hint: Only vendors with handles_personal_data set to yes are in scope. List their data_location and compare it with the approved list in the policy.
+    teach: >-
+      Data residency is where personal data is stored. Laws such as Ghana's Data Protection Act limit
+      transfers abroad, so a company's policy lists approved locations. The rule only applies to vendors that
+      handle personal data; a vendor without personal data may host anywhere. So you filter on that first,
+      then compare each location with the approved list.
+    steps:
+      - say: Read the approved locations in the policy.
+        run: grep -A3 'Approved locations' data-residency-policy.md
+      - say: >-
+          List the vendors that handle personal data, then show their data location. grep -l prints the
+          matching file names, and xargs passes those names to the second grep.
+        run: 'grep -l ''handles_personal_data: yes'' vendors/*.yaml | xargs grep -H ''data_location'''
+      - say: >-
+          Print the vendor_id of the file whose location is not on the approved list. Use that file name from
+          step 2.
+        run: grep -H 'vendor_id' vendors/<FILE>
+    look_for: >-
+      The value after vendor_id: in the last output. Type the vendor ID in the form VNN.
+  - key: mandatory_fail_count
+    prompt: How many vendors fail at least one mandatory control?
+    answers: ["4"]
+    points: 15
+    hint: There are four mandatory questions. Remember that Q08 passes on no, and that a vendor who left a mandatory question out has failed it. grep -L finds files that do not contain a line.
+    teach: >-
+      Mandatory controls are must-haves: failing even one can block a contract, whatever the total score. Two
+      traps: for one question (shared logins) the safe answer is no, so you must check against pass_answer,
+      not assume yes is good; and a question left out of the questionnaire is a fail, not a pass. grep -L
+      lists files that do not contain a line, which catches both wrong and missing answers.
+    steps:
+      - say: >-
+          List the mandatory questions and their pass answers. Column 4 is mandatory and column 5 is
+          pass_answer.
+        run: awk -F, '$4=="yes"' scoring-sheet.csv
+      - say: >-
+          For each mandatory question, list the files that do NOT have the passing line (grep -L). Then count
+          how many mandatory questions each vendor fails.
+        run: 'for q in ''Q01: yes'' ''Q02: yes'' ''Q04: yes'' ''Q08: no''; do grep -L "^  $q\$" vendors/*.yaml; done | sort | uniq -c'
+      - say: 'Count each vendor once: sort -u keeps one line per file.'
+        run: 'for q in ''Q01: yes'' ''Q02: yes'' ''Q04: yes'' ''Q08: no''; do grep -L "^  $q\$" vendors/*.yaml; done | sort -u | wc -l'
+    look_for: >-
+      The number printed by the last command: how many different vendors fail at least one mandatory question.
+      Type the number only.
+  - key: top_risk_vendor
+    prompt: Which vendor has the highest risk score? Give its vendor_id.
+    answers: ["V05", "Bosomtwe Analytics"]
+    points: 15
+    hint: The vendor with the most failed questions is not necessarily the riskiest; the weights matter. Loop over Q01 to Q10 for every vendor so that missing answers are counted too.
+    teach: >-
+      A weighted score reflects that some failures matter more than others: no MFA (weight 10) is far worse
+      than no background checks (weight 3). The risk score is the sum of the weights of every failed question,
+      so a vendor with fewer but heavier failures can rank above one with many small ones. Loop over every
+      question in the scoring sheet, so a missing answer counts as a fail.
+    steps:
+      - say: 'Read the scoring sheet: weight is column 3 and pass_answer column 5.'
+        run: column -s, -t < scoring-sheet.csv
+      - say: >-
+          Score every vendor. The first awk block stores each question's weight (w) and pass answer (p) from
+          the sheet, using split to cut the line on commas. The second block stores the vendor's answers (a).
+          END adds up the weight of every question whose answer is not the pass answer, including missing
+          ones.
+        run: for f in vendors/*.yaml; do awk 'NR==FNR {split($0,c,","); if (FNR>1) {w[c[1]]=c[3]; p[c[1]]=c[5]}; next} $1 ~ /^Q[0-9]+:$/ {a[substr($1,1,3)]=$2} END {for (q in w) if (a[q]!=p[q]) s+=w[q]; print s+0, FILENAME}' scoring-sheet.csv $f; done | sort -rn
+      - say: Print the vendor_id of the top file from step 2.
+        run: grep -H 'vendor_id' vendors/<TOP_FILE>
+    look_for: >-
+      The value after vendor_id: in the last output. Type the vendor ID in the form VNN.
+  - key: top_risk_score
+    prompt: What is that vendor's risk score?
+    answers: ["31"]
+    points: 15
+    hint: Add the weights of every question that vendor failed, checking each answer against pass_answer rather than assuming yes is good.
+    teach: >-
+      The score is what goes in front of the Board Risk Committee, so it must be exact. Check it by hand once:
+      list the vendor's answers next to the pass answers and add up the weights of the failures.
+    steps:
+      - say: Show the top vendor's answers (use the file from the previous question).
+        run: grep '^  Q' vendors/<TOP_FILE>
+      - say: Print the score of every vendor again; the top line is the one you need.
+        run: for f in vendors/*.yaml; do awk 'NR==FNR {split($0,c,","); if (FNR>1) {w[c[1]]=c[3]; p[c[1]]=c[5]}; next} $1 ~ /^Q[0-9]+:$/ {a[substr($1,1,3)]=$2} END {for (q in w) if (a[q]!=p[q]) s+=w[q]; print s+0, FILENAME}' scoring-sheet.csv $f; done | sort -rn | head -1
+    look_for: >-
+      The number at the start of the last output. Type the number only.

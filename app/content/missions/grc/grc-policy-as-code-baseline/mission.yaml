@@ -1,0 +1,165 @@
+slug: grc-policy-as-code-baseline
+module: grc
+title: "Tema Harbour Logistics: compliance as code across five servers"
+level: advanced
+lab: workbench
+minutes: 50
+order: 5
+summary: Turn a 12-control security baseline mapped to NIST CSF 2.0 functions into automated checks over five server snapshots and their TLS certificates, then report the compliance percentage, the worst host, the most-failed control and the weakest function.
+brief_md: |
+  ## Situation
+  **Tema Harbour Logistics** (a fictional port logistics company in Tema) must show its board, and a large shipping line customer, that its servers meet the company's security baseline. Last year someone checked each server by hand and it took a week. This year the CISO wants **compliance as code**: a script that reads configuration snapshots and scores every host against every control, so the check can be re-run after each fix.
+
+  The controls are mapped to the functions of the **NIST Cybersecurity Framework (CSF) 2.0** (Govern, Identify, Protect, Detect, Respond, Recover); this baseline covers four of them.
+
+  ## Your evidence (in `~/missions/grc-policy-as-code-baseline/`)
+  - `control-matrix.csv`: the 12 baseline controls: `control_id`, `csf_function`, `title`, `evidence_file` (relative to each host folder, except the inventory) and the `requirement`.
+  - `hosts/<hostname>/etc/...`: configuration snapshots of the five in-scope servers, including each server's TLS certificate in `etc/nginx/tls/server.crt`.
+  - `asset-inventory.csv`: the company's asset register.
+
+  ## Checking rules
+  - A line whose first non-space character is `#` is a comment and does not count.
+  - **sshd_config**: keywords are case-insensitive and, as in the real sshd, the **first** active occurrence of a keyword wins; later duplicates are ignored. If a keyword is absent, the default applies: `PermitRootLogin prohibit-password`, `PasswordAuthentication yes`, `MaxAuthTries 6`.
+  - **login.defs** and **pwquality.conf**: use the active setting; if it is missing, the control fails.
+  - **Audit rules**: the watched path must be exactly the one in the requirement (a watch on a different path does not count).
+  - **Certificates**: the audit date is **2026-12-01**.
+  - **Scope**: only the five hosts in `hosts/`. A check is one host against one control, so there are 5 × 12 = 60 checks.
+  - **Compliance %** = passed checks ÷ total checks × 100. A function's compliance % uses only the checks of the controls mapped to that function.
+
+  ## Tools you will use
+  - `grep -E` with `-v '^[[:space:]]*#'` to drop comments, and `awk` to compare numbers.
+  - `openssl x509 -in <file> -noout -enddate` and `openssl x509 -in <file> -noout -text | grep 'Public-Key'` to read certificates.
+  - A `bash` loop or, better, a `python3` script that loops over hosts × controls and writes one `host,control,PASS|FAIL` line per check, so you can count with `sort | uniq -c`. (`subprocess.run(["openssl", ...], capture_output=True, text=True)` calls openssl from python3.)
+
+  ## Rules
+  Read-only: do not edit the snapshots or the matrix. Score exactly by the rules above.
+objectives:
+  - key: expired_cert_host
+    prompt: Which host's TLS certificate had already expired on the audit date?
+    answers: ["thl-web01", "web01"]
+    points: 10
+    hint: "for c in hosts/*/etc/nginx/tls/server.crt; do echo \"$c $(openssl x509 -in \"$c\" -noout -enddate)\"; done"
+    teach: >-
+      A control baseline is the list of minimum settings every server must meet. Compliance as code means
+      checking that list with commands instead of by eye, so the check is exact and can be repeated after
+      every fix. A TLS certificate has a notAfter date; after it, browsers and partners refuse the connection,
+      and the audit counts it as a failed control. You compare each certificate's end date with the audit date
+      given in the brief, not with today.
+    steps:
+      - say: 'See which servers are in scope: one folder per host.'
+        run: ls hosts
+      - say: >-
+          Read one certificate's subject and end date. openssl x509 reads a certificate; -in names the file,
+          -noout stops it printing the encoded certificate, and -subject and -enddate print those two fields.
+          Use any host name from step 1.
+        run: openssl x509 -in hosts/<HOST>/etc/nginx/tls/server.crt -noout -subject -enddate
+      - say: Do the same for every host with a loop. hosts/* expands to every host folder.
+        run: for c in hosts/*/etc/nginx/tls/server.crt; do echo "$c $(openssl x509 -in $c -noout -enddate)"; done
+    look_for: >-
+      The line whose notAfter date is before the audit date (1 December 2026). The host name is the folder
+      name after hosts/ on that line. Type the host name.
+  - key: most_failed_control
+    prompt: Which control ID fails on the largest number of hosts?
+    answers: ["THL-BL-07"]
+    points: 15
+    hint: Commented-out rules do not count, and a watch on /etc/sudoers.d/ is not a watch on /etc/sudoers. Once you have one PASS/FAIL line per check, count the FAIL lines per control.
+    teach: >-
+      Scoring a baseline means running every control against every host (5 hosts x 12 controls = 60 checks)
+      and writing down each failure. Rules matter more than tools: commented lines do not count, in
+      sshd_config the first active line for a keyword wins, a missing SSH setting means the default applies,
+      and an audit watch must be on exactly the path in the requirement. The control that fails on the most
+      hosts usually points to a missing standard build step, so fixing it once fixes many servers.
+    steps:
+      - say: >-
+          SSH controls (THL-BL-01 to 03). awk reads each sshd_config and keeps the first value of each keyword
+          (r=="" means not set yet). A commented line starts with #, so its field 1 never equals the keyword.
+          tolower makes the keyword match case-insensitive. A missing value is treated by the default rules:
+          it fails all three. > fails.csv starts a fresh file.
+        run: for f in hosts/*/etc/ssh/sshd_config; do h=$(echo $f | cut -d/ -f2); awk -v h=$h 'tolower($1)=="permitrootlogin" && r=="" {r=$2} tolower($1)=="passwordauthentication" && p=="" {p=$2} tolower($1)=="maxauthtries" && m=="" {m=$2} END {if (r!="no") print h",THL-BL-01"; if (p!="no") print h",THL-BL-02"; if (m=="" || m>4) print h",THL-BL-03"}' $f; done > fails.csv
+      - say: >-
+          Password controls (THL-BL-04 and 05). Print a failure when PASS_MAX_DAYS is above 90 or minlen is
+          below 12. split(FILENAME,a,"/") cuts the file path on / so a[2] is the host name. >> adds to the end
+          of the file instead of replacing it.
+        run: awk '$1=="PASS_MAX_DAYS" && $2>90 {split(FILENAME,a,"/"); print a[2]",THL-BL-04"}' hosts/*/etc/login.defs >> fails.csv; awk -F= '$1 ~ /^ *minlen *$/ && $2+0 < 12 {split(FILENAME,a,"/"); print a[2]",THL-BL-05"}' hosts/*/etc/security/pwquality.conf >> fails.csv
+      - say: >-
+          Audit-rule controls. This reads each audit control's ID and watched path straight from
+          control-matrix.csv (the last word of the requirement), then checks every host for an active rule.
+          '^-w <path> ' needs the line to start with -w (so #-w does not count) and a space right after the
+          path (so /etc/sudoers.d/ does not count as /etc/sudoers).
+        run: awk -F, '$4 ~ /audit/ {n=split($5,w," "); print $1, w[n]}' control-matrix.csv | while read id path; do for h in $(ls hosts); do grep -q "^-w $path " hosts/$h/etc/audit/rules.d/audit.rules || echo $h,$id; done; done >> fails.csv
+      - say: >-
+          TLS, inventory and backup controls (THL-BL-08 to 12). For each host: an old protocol (TLSv1 or
+          TLSv1.1) on the active ssl_protocols line fails 08; a key smaller than 2048 bits fails 09; an end
+          date not after 2026-12-01 fails 10 (date -d turns the date into YYYY-MM-DD so it compares as text);
+          an empty owner (column 4 of the inventory) fails 11; no uncommented thl-backup line in cron.d fails
+          12.
+        run: 'for h in $(ls hosts); do c=hosts/$h/etc/nginx/tls/server.crt; grep ''^ *ssl_protocols'' hosts/$h/etc/nginx/conf.d/ssl.conf | grep -qE ''TLSv1(\.1)?[ ;]'' && echo $h,THL-BL-08; openssl x509 -in $c -noout -text | grep -qE ''Public-Key: \((2048|3072|4096) bit'' || echo $h,THL-BL-09; [ "$(date -d "$(openssl x509 -in $c -noout -enddate | cut -d= -f2)" +%F)" \> 2026-12-01 ] || echo $h,THL-BL-10; awk -F, -v h=$h ''$1==h && $4!=""'' asset-inventory.csv | grep -q . || echo $h,THL-BL-11; grep -qs ''^[^#]*/usr/local/bin/thl-backup'' hosts/$h/etc/cron.d/* || echo $h,THL-BL-12; done >> fails.csv'
+      - say: 'Count the failures per control: field 2 of fails.csv is the control ID.'
+        run: cut -d, -f2 fails.csv | sort | uniq -c | sort -rn
+    look_for: >-
+      The first line of the last output: the control ID with the biggest number of failing hosts. Type the
+      control ID in the form THL-BL-NN.
+  - key: worst_host
+    prompt: Which host fails the most controls?
+    answers: ["thl-app01", "app01"]
+    points: 15
+    hint: Settings that are missing from sshd_config are not automatically safe; apply the defaults given in the brief.
+    teach: >-
+      Counting failures per host shows which server is furthest from the baseline and should be fixed or
+      rebuilt first. A common audit mistake is to treat a missing setting as safe. sshd has built-in defaults
+      (password logins allowed, root login with a key allowed, 6 tries), so a setting that is not written down
+      is not the same as a setting that is secure. These questions share one file, fails.csv, with one
+      host,control line per failed check. If you have not built it yet, follow the steps of the question about
+      the most failed control first.
+    steps:
+      - say: Check that fails.csv exists and see its lines.
+        run: sort fails.csv
+      - say: 'Count the failures per host: field 1 is the host name.'
+        run: cut -d, -f1 fails.csv | sort | uniq -c | sort -rn
+    look_for: >-
+      The first line of the last output: the host with the most failed controls. Type the host name.
+  - key: compliance_pct
+    prompt: What is the overall compliance percentage across all 60 checks (a whole number)?
+    answer_regex: '^70(\.0+)?\s*%?$'
+    points: 20
+    hint: Check the traps one by one. In sshd_config the first occurrence wins, so a duplicate further down is ignored. PermitRootLogin prohibit-password is not exactly no. The inventory lists a host with an empty owner. A cron file whose only backup line is commented out does not schedule a backup.
+    teach: >-
+      Compliance % = passed checks / total checks x 100. It gives the board one number to track from year to
+      year. Passed checks are the total (60) minus the failures. Getting it right depends on every trap being
+      scored correctly, so re-check the rules in the brief if your number looks off. These questions share one
+      file, fails.csv, with one host,control line per failed check. If you have not built it yet, follow the
+      steps of the question about the most failed control first.
+    steps:
+      - say: 'Count the failed checks: one line in fails.csv per failure.'
+        run: wc -l < fails.csv
+      - say: >-
+          Let awk do the sum. In the END block, NR is the number of lines read, so 60-NR is the number of
+          passed checks.
+        run: awk 'END {print NR, "failed,", 60-NR, "passed,", (60-NR)*100/60 "%"}' fails.csv
+    look_for: >-
+      The percentage at the end of the last output. Type it as a whole number (the % sign is optional).
+  - key: weakest_function
+    prompt: Which NIST CSF 2.0 function has the lowest compliance percentage?
+    answers: ["Detect", "DE"]
+    points: 20
+    hint: Do not compare raw failure counts; functions have different numbers of controls. For each function divide its passed checks by its total checks (number of its controls × 5 hosts).
+    teach: >-
+      The NIST Cybersecurity Framework 2.0 groups controls into functions (Govern, Identify, Protect, Respond,
+      Recover and one more). Reporting compliance per function shows which kind of capability is weakest.
+      Functions have different numbers of controls, so compare percentages, not raw failure counts: each
+      function has (number of its controls x 5) checks. These questions share one file, fails.csv, with one
+      host,control line per failed check. If you have not built it yet, follow the steps of the question about
+      the most failed control first.
+    steps:
+      - say: >-
+          See how many controls each function has. Column 2 of the matrix is the function; tail -n +2 skips
+          the header line.
+        run: tail -n +2 control-matrix.csv | cut -d, -f2 | sort | uniq -c
+      - say: >-
+          Join fails.csv with the matrix. The first block stores each control's function (fn) and counts
+          controls per function (n). The second block counts failures per function (f). END prints: function,
+          total checks, failures, compliance %.
+        run: awk -F, 'NR==FNR {if (FNR>1) {fn[$1]=$2; n[$2]++}; next} {f[fn[$2]]++} END {for (x in n) print x, n[x]*5, f[x]+0, 100*(n[x]*5-f[x])/(n[x]*5)}' control-matrix.csv fails.csv | sort -k4 -n
+    look_for: >-
+      The first line of the last output: the function with the lowest compliance % (last column). Type the
+      function name.

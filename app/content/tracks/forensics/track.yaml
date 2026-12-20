@@ -1,0 +1,5 @@
+slug: forensics-foundations
+module: forensics
+title: Digital forensics foundations
+summary: Learn how to collect and preserve evidence so it stands up in court, acquire and verify images, build timelines, and analyse memory and Windows artefacts.
+order: 5

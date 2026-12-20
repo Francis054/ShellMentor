@@ -1,0 +1,149 @@
+# ShellMentor — base services. Run from app/docker:
+#   docker compose --env-file .env.dev -f docker-compose.yml -f docker-compose.dev.yml up -d
+name: dhgh
+
+x-django: &django
+  build:
+    context: ..
+    dockerfile: docker/django/Dockerfile
+  # dev: .env.dev; the local edition points this at ~/.shellmentor/shellmentor.env
+  env_file: ${SHELLMENTOR_ENV_FILE:-.env.dev}
+  # Lets the backend reach the host-ollama-bridge below (Ollama on this computer).
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_started }
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+
+  web:
+    <<: *django
+    environment:
+      RUN_MIGRATIONS: "1"
+
+  celery:
+    <<: *django
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "2"]
+
+  celery-beat:
+    <<: *django
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+
+  # Local models. Mounts the user's own model store so nothing is downloaded twice;
+  # runs as the host user so new downloads stay owned by them.
+  ollama:
+    image: ollama/ollama:latest
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      OLLAMA_MODELS: /models
+      HOME: /tmp
+      OLLAMA_KEEP_ALIVE: 10m
+    volumes: ["${OLLAMA_MODELS_DIR}:/models"]
+    restart: unless-stopped
+
+  # Bridges to the Ollama the user already runs on this computer (which listens on
+  # 127.0.0.1 only). Binds to the Docker bridge address, so it is reachable from
+  # containers but not from the LAN. Lets the app use the host's models directly.
+  host-ollama-bridge:
+    image: alpine/socat:latest
+    network_mode: host
+    command: ["TCP-LISTEN:${OLLAMA_BRIDGE_PORT:-11435},bind=${DOCKER_BRIDGE_IP:-172.17.0.1},fork,reuseaddr", "TCP:127.0.0.1:${HOST_OLLAMA_PORT:-11434}"]
+    restart: unless-stopped
+
+  # Same idea for LM Studio's server (127.0.0.1:1234 on the host).
+  host-lmstudio-bridge:
+    image: alpine/socat:latest
+    network_mode: host
+    command: ["TCP-LISTEN:${LMSTUDIO_BRIDGE_PORT:-11436},bind=${DOCKER_BRIDGE_IP:-172.17.0.1},fork,reuseaddr", "TCP:127.0.0.1:${HOST_LMSTUDIO_PORT:-1234}"]
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: ..
+      dockerfile: docker/nginx/Dockerfile
+      target: ${NGINX_TARGET:-prod}
+    ports: ["127.0.0.1:${HTTPS_PORT:-8443}:443"]
+    depends_on: [web, term-gateway]
+    restart: unless-stopped
+
+  # The only service that can start containers, and only through the proxy below.
+  sandbox-runner:
+    build:
+      context: ../sandbox_runner
+    environment:
+      SANDBOX_RUNNER_TOKEN: ${SANDBOX_RUNNER_TOKEN}
+      DOCKER_HOST_URL: http://docker-socket-proxy:2375
+      TOOLS_IMAGE: dhgh-tools:latest
+      WORKBENCH_IMAGE: dhgh-workbench:latest
+      LAB_NAMESPACE: ${LAB_NAMESPACE:-dhgh}
+    networks: [default, dockerapi]
+    depends_on: [docker-socket-proxy]
+    restart: unless-stopped
+
+  # Exposes only the container, network and image endpoints of the Docker API,
+  # on an internal network that nothing but the runner joins.
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    environment:
+      CONTAINERS: 1
+      EXEC: 1
+      NETWORKS: 1
+      IMAGES: 1
+      POST: 1
+      DELETE: 1
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [dockerapi]
+    restart: unless-stopped
+
+  # Browser terminals: WebSocket <-> docker exec in the learner's workbench, via
+  # the socket proxy only (it is never attached to a lab network).
+  term-gateway:
+    build:
+      context: ../term_gateway
+    environment:
+      TERM_TICKET_SECRET: ${TERM_TICKET_SECRET}
+      TERM_ALLOWED_ORIGINS: ${TERM_ALLOWED_ORIGINS:-https://localhost:8443}
+      DOCKER_HOST_URL: http://docker-socket-proxy:2375
+      LAB_NAMESPACE: ${LAB_NAMESPACE:-dhgh}
+    networks: [default, dockerapi]
+    depends_on: [docker-socket-proxy]
+    restart: unless-stopped
+
+  # Build-only: the learner's practice machine (all module tools + mission files).
+  workbench:
+    build:
+      context: ..
+      dockerfile: docker/workbench/Dockerfile
+    image: dhgh-workbench:latest
+    profiles: ["build"]
+
+  # Build-only: the tools image the runner starts for each lab step.
+  tools:
+    build:
+      context: tools
+    image: dhgh-tools:latest
+    profiles: ["build"]
+
+networks:
+  dockerapi:
+    internal: true
+
+volumes:
+  pgdata:

@@ -1,0 +1,11 @@
+control_id,framework,title,what_it_requires
+A.5.15,ISO/IEC 27001:2022,Access control,Rules to control physical and logical access based on business and security needs
+A.5.17,ISO/IEC 27001:2022,Authentication information,Allocate and manage passwords and other secrets; enforce good password practice
+A.5.18,ISO/IEC 27001:2022,Access rights,Provide review modify and remove access rights in line with policy
+A.5.33,ISO/IEC 27001:2022,Protection of records,Protect records from loss destruction falsification and unauthorised access; define retention periods and disposal according to legal and business requirements
+A.5.34,ISO/IEC 27001:2022,Privacy and protection of PII,Identify and meet requirements for privacy and the protection of personal data
+A.8.2,ISO/IEC 27001:2022,Privileged access rights,Restrict and manage the allocation and use of privileged (root/administrator) access
+A.8.5,ISO/IEC 27001:2022,Secure authentication,Use secure authentication technologies and procedures for systems and remote access
+A.8.9,ISO/IEC 27001:2022,Configuration management,Establish document implement monitor and review secure configurations
+A.8.13,ISO/IEC 27001:2022,Information backup,Keep and regularly test backup copies of information software and systems
+A.8.10,ISO/IEC 27001:2022,Information deletion,Delete information in systems and devices when it is no longer required

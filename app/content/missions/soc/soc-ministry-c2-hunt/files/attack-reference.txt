@@ -1,0 +1,13 @@
+MITRE ATT&CK quick reference (Enterprise, excerpt for this exercise)
+ID          Name
+T1059.001   Command and Scripting Interpreter: PowerShell
+T1071.001   Application Layer Protocol: Web Protocols
+T1105       Ingress Tool Transfer
+T1204.002   User Execution: Malicious File
+T1218.005   System Binary Proxy Execution: Mshta
+T1027       Obfuscated Files or Information
+T1053.005   Scheduled Task/Job: Scheduled Task
+T1547.001   Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder
+T1543.003   Create or Modify System Process: Windows Service
+T1566.002   Phishing: Spearphishing Link
+T1078       Valid Accounts

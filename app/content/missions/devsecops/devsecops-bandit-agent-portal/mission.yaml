@@ -1,0 +1,124 @@
+slug: devsecops-bandit-agent-portal
+module: devsecops
+title: "Nkabom MoMo agent portal: SAST before go-live"
+level: intermediate
+lab: workbench
+minutes: 35
+order: 2
+summary: Run the bandit static analyser over a Python web app used by mobile money agents, read its findings, and match each one to the line of code and the vulnerability class behind it.
+brief_md: |
+  ## Situation
+  **Nkabom Mobile Money** (fictional) wants to launch a new agent portal in Accra, Kumasi and Tamale next week. The change advisory board will not approve go-live until AppSec signs off a static analysis (SAST) report. The code is a small Flask app. You do not need Flask installed: SAST reads the source code without running it.
+
+  ## Your evidence
+  - `~/missions/devsecops-bandit-agent-portal/agent-portal/`: `app.py` and `reports.py`.
+
+  ## Tools you will use
+  - `bandit -r agent-portal` for a readable report. Each finding shows a test ID (such as `B105`), severity, confidence and `file:line`.
+  - `bandit -r agent-portal -f json -o /tmp/bandit.json` and then `jq` for counting, for example `jq '.results[] | {test_id, issue_severity, line_number}' /tmp/bandit.json`.
+  - `bandit -r agent-portal -lll` shows only HIGH-severity findings.
+  - `less` or `nl -ba app.py` to read the code around each line.
+
+  ## Rules
+  A SAST tool produces candidates, not verdicts. For each finding, read the code and decide whether it is real. You will fix nothing here; you are writing the findings for the developers.
+objectives:
+  - key: high_count
+    prompt: How many findings does bandit rate as HIGH severity?
+    answers: ["3"]
+    points: 10
+    hint: Use -lll, or count results whose issue_severity is "HIGH" in the JSON report.
+    teach: >-
+      SAST (static application security testing) reads source code without running it and flags risky
+      patterns. bandit is a SAST tool for Python. Every finding gets a severity (how bad it would be: LOW,
+      MEDIUM, HIGH) and a confidence (how sure bandit is). Teams usually triage the HIGH findings first, so
+      the first job is to count them.
+    steps:
+      - say: >-
+          Run bandit over the whole app folder. -r means recursive: scan every .py file inside the folder.
+          Scroll to "Run metrics" at the bottom to see totals by severity.
+        run: bandit -r agent-portal
+      - say: >-
+          Now show only the HIGH findings. -l raises the minimum severity one level each time, so -lll
+          keeps HIGH only. Count the ">> Issue" blocks, or read the total at the bottom.
+        run: bandit -r agent-portal -lll
+      - say: >-
+          To count them with a tool, save a JSON report (-f json is the format, -o the output file) and let
+          jq count the results whose issue_severity is HIGH.
+        run: "bandit -r agent-portal -f json -o /tmp/bandit.json; jq '[.results[] | select(.issue_severity == \"HIGH\")] | length' /tmp/bandit.json"
+    look_for: >-
+      In the first command, the "High:" number under "Total issues (by severity)". The last command prints
+      the same number on its own. Type the number only.
+  - key: sqli_test_id
+    prompt: Which bandit test ID flags the SQL injection in the customer search?
+    answers: ["B608"]
+    points: 10
+    hint: Look for the finding that mentions "SQL injection vector through string-based query construction".
+    teach: >-
+      SQL injection happens when user input is glued into an SQL string, so the input can change the query
+      itself. bandit spots this by looking for SQL keywords built with %, + or f-strings. Each bandit check
+      has a test ID: a letter B and three digits. Developers search and suppress findings by that ID, so you
+      must quote it in your report.
+    steps:
+      - say: List just the issue headers and their locations. grep -A4 also prints the 4 lines after each match; the last of them is the Location.
+        run: bandit -r agent-portal 2>/dev/null | grep -A4 '>> Issue'
+      - say: Keep only the finding about SQL. grep -i ignores upper and lower case.
+        run: bandit -r agent-portal 2>/dev/null | grep -i 'sql injection'
+    look_for: >-
+      The text inside the square brackets at the start of the line: [<TEST_ID>:hardcoded_sql_expressions].
+      Type only the ID part before the colon (B plus three digits).
+  - key: sqli_line
+    prompt: On which line of app.py is that SQL query built?
+    answers: ["35"]
+    points: 15
+    hint: The Location line (or line_number in JSON) of the SQL injection finding. Compare it with the safe, parameterised query in float_balance().
+    teach: >-
+      A finding is only useful when a developer can jump to the exact line. bandit prints a Location as
+      file:line:column. Always open the code to confirm: here the safe query in float_balance() uses a ?
+      placeholder and passes the value separately, while the dangerous one formats the input straight into
+      the SQL text with %.
+    steps:
+      - say: Print the SQL injection finding together with the lines after it. The Location line gives file:line:column.
+        run: bandit -r agent-portal 2>/dev/null | grep -A4 -i 'sql injection'
+      - say: >-
+          Confirm in the code. nl -ba numbers every line (even blank ones), and grep shows only the lines that
+          talk to the database, so you can compare the safe and the unsafe query.
+        run: nl -ba agent-portal/app.py | grep -iE 'select|execute'
+    look_for: >-
+      In "Location: agent-portal/app.py:<LINE>:<COLUMN>", the middle number is the line. In the nl output it is
+      the line where the query string is built with % msisdn. Type the line number only.
+  - key: cmdi_test_id
+    prompt: Which test ID flags the command injection risk in the /tools/ping route?
+    answers: ["B602"]
+    points: 15
+    hint: The route builds a shell command from user input and runs it with shell=True through subprocess.
+    teach: >-
+      Command injection happens when user input ends up in a shell command. With shell=True, Python hands the
+      whole string to /bin/sh, so a value like "8.8.8.8; cat /etc/passwd" runs a second command. bandit has a
+      family of subprocess checks (IDs starting with B60); the one you want is about shell=True.
+    steps:
+      - say: Look at the ping route in the code first. You will see the host parameter added to a command string.
+        run: grep -n -A4 'tools/ping' agent-portal/app.py
+      - say: Find the bandit finding that mentions shell=True.
+        run: bandit -r agent-portal 2>/dev/null | grep -A4 'shell=True'
+    look_for: >-
+      The ID in square brackets before ":subprocess_popen_with_shell_equals_true". Check that its Location
+      line points at the line you saw in step 1. Type only the ID (B plus three digits).
+  - key: hardcoded_password_location
+    prompt: Bandit found a hard-coded password. Give its location as file:line (for example app.py:12).
+    answers: ["reports.py:7", "agent-portal/reports.py:7"]
+    points: 15
+    hint: Hard-coded password tests are B105, B106 and B107. Read the Location of that finding.
+    teach: >-
+      A password written in the source code ends up in git, in backups and on every developer laptop. bandit
+      checks for this with B105 (password in a string), B106 (in a function argument) and B107 (as a default
+      argument). The finding's Location tells the developer where to remove it.
+    steps:
+      - say: >-
+          Look for password-like names in the code yourself first. grep -n shows line numbers and -i ignores
+          case.
+        run: grep -n -i 'password' agent-portal/*.py
+      - say: Now search the bandit report for the hard-coded password finding and the lines after it, where its Location is.
+        run: bandit -r agent-portal 2>/dev/null | grep -A4 'hardcoded_password'
+    look_for: >-
+      The Location line: agent-portal/<FILE>:<LINE>:<COLUMN>. Type the file name and the line number joined by
+      a colon, without the column, for example name.py:12.

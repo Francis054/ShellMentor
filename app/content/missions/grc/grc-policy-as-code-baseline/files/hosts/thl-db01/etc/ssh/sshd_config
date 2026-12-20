@@ -1,0 +1,12 @@
+# sshd_config for thl-db01 (managed by hand, see change ticket)
+Port 22
+#PermitRootLogin yes
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+#PasswordAuthentication yes
+PasswordAuthentication no
+#MaxAuthTries 6
+MaxAuthTries 3
+X11Forwarding no
+UsePAM yes
+Subsystem sftp /usr/lib/openssh/sftp-server

@@ -1,0 +1,133 @@
+slug: forensics-pcap-dns-exfil
+module: forensics
+title: "Akoma Bank: a password in clear text and data leaking through DNS"
+level: intermediate
+lab: workbench
+minutes: 40
+order: 2
+summary: Analyse a packet capture from a bank branch with tshark. Find a password sent over plain HTTP, then spot and decode data being smuggled out inside DNS queries.
+brief_md: |
+  ## Situation
+  **Akoma Bank** (fictional) has a branch at Adum, Kumasi. Its network team noticed a spike in DNS traffic from one workstation and captured a few minutes of branch traffic on the core switch's mirror port. The DFIR lead wants answers before the 10:00 call with the Bank's information security officer.
+
+  ## Your evidence
+  - `~/missions/forensics-pcap-dns-exfil/capture.pcap`: the packet capture (libpcap format). The branch DNS resolver is `10.10.1.2`, the HR intranet is `10.10.1.10`.
+
+  ## Tools you will use
+  - `tshark -r capture.pcap` to read the capture. Useful options:
+    - `-Y 'http.request'` (display filter) and `-T fields -e ip.src -e http.host -e urlencoded-form.value` to print chosen fields;
+    - `-Y 'dns.flags.response == 0'` for DNS queries only, with `-e dns.qry.name`;
+    - `-q -z http,tree` or `-q -z conv,ip` for statistics.
+  - `sort`, `uniq -c`, `awk`, `cut` to group results, and `xxd -r -p` to turn hex back into text.
+  - `tcpdump -nr capture.pcap` gives a quick one-line-per-packet view.
+
+  ## Rules
+  Treat the capture as evidence: do not modify it. Record the commands you used.
+objectives:
+  - key: leaked_password
+    prompt: A user logged in to the HR intranet over plain HTTP. What password did they send?
+    answers: ["Akwaaba@2026!"]
+    points: 15
+    hint: Filter on http.request.method == "POST" and print the form fields. tshark decodes URL encoding (%40 is @, %21 is !) if you use urlencoded-form.value.
+    teach: >-
+      Plain HTTP sends everything as readable text, including the username and password typed into a login
+      form. Anyone who can capture the traffic can read them. Login forms are usually sent with the POST
+      method, and tshark can show the form fields for you, already decoded.
+    steps:
+      - say: >-
+          List every HTTP request. -r reads the capture file, -Y applies a display filter, and -T fields with
+          -e prints only the fields you name.
+        run: 'tshark -r capture.pcap -Y ''http.request'' -T fields -e ip.src -e http.request.method -e http.host -e http.request.uri'
+      - say: >-
+          Show the form fields of the POST request. urlencoded-form.key prints the field names and urlencoded-
+          form.value prints what was typed, in the same order.
+        run: 'tshark -r capture.pcap -Y ''http.request.method == "POST"'' -T fields -e urlencoded-form.key -e urlencoded-form.value'
+    look_for: >-
+      Two columns: the names (separated by commas) and the values (in the same order). Find where
+      "password" is in the list of names, and take the value in the same position. Type it exactly,
+      including symbols.
+  - key: exfil_domain
+    prompt: Which registered domain (two labels, like example.org) is being used to smuggle data out in DNS queries?
+    answers: ["sync-telemetry.example"]
+    points: 15
+    hint: List all DNS query names, then look for ones with long, random-looking labels in front of the same parent domain.
+    teach: >-
+      DNS tunnelling hides data inside domain names. The infected computer asks for names like <chunk-of-
+      data>.attacker-domain, and the attacker's DNS server writes the chunks down. Normal names repeat
+      (the same site asked for again and again); tunnelling names are each different, long and random-
+      looking, but they all end in the same parent domain.
+    steps:
+      - say: >-
+          List only DNS queries (dns.flags.response == 0 means "not a response") and print the name that was
+          asked for.
+        run: 'tshark -r capture.pcap -Y ''dns.flags.response == 0'' -T fields -e dns.qry.name | head -20'
+      - say: >-
+          Count how often each name was asked for. Normal sites show high counts; odd names show up once each.
+        run: 'tshark -r capture.pcap -Y ''dns.flags.response == 0'' -T fields -e dns.qry.name | sort | uniq -c | sort -rn'
+    look_for: >-
+      The group of names asked for only once each, which start with a number and a block of hex
+      characters. Look at how they all end: type only the last two labels (for example name.tld), not the
+      random part in front.
+  - key: exfil_host
+    prompt: Which internal IP address sent those suspicious DNS queries?
+    answers: ["10.10.5.41"]
+    points: 10
+    hint: Add -e ip.src to the DNS query listing and filter on the domain with dns.qry.name contains "...".
+    teach: >-
+      Once you know the bad domain, the next question is which machine is infected. Every DNS query has a
+      source IP address: the computer that asked. That is the one to isolate and examine.
+    steps:
+      - say: >-
+          Add the source address (-e ip.src) and keep only queries for the domain you found. && joins two
+          filter conditions; "contains" matches part of the name.
+        run: 'tshark -r capture.pcap -Y ''dns.flags.response == 0 && dns.qry.name contains "<DOMAIN>"'' -T fields -e ip.src -e dns.qry.name | head -5'
+      - say: >-
+          Print just the source addresses, with duplicates removed by sort -u.
+        run: 'tshark -r capture.pcap -Y ''dns.flags.response == 0 && dns.qry.name contains "<DOMAIN>"'' -T fields -e ip.src | sort -u'
+    look_for: >-
+      The single IP address printed. It is an internal address (not the DNS resolver). Type just the IP
+      address.
+  - key: exfil_query_count
+    prompt: How many DNS queries (not responses) were sent to that domain?
+    answers: ["11"]
+    points: 10
+    hint: Combine dns.flags.response == 0 with a dns.qry.name filter and count the lines with wc -l.
+    teach: >-
+      Counting the queries tells you how much was sent and helps you check later that you have every chunk
+      of the hidden message. Only count queries (requests from the computer), not the responses that come
+      back from the DNS server.
+    steps:
+      - say: >-
+          List the query names for the domain you found, one per line.
+        run: 'tshark -r capture.pcap -Y ''dns.flags.response == 0 && dns.qry.name contains "<DOMAIN>"'' -T fields -e dns.qry.name'
+      - say: >-
+          Count those lines with wc -l (count lines).
+        run: 'tshark -r capture.pcap -Y ''dns.flags.response == 0 && dns.qry.name contains "<DOMAIN>"'' -T fields -e dns.qry.name | wc -l'
+    look_for: >-
+      The number printed by wc -l. Type the number only.
+  - key: exfil_flag
+    prompt: Each query carries a sequence number and a chunk of hex. Put the chunks in order, decode them and give the flag (DHGH{...}).
+    answers: ["DHGH{dns_tunn3l_sp0tted}"]
+    points: 25
+    hint: Names look like N.HEX.domain. Sort by N numerically (sort -t. -k1,1n), keep the second label, join them with tr -d '\n', then decode with xxd -r -p.
+    teach: >-
+      Each tunnelled name looks like N.HEX.domain. N is a sequence number so the attacker can put the
+      chunks back in order, and HEX is a piece of data written in hexadecimal (two characters per byte).
+      To read it, sort by the number, keep the hex part, glue the pieces together and turn the hex back
+      into text.
+    steps:
+      - say: >-
+          Sort the query names by their sequence number. -t. splits on dots and -k1,1n sorts by the first part
+          as a number (so 10 comes after 9, not after 1).
+        run: 'tshark -r capture.pcap -Y ''dns.flags.response == 0 && dns.qry.name contains "<DOMAIN>"'' -T fields -e dns.qry.name | sort -t. -k1,1n'
+      - say: >-
+          Keep only the hex part (field 2 when split on dots) with cut -d. -f2, and join all lines into one
+          with tr -d '\n' (delete line breaks).
+        run: 'tshark -r capture.pcap -Y ''dns.flags.response == 0 && dns.qry.name contains "<DOMAIN>"'' -T fields -e dns.qry.name | sort -t. -k1,1n | cut -d. -f2 | tr -d ''\n'''
+      - say: >-
+          Turn the hex back into text with xxd -r -p (-r reverse, -p plain hex). echo adds a line break at the
+          end.
+        run: 'tshark -r capture.pcap -Y ''dns.flags.response == 0 && dns.qry.name contains "<DOMAIN>"'' -T fields -e dns.qry.name | sort -t. -k1,1n | cut -d. -f2 | tr -d ''\n'' | xxd -r -p; echo'
+    look_for: >-
+      The decoded text is a list of name=value pairs separated by semicolons. The flag is the part that
+      starts with DHGH{ and ends with }. Type it all, including DHGH{ and }.

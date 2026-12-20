@@ -1,0 +1,59 @@
+username,employee_id,display_name,enabled,groups,created,last_logon
+abena.agbeko,E1021,Abena Agbeko,yes,Staff;HR-Users,2022-12-08,2026-11-20
+abena.ofori,E1068,Abena Ofori,yes,Staff;Compliance-Readers,2020-11-03,2026-03-30
+abena.quaye,E1028,Abena Quaye,yes,Staff;Compliance-Readers,2019-03-02,2026-11-19
+adwoa.adjei,E1025,Adwoa Adjei,yes,Staff;Compliance-Readers,2023-08-07,2026-11-24
+afua.amegashie,E1075,Afua Amegashie,yes,Staff;Teller-Users,2018-04-21,2026-11-12
+afua.badu,E1053,Afua Badu,yes,Staff;CS-Agents,2022-06-01,2026-11-21
+afua.gbedemah,E1067,Afua Gbedemah,yes,Staff;Teller-Users,2024-10-02,2026-11-27
+afua.lartey,E1047,Afua Lartey,yes,Staff;Teller-Users,2023-03-27,2026-11-11
+afua.tetteh,E1045,Afua Tetteh,yes,Staff;CS-Agents,2020-02-03,2026-11-28
+akosua.darko,E1055,Akosua Darko,yes,Staff;Teller-Users,2021-09-22,2026-02-17
+akosua.kpodo,E1011,Akosua Kpodo,yes,Staff;Loans-Officers,2022-10-28,2026-11-22
+akua.adjei,E1080,Akua Adjei,yes,Staff;Compliance-Readers,2021-12-14,2026-11-13
+akua.kumi,E1016,Akua Kumi,yes,Staff;Compliance-Readers,2024-01-12,2026-11-10
+ama.owusu,E1012,Ama Owusu,yes,Staff;Savings-Users,2017-06-21,2026-03-11
+araba.kumi,E1001,Araba Kumi,yes,Staff;Compliance-Readers,2023-06-09,2026-11-21
+ato.agbeko,E1013,Ato Agbeko,yes,Staff;HR-Users,2020-05-21,2026-11-19
+ato.tetteh,E1042,Ato Tetteh,yes,Staff;Savings-Users,2021-03-08,2026-11-27
+baaba.acquah,E1056,Baaba Acquah,yes,Staff;CS-Agents,2018-12-04,2026-11-27
+baaba.kumi,E1048,Baaba Kumi,yes,Staff;CS-Agents,2024-10-14,2026-11-10
+delali.tagoe,E1022,Delali Tagoe,yes,Staff;Teller-Users,2020-10-21,2026-11-17
+dzifa.ansah,E1030,Dzifa Ansah,yes,Staff;Finance-Users,2024-01-17,2026-11-25
+dzifa.yeboah,E1046,Dzifa Yeboah,yes,Staff;Finance-Users,2021-04-26,2026-11-13
+edem.agbeko,E1064,Edem Agbeko,yes,Staff;Compliance-Readers,2022-08-25,2026-11-16
+edem.kumi,E1002,Edem Kumi,yes,Staff;Finance-Users,2018-05-28,2026-11-21
+efua.amoah,E1073,Efua Amoah,yes,Staff;HR-Users,2022-01-04,2026-11-16
+efua.asante,E1033,Efua Asante,yes,Staff;Loans-Officers,2018-05-01,2025-07-31
+efua.frimpong,E1015,Efua Frimpong,yes,Staff;Savings-Users,2023-05-01,2026-11-12
+efua.kumi,E1059,Efua Kumi,yes,Staff;Teller-Users,2023-11-23,2026-11-25
+efua.yeboah,E1004,Efua Yeboah,yes,Staff;Savings-Users,2020-02-25,2026-11-18
+ekow.frimpong,E1038,Ekow Frimpong,yes,Staff;Finance-Users,2019-06-13,2026-11-24
+elikem.kpodo,E1014,Elikem Kpodo,yes,Staff;IT-Ops,2019-06-21,2026-11-30
+fiifi.tetteh,E1999,Fiifi Tetteh,yes,Staff;IT-Ops;VPN-Users,2024-10-02,2026-11-29
+kofi.mensah,E1027,Kofi Mensah,yes,Staff;IT-Ops;Domain Admins,2023-01-09,2025-11-27
+kofi.sarpong,E1008,Kofi Sarpong,yes,Staff;Savings-Users,2021-03-16,2026-11-15
+kojo.amegashie,E1019,Kojo Amegashie,yes,Staff;Loans-Officers,2022-09-07,2026-11-23
+kojo.yeboah,E1034,Kojo Yeboah,yes,Staff;HR-Users,2020-01-11,2026-11-10
+kwabena.quaye,E1044,Kwabena Quaye,yes,Staff;Savings-Users,2024-06-08,2026-11-25
+kwaku.adjei,E1057,Kwaku Adjei,yes,Staff;IT-Ops,2020-11-22,2026-11-30
+kwaku.kpodo,E1050,Kwaku Kpodo,yes,Staff;Loans-Officers,2022-02-11,2026-11-26
+kwaku.quaye,E1020,Kwaku Quaye,yes,Staff;Loans-Officers,2019-12-14,2026-11-20
+kweku.badu,E1029,Kweku Badu,yes,Staff;CS-Agents,2021-08-14,2026-11-25
+kweku.nkansah,E1024,Kweku Nkansah,yes,Staff;Savings-Users,2021-10-09,2026-11-17
+kwesi.appiah,E1060,Kwesi Appiah,no,Staff;CS-Agents,2022-09-02,2026-05-21
+mawuli.agbeko,E1066,Mawuli Agbeko,yes,Staff;Loans-Officers,2019-12-18,2026-11-27
+mawuli.amoah,E1017,Mawuli Amoah,yes,Staff;Compliance-Readers,2018-07-03,2026-11-15
+mawuli.kumi,E1032,Mawuli Kumi,yes,Staff;Compliance-Readers,2019-08-21,2026-11-10
+naa.agbeko,E1018,Naa Agbeko,yes,Staff;Finance-Users;Domain Admins,2020-06-02,2026-11-26
+naa.bonsu,E1006,Naa Bonsu,yes,Staff;Teller-Users;Domain Admins,2021-10-05,2026-11-26
+nana.agyeman,E1072,Nana Agyeman,yes,Staff;Finance-Users;Payments-Approvers,2021-01-08,2026-06-12
+nii.frimpong,E1040,Nii Frimpong,yes,Staff;CS-Agents,2021-06-18,2026-11-16
+selorm.sarpong,E1037,Selorm Sarpong,yes,Staff;IT-Ops,2023-03-03,2026-11-24
+senyo.ansah,E1039,Senyo Ansah,yes,Staff;IT-Ops,2022-03-08,2026-11-22
+svc-backup,SERVICE,Backup service,yes,Service-Accounts;Backup-Operators,2019-02-11,2026-12-01
+svc-cbs-sync,SERVICE,Core banking sync,yes,Service-Accounts,2020-07-06,2026-12-01
+temp.intern,E1998,Temporary Intern,no,Staff,2023-06-01,2023-08-30
+yaa.frimpong,E1069,Yaa Frimpong,yes,Staff;CS-Agents,2021-10-05,2026-11-27
+yaw.adjei,E1058,Yaw Adjei,yes,Staff;Teller-Users,2022-02-16,2026-11-23
+yaw.boateng,E1041,Yaw Boateng,no,Staff;Finance-Users,2019-07-28,2025-06-27

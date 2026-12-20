@@ -1,0 +1,18 @@
+# Third-party security questionnaire, 2026 renewal cycle
+vendor_id: V04
+name: Nkyinkyim Print and Post
+service: Printing and posting policy documents
+handles_personal_data: yes
+data_location: Ghana
+completed_by: Vendor security contact
+answers:
+  Q01: yes
+  Q02: yes
+  Q03: yes
+  Q04: yes
+  Q05: yes
+  Q06: unknown
+  Q07: yes
+  Q08: yes
+  Q09: yes
+  Q10: no

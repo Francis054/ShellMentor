@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How ShellMentor works (film source)</title>
+<!--
+  Source of the homepage explainer film. Every frame is a pure function of
+  time: render.mjs calls window.seek(t) and captures one screenshot per frame.
+  Open this file in a browser to preview it (it plays in real time with ?play).
+  BV Crystalline look, Ghana palette, Arial only (no webfonts).
+-->
+<style>
+  :root {
+    --bg: #fbf7ef; --card: #ffffff; --border: #e4dccb; --text: #1a1a17; --heading: #0b0b0a;
+    --muted: #5e594f; --brand: #006b3d; --brand-dark: #00512e; --gold: #fcd20f; --red: #cf0921;
+    --eyebrow: #8a5a00; --term-bg: #0a0f0b; --term-text: #d7f5e1; --term-green: #35c47c;
+    --shadow: 0 25px 50px -12px rgba(26, 26, 23, 0.25);
+    --mono: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+  .blob.a { width: 760px; height: 760px; background: #fde9a0; left: -220px; top: -260px; }
+  .blob.b { width: 820px; height: 820px; background: #cfe9d9; right: -260px; bottom: -320px; }
+
+  .flag { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; z-index: 5; }
+  .flag i { flex: 1; } .flag i:nth-child(1) { background: var(--red); } .flag i:nth-child(2) { background: var(--gold); } .flag i:nth-child(3) { background: var(--brand); }
+
+  .brand { position: absolute; left: 96px; top: 52px; display: flex; align-items: center; gap: 16px; z-index: 5; }
+  .brand img { width: 52px; height: 52px; }
+  .brand b { font-size: 28px; font-weight: 900; letter-spacing: -0.8px; color: var(--heading); }
+  .brand span { font-size: 15px; color: var(--muted); font-weight: 600; margin-left: 6px; }
+
+  .steps { position: absolute; right: 96px; top: 62px; display: flex; gap: 10px; z-index: 5; }
+  .steps div { width: 46px; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+  .steps div i { display: block; height: 100%; width: 0; background: var(--brand); }
+
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .eyebrow { font-size: 16px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eyebrow); }
+  .copy { position: absolute; left: 96px; top: 250px; width: 560px; }
+  .copy h2 { font-size: 64px; line-height: 1.05; font-weight: 900; letter-spacing: -2.2px; color: var(--heading); margin: 18px 0 26px; }
+  .copy p { font-size: 25px; line-height: 1.5; color: var(--muted); }
+  .copy ul { list-style: none; margin-top: 30px; }
+  .copy li { font-size: 21px; color: var(--text); margin: 12px 0; padding-left: 36px; position: relative; }
+  .copy li::before { content: ""; position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); }
+  .copy li::after { content: ""; position: absolute; left: 6px; top: 8px; width: 6px; height: 10px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .visual { position: absolute; left: 730px; top: 170px; width: 1094px; height: 800px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+  .win-bar { height: 52px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 9px; padding: 0 20px; }
+  .win-bar i { width: 13px; height: 13px; border-radius: 50%; background: #e4dccb; }
+  .win-bar .url { margin-left: 18px; flex: 1; height: 30px; border-radius: 4px; background: #f4efe4; font-size: 15px; color: var(--muted); display: flex; align-items: center; padding: 0 14px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 58px; padding: 0 30px; border-radius: 4px; font-weight: 600; font-size: 21px; background: var(--brand); color: #fff; }
+  .btn.gold { background: var(--gold); color: var(--heading); }
+  .btn.ghost { background: transparent; border: 2px solid var(--brand); color: var(--brand); }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; padding: 6px 10px; border-radius: 4px; }
+
+  /* cursor */
+  #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; z-index: 50; opacity: 0; pointer-events: none; }
+  #cursor svg { width: 34px; height: 34px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+  #ripple { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 4px solid var(--gold); opacity: 0; z-index: 49; }
+
+  /* intro / outro */
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .center h1 { font-size: 104px; font-weight: 900; letter-spacing: -4px; line-height: 1.02; color: var(--heading); margin: 26px 0 28px; }
+  .center h1 em { font-style: normal; color: var(--brand); }
+  .center p { font-size: 30px; color: var(--muted); max-width: 1300px; line-height: 1.45; }
+  .hl { background: linear-gradient(transparent 62%, rgba(252,210,15,.75) 62%); padding: 0 6px; }
+
+  /* step 1: sign-up */
+  .form { padding: 50px 80px; }
+  .form h3 { font-size: 38px; font-weight: 900; letter-spacing: -1.2px; color: var(--heading); }
+  .form .sub { font-size: 19px; color: var(--muted); margin: 10px 0 34px; }
+  .field { margin-bottom: 24px; }
+  .field label { display: block; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 9px; }
+  .field .in { height: 60px; border: 1px solid var(--border); border-radius: 4px; padding: 0 18px; display: flex; align-items: center; font-size: 22px; color: var(--text); background: #fff; }
+  .field .in.focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(0,107,61,.18); }
+  .caret { display: inline-block; width: 2px; height: 26px; background: var(--brand); margin-left: 2px; }
+  .toast { position: absolute; right: 40px; bottom: 40px; display: flex; gap: 16px; align-items: center; padding: 20px 26px; background: var(--brand-dark); color: #fff; border-radius: 8px; font-size: 22px; font-weight: 600; box-shadow: var(--shadow); opacity: 0; }
+  .tick { width: 32px; height: 32px; border-radius: 50%; background: var(--gold); position: relative; flex: none; }
+  .tick::after { content: ""; position: absolute; left: 11px; top: 6px; width: 8px; height: 14px; border: solid var(--heading); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+
+  /* step 2: tracks */
+  .tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .track { height: 300px; padding: 30px; border-top: 5px solid var(--accent); position: relative; transition: none; }
+  .track .ic { width: 58px; height: 58px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; font-family: var(--mono); }
+  .track h4 { font-size: 27px; font-weight: 800; letter-spacing: -0.7px; color: var(--heading); margin: 22px 0 10px; }
+  .track p { font-size: 18px; color: var(--muted); line-height: 1.45; }
+  .track .pick { position: absolute; right: 22px; top: 22px; opacity: 0; }
+  .chosen { margin-top: 34px; display: flex; align-items: center; gap: 18px; font-size: 24px; font-weight: 700; color: var(--heading); opacity: 0; }
+
+  /* step 3: mentor modes */
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 40px; }
+  .mode { padding: 36px 30px; height: 420px; position: relative; }
+  .mode .num { font-size: 15px; font-weight: 700; letter-spacing: 3px; color: var(--eyebrow); }
+  .mode h4 { font-size: 31px; font-weight: 900; letter-spacing: -1px; color: var(--heading); margin: 18px 0 14px; line-height: 1.12; }
+  .mode p { font-size: 19px; color: var(--muted); line-height: 1.5; }
+  .mode .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .mode .chips span { font-size: 15px; font-weight: 700; padding: 7px 10px; border-radius: 4px; background: #f4efe4; color: var(--text); }
+  .mode .foot { position: absolute; left: 30px; bottom: 30px; }
+  .note { margin-top: 30px; font-size: 22px; color: var(--muted); opacity: 0; }
+
+  /* step 4: mission */
+  .mission-head { padding: 24px 30px; display: flex; justify-content: space-between; align-items: center; }
+  .mission-head h4 { font-size: 26px; font-weight: 800; color: var(--heading); letter-spacing: -0.6px; }
+  .objs { padding: 0 30px 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .obj { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; font-size: 18px; font-weight: 600; }
+  .obj .box { width: 28px; height: 28px; border-radius: 6px; border: 2px solid var(--border); position: relative; flex: none; }
+  .obj.done { border-color: var(--brand); background: #eef7f1; }
+  .obj.done .box { background: var(--brand); border-color: var(--brand); }
+  .obj.done .box::after { content: ""; position: absolute; left: 8px; top: 3px; width: 7px; height: 13px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .term { margin-top: 22px; height: 500px; background: var(--term-bg); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; font-family: var(--mono); }
+  .term-bar { height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 18px; color: #8aa596; font-size: 15px; border-bottom: 1px solid #16231b; }
+  .term-bar i { width: 12px; height: 12px; border-radius: 50%; }
+  .term-body { padding: 18px 24px; font-size: 20px; line-height: 1.55; color: var(--term-text); white-space: pre; }
+  .term-body .p { color: var(--term-green); font-weight: 700; }
+  .term-body .dim { color: #8aa596; }
+  .term-body .ok { color: var(--gold); }
+  .tcaret { display: inline-block; width: 11px; height: 22px; background: var(--gold); vertical-align: -4px; }
+  .coach { position: absolute; right: -24px; bottom: 34px; width: 470px; padding: 22px 24px; border-left: 5px solid var(--gold); opacity: 0; }
+  .coach .who { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: var(--brand); letter-spacing: .4px; margin-bottom: 10px; }
+  .coach .who img { width: 34px; height: 34px; }
+  .coach p { font-size: 20px; line-height: 1.45; color: var(--text); }
+
+  /* step 5: progress */
+  .prog { display: grid; grid-template-columns: 430px 1fr; gap: 28px; }
+  .ring-card { padding: 40px; display: flex; flex-direction: column; align-items: center; }
+  .ring-card .lbl { font-size: 20px; color: var(--muted); margin-top: 22px; font-weight: 600; }
+  .stats { display: grid; grid-template-rows: auto auto; gap: 26px; }
+  .stamp { padding: 36px; display: flex; gap: 28px; align-items: center; }
+  .stamp .medal { width: 120px; height: 120px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 900; color: var(--heading); box-shadow: inset 0 0 0 8px rgba(0,0,0,.08); flex: none; }
+  .stamp h4 { font-size: 34px; font-weight: 900; letter-spacing: -1px; color: var(--heading); }
+  .stamp p { font-size: 20px; color: var(--muted); margin-top: 8px; }
+  .mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .mini .card { padding: 28px; }
+  .mini b { display: block; font-size: 46px; font-weight: 900; letter-spacing: -1.5px; color: var(--brand); }
+  .mini span { font-size: 18px; color: var(--muted); font-weight: 600; }
+  .next { margin-top: 26px; padding: 28px 32px; display: flex; justify-content: space-between; align-items: center; opacity: 0; }
+  .next h5 { font-size: 26px; font-weight: 800; color: var(--heading); }
+  .next p { font-size: 18px; color: var(--muted); margin-top: 6px; }
+
+  /* step 6: download */
+  .dl { padding: 40px 48px; }
+  .os { display: flex; gap: 34px; border-bottom: 1px solid var(--border); margin-bottom: 30px; }
+  .os span { font-size: 21px; font-weight: 600; color: var(--muted); padding-bottom: 14px; border-bottom: 3px solid transparent; }
+  .os span.on { color: var(--brand); border-color: var(--brand); }
+  .dl .meta { font-size: 18px; color: var(--muted); margin-left: 22px; }
+  .installer { margin-top: 30px; background: #111a14; border-radius: 8px; box-shadow: var(--shadow); padding: 28px 34px; color: #e9f4ec; opacity: 0; }
+  .installer h5 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 18px; display: flex; gap: 12px; align-items: center; }
+  .installer h5 img { width: 30px; height: 30px; }
+  .irow { display: flex; align-items: center; gap: 16px; font-size: 20px; margin: 13px 0; opacity: .35; }
+  .irow .st { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #4b5f52; position: relative; flex: none; }
+  .irow.done { opacity: 1; } .irow.run { opacity: 1; }
+  .irow.done .st { background: var(--term-green); border-color: var(--term-green); }
+  .irow.done .st::after { content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 12px; border: solid #0a0f0b; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .irow.run .st { border-color: var(--gold); border-top-color: transparent; }
+  .irow .bar { width: 260px; height: 10px; border-radius: 5px; background: #24332a; margin-left: auto; overflow: hidden; }
+  .irow .bar i { display: block; height: 100%; background: var(--gold); width: 0; }
+  .ready { margin-top: 22px; display: flex; align-items: center; gap: 14px; font-size: 21px; font-weight: 700; color: var(--gold); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="flag"><i></i><i></i><i></i></div>
+
+  <div class="brand" id="brand"><img src="../public/brand/shellmentor-mark.svg" alt=""><b>ShellMentor</b><span>How it works</span></div>
+  <div class="steps" id="steps"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
+
+  <!-- 0 · intro -->
+  <section class="scene" id="s0">
+    <div class="center">
+      <img src="../public/brand/shellmentor-mark.svg" alt="" style="width:150px;height:150px" id="introLogo">
+      <h1>Learn cyber the way<br>it is done: <em class="hl">in a real terminal.</em></h1>
+      <p>Here is how ShellMentor works, from your first click to your first finding, in six steps.</p>
+    </div>
+  </section>
+
+  <!-- 1 · sign up -->
+  <section class="scene" id="s1">
+    <div class="copy">
+      <div class="eyebrow">Step 1</div>
+      <h2>Create a free account</h2>
+      <p>Sign up with your email. Nothing to install: you start learning in your browser.</p>
+      <ul><li>Free to start</li><li>Your progress is saved</li></ul>
+    </div>
+    <div class="visual">
+      <div class="card" style="height:760px;position:relative">
+        <div class="win-bar"><i></i><i></i><i></i><div class="url">shellmentor · create account</div></div>
+        <div class="form">
+          <h3>Create your account</h3>
+          <div class="sub">Learn penetration testing, SOC, GRC and more.</div>
+          <div class="field"><label>Full name</label><div class="in" id="f1"></div></div>
+          <div class="field"><label>Email</label><div class="in" id="f2"></div></div>
+          <div class="field"><label>Password</label><div class="in" id="f3"></div></div>
+          <div class="btn" id="signupBtn" style="width:100%;margin-top:8px">Create account</div>
+        </div>
+        <div class="toast" id="toast1"><div class="tick"></div>Welcome to ShellMentor, Ama</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · career path -->
+  <section class="scene" id="s2">
+    <div class="copy">
+      <div class="eyebrow">Step 2</div>
+      <h2>Choose your career path</h2>
+      <p>Six paths, each built around a real cyber job. Pick one to start; you can switch any time.</p>
+    </div>
+    <div class="visual" style="top:210px">
+      <div class="tracks" id="tracks">
+        <div class="card track" style="--accent:#cf0921"><div class="ic">&gt;_</div><h4>Penetration testing</h4><p>Find and prove weaknesses before attackers do.</p><span class="badge pick" style="background:#fde3e6;color:#9b0717">Picked</span></div>
+        <div class="card track" style="--accent:#b88a00"><div class="ic">!</div><h4>SOC analyst</h4><p>Watch the alerts, triage them and stop real attacks.</p></div>
+        <div class="card track" style="--accent:#006b3d"><div class="ic">#</div><h4>Digital forensics</h4><p>Collect evidence and rebuild what happened.</p></div>
+        <div class="card track" style="--accent:#1d4e9e"><div class="ic">{}</div><h4>DevSecOps</h4><p>Catch secrets and bugs before code ships.</p></div>
+        <div class="card track" style="--accent:#8e44ad"><div class="ic">?</div><h4>Threat intelligence</h4><p>Track attackers and turn news into action.</p></div>
+        <div class="card track" style="--accent:#0b0b0a"><div class="ic">§</div><h4>GRC</h4><p>Risk, controls and Ghana's cyber laws.</p></div>
+      </div>
+      <div class="chosen" id="chosen"><div class="tick"></div>Your path: Penetration testing · 5 missions ready</div>
+    </div>
+  </section>
+
+  <!-- 3 · AI mentor -->
+  <section class="scene" id="s3">
+    <div class="copy">
+      <div class="eyebrow">Step 3</div>
+      <h2>Pick how your AI mentor runs</h2>
+      <p>Your mentor explains, quizzes and gives hints. Choose what powers it.</p>
+    </div>
+    <div class="visual" style="top:200px">
+      <div class="modes">
+        <div class="card mode" id="m1"><div class="num">OPTION 1</div><h4>Built-in Guide</h4><p>Works online straight away. No setup, no key, no cost.</p><div class="foot"><span class="badge" style="background:#dff3e7;color:#00512e">Free · Online</span></div></div>
+        <div class="card mode" id="m2"><div class="num">OPTION 2</div><h4>Your own API key</h4><p>Bring a key you already have and use a larger AI model.</p><div class="chips"><span>OpenAI</span><span>Claude</span><span>Gemini</span><span>Groq</span><span>Mistral</span></div><div class="foot"><span class="badge" style="background:#fff3c4;color:#6b4a00">Your key</span></div></div>
+        <div class="card mode" id="m3"><div class="num">OPTION 3</div><h4>A model on your laptop</h4><p>Runs on your own computer with Ollama or LM Studio. Private, works offline.</p><div class="foot"><span class="badge" style="background:#e3e8f6;color:#1d3d7a">Private · Offline</span></div></div>
+      </div>
+      <div class="note" id="note3">You can switch between them any time in Settings.</div>
+    </div>
+  </section>
+
+  <!-- 4 · mission -->
+  <section class="scene" id="s4">
+    <div class="copy" style="top:230px">
+      <div class="eyebrow">Step 4</div>
+      <h2>Hack in a real terminal</h2>
+      <p>Every mission gives you objectives and your own private lab. You type the real commands.</p>
+      <ul><li>Mentor reads your terminal</li><li>Hints first, not answers</li><li>Safe, isolated targets</li></ul>
+    </div>
+    <div class="visual" style="top:150px">
+      <div class="card">
+        <div class="mission-head"><h4>Mission · Recon the Juice Shop</h4><span class="badge" style="background:#fde3e6;color:#9b0717">Pentest · Beginner</span></div>
+        <div class="objs">
+          <div class="obj" id="o1"><div class="box"></div>Find the open web port</div>
+          <div class="obj" id="o2"><div class="box"></div>Find a search endpoint</div>
+          <div class="obj" id="o3"><div class="box"></div>Test the search for SQLi</div>
+        </div>
+      </div>
+      <div class="term">
+        <div class="term-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin-left:12px">learner@lab · your private lab</span></div>
+        <div class="term-body" id="term"></div>
+      </div>
+      <div class="card coach" id="coach"><div class="who"><img src="../public/brand/shellmentor-mark.svg" alt="">MENTOR</div><p id="coachText"></p></div>
+    </div>
+  </section>
+
+  <!-- 5 · progress -->
+  <section class="scene" id="s5">
+    <div class="copy">
+      <div class="eyebrow">Step 5</div>
+      <h2>Finish missions, grow your skills</h2>
+      <p>Every objective you finish counts. Your progress, streak and next mission are always on your dashboard.</p>
+    </div>
+    <div class="visual" style="top:200px">
+      <div class="prog">
+        <div class="card ring-card">
+          <svg width="300" height="300" viewBox="0 0 300 300">
+            <circle cx="150" cy="150" r="120" fill="none" stroke="#efe8d8" stroke-width="26"/>
+            <circle id="ring" cx="150" cy="150" r="120" fill="none" stroke="#006b3d" stroke-width="26" stroke-linecap="round" transform="rotate(-90 150 150)" stroke-dasharray="754" stroke-dashoffset="754"/>
+            <text id="ringTxt" x="150" y="168" text-anchor="middle" font-family="Arial" font-weight="900" font-size="64" fill="#0b0b0a">0%</text>
+          </svg>
+          <div class="lbl">Penetration testing path</div>
+        </div>
+        <div class="stats">
+          <div class="card stamp" id="stamp"><div class="medal">✓</div><div><h4>Mission complete</h4><p>Recon the Juice Shop · 3 of 3 objectives</p></div></div>
+          <div class="mini"><div class="card"><b id="xp">0</b><span>XP earned</span></div><div class="card"><b>3</b><span>day streak</span></div><div class="card"><b id="done">0</b><span>missions done</span></div></div>
+        </div>
+      </div>
+      <div class="card next" id="next"><div><h5>Next: Break the login</h5><p>Unlocked · about 20 minutes</p></div><div class="btn">Start mission</div></div>
+    </div>
+  </section>
+
+  <!-- 6 · download -->
+  <section class="scene" id="s6">
+    <div class="copy">
+      <div class="eyebrow">Step 6 · Optional</div>
+      <h2>Prefer it on your own computer?</h2>
+      <p>Download a small installer. It sets everything up for you, then opens ShellMentor on your computer.</p>
+      <ul><li>Works offline</li><li>Your data stays with you</li></ul>
+    </div>
+    <div class="visual" style="top:170px">
+      <div class="card dl">
+        <div class="os"><span class="on" id="osWin">Windows</span><span>macOS</span><span>Linux</span></div>
+        <div style="display:flex;align-items:center"><div class="btn" id="dlBtn">Download for Windows</div><span class="meta">ShellMentor-Setup.exe · under 1 MB</span></div>
+      </div>
+      <div class="installer" id="inst">
+        <h5><img src="../public/brand/shellmentor-mark.svg" alt="">ShellMentor setup</h5>
+        <div class="irow" id="i1"><div class="st"></div>Checking this computer</div>
+        <div class="irow" id="i2"><div class="st"></div>Docker: runs ShellMentor and its labs</div>
+        <div class="irow" id="i3"><div class="st"></div>Your AI mentor: Ollama + a model<div class="bar"><i id="mbar"></i></div></div>
+        <div class="irow" id="i4"><div class="st"></div>Getting ShellMentor</div>
+        <div class="irow" id="i5"><div class="st"></div>Starting it up</div>
+        <div class="ready" id="ready"><div class="tick"></div>Ready: ShellMentor opens in your browser</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · outro -->
+  <section class="scene" id="s7">
+    <div class="center">
+      <img src="../public/brand/shellmentor-mark.svg" alt="" style="width:130px;height:130px">
+      <h1>Start learning <em class="hl">today.</em></h1>
+      <p>Learn online for free, or download it to your computer.</p>
+      <div style="display:flex;gap:22px;margin-top:44px"><div class="btn gold" style="height:70px;font-size:25px;padding:0 40px">Start learning free</div><div class="btn ghost" style="height:70px;font-size:25px;padding:0 40px">Download</div></div>
+    </div>
+  </section>
+
+  <div id="ripple"></div>
+  <div id="cursor"><svg viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.3 3.9 7.4-2.7 1.4-3.9-7.4L4 18.5z" fill="#0b0b0a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+</div>
+
+<script>
+/* ---------- timeline (seconds) ---------- */
+const SCENES = [[0, 5], [5, 13], [13, 21], [21, 30], [30, 47], [47, 53.5], [53.5, 64], [64, 70]];
+const DURATION = 70;
+window.DURATION = DURATION;
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const prog = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const typed = (s, t, a, cps = 16) => s.slice(0, Math.max(0, Math.floor((t - a) * cps)));
+const blink = (t) => (Math.floor(t * 2) % 2 === 0);
+
+function sceneAlpha(t, [a, b], i) {
+  const fin = i === 0 ? 1 : prog(t, a, a + 0.6);
+  const fout = i === SCENES.length - 1 ? 1 : 1 - prog(t, b - 0.5, b);
+  return t < a || t > b ? 0 : Math.min(fin, fout);
+}
+
+/* cursor path: [time, x, y, click?] in stage pixels */
+const CURSOR = [
+  [9.6, 1500, 980], [10.9, 1280, 895, true], [12.5, 1320, 930],
+  [14.6, 1500, 1000], [16.2, 1050, 400, true], [20.5, 1120, 520],
+  [55.6, 1300, 600], [56.8, 970, 340, true], [62, 1060, 420],
+];
+function cursorAt(t) {
+  if (t < CURSOR[0][0] - 0.4 || t > 63.5) return null;
+  if (t > 12.9 && t < 14.4) return null;
+  if (t > 20.9 && t < 55.2) return null;
+  for (let i = 0; i < CURSOR.length - 1; i++) {
+    const [ta, xa, ya] = CURSOR[i], [tb, xb, yb] = CURSOR[i + 1];
+    if (t <= ta) return { x: xa, y: ya };
+    if (t < tb) { const p = prog(t, ta, tb); return { x: xa + (xb - xa) * p, y: ya + (yb - ya) * p }; }
+  }
+  const l = CURSOR[CURSOR.length - 1]; return { x: l[1], y: l[2] };
+}
+
+/* ---------- terminal script for step 4 ---------- */
+const CMD1 = 'nmap -sV juiceshop', CMD2 = "curl -s 'juiceshop:3000/rest/products/search?q=apple'";
+const OUT1 = [
+  '<span class="dim">Nmap scan report for juiceshop (172.20.0.5)</span>',
+  'PORT     STATE SERVICE VERSION',
+  '3000/tcp <span class="ok">open</span>  http    Node.js Express',
+  '<span class="dim">Nmap done: 1 IP address (1 host up) scanned in 9.81 s</span>',
+];
+const OUT2 = [
+  '{"status":"success","data":[',
+  '  {"id":1,"name":"Apple Juice (1000ml)","price":1.99},',
+  '  {"id":24,"name":"Apple Pomace","price":0.89} ]}',
+];
+const P = '<span class="p">learner@lab:~$</span> ';
+const COACH = [
+  [35.4, 'Nice: port 3000 is open and it is a web app. What could its API show you? Try asking it for products.'],
+  [42.6, 'You found the search endpoint. What happens if you put a single quote \' in q? Watch the error.'],
+];
+
+function seek(t) {
+  t = clamp(t, 0, DURATION);
+  SCENES.forEach((s, i) => {
+    const a = sceneAlpha(t, s, i), el = $('s' + i);
+    el.style.opacity = a;
+    el.style.transform = `translateY(${(1 - a) * 18}px)`;
+    el.style.visibility = a > 0 ? 'visible' : 'hidden';
+  });
+  // header: brand fades in after intro, steps bar fills per step
+  $('brand').style.opacity = clamp((t - 4.5) / 0.6) * (1 - clamp((t - 63.5) / 0.5));
+  $('steps').style.opacity = $('brand').style.opacity;
+  [...$('steps').children].forEach((d, i) => {
+    const [a, b] = SCENES[i + 1];
+    d.firstChild.style.width = (clamp((t - a) / (b - a)) * 100) + '%';
+  });
+
+  // intro
+  $('introLogo').style.transform = `scale(${0.7 + 0.3 * prog(t, 0, 1)})`;
+
+  // 1 · sign up
+  const f = [['f1', 'Ama Mensah', 6.0], ['f2', 'ama@example.com', 7.1], ['f3', '••••••••••', 8.6]];
+  f.forEach(([id, s, a], i) => {
+    const next = f[i + 1] ? f[i + 1][2] : 10.0;
+    const focus = t >= a - 0.1 && t < next;
+    $(id).className = 'in' + (focus ? ' focus' : '');
+    $(id).innerHTML = typed(s, t, a, 14) + (focus && blink(t) ? '<span class="caret"></span>' : '');
+  });
+  const press = t > 10.9 && t < 11.15;
+  $('signupBtn').style.transform = press ? 'scale(.97)' : 'none';
+  $('signupBtn').style.background = t > 10.9 ? '#00512e' : '';
+  const ta = prog(t, 11.2, 11.7); $('toast1').style.opacity = ta; $('toast1').style.transform = `translateY(${(1 - ta) * 20}px)`;
+
+  // 2 · tracks
+  const cards = [...$('tracks').children];
+  cards.forEach((c, i) => {
+    const appear = prog(t, 13.3 + i * 0.12, 13.9 + i * 0.12);
+    const picked = i === 0 && t > 16.2;
+    const dim = i !== 0 && t > 16.4 ? 1 - 0.45 * prog(t, 16.4, 16.9) : 1;
+    c.style.opacity = appear * dim;
+    c.style.transform = `translateY(${(1 - appear) * 24 - (picked ? 10 * prog(t, 16.2, 16.6) : 0)}px)`;
+    c.style.boxShadow = picked ? `0 0 0 ${4 * prog(t, 16.2, 16.5)}px #cf0921, var(--shadow)` : '';
+  });
+  cards[0].querySelector('.pick').style.opacity = prog(t, 16.3, 16.7);
+  $('chosen').style.opacity = prog(t, 17, 17.6);
+
+  // 3 · modes, highlighted in turn
+  ['m1', 'm2', 'm3'].forEach((id, i) => {
+    const a = prog(t, 21.4 + i * 0.2, 22 + i * 0.2);
+    const on = t >= 23 + i * 2.1 && t < 25.1 + i * 2.1;
+    const k = on ? prog(t, 23 + i * 2.1, 23.4 + i * 2.1) : 0;
+    $(id).style.opacity = a;
+    $(id).style.transform = `translateY(${(1 - a) * 24 - k * 12}px)`;
+    $(id).style.boxShadow = on ? `0 0 0 ${4 * k}px #006b3d, var(--shadow)` : '';
+  });
+  $('note3').style.opacity = prog(t, 29.2 - 0.9, 29.2 - 0.4);
+
+  // 4 · terminal
+  let html = '';
+  const c1 = typed(CMD1, t, 31, 12), c2 = typed(CMD2, t, 38.4, 20);
+  html += P + c1;
+  const out1n = Math.floor(clamp((t - 33.3) / 0.35, 0, OUT1.length));
+  if (c1.length === CMD1.length && t > 32.9) html += '\n' + OUT1.slice(0, out1n).join('\n');
+  if (out1n === OUT1.length && t > 34.8) {
+    html += '\n' + P + c2;
+    const out2n = Math.floor(clamp((t - 41.4) / 0.35, 0, OUT2.length));
+    if (c2.length === CMD2.length && t > 41.1) html += '\n' + OUT2.slice(0, out2n).join('\n');
+    if (out2n === OUT2.length) html += '\n' + P;
+  }
+  $('term').innerHTML = html + (blink(t) ? '<span class="tcaret"></span>' : '');
+  $('o1').className = 'obj' + (t > 34.7 ? ' done' : '');
+  $('o2').className = 'obj' + (t > 42.3 ? ' done' : '');
+  $('o3').className = 'obj' + (t > 46.2 ? ' done' : '');
+  let ci = -1; COACH.forEach(([a], i) => { if (t >= a) ci = i; });
+  const ca = ci < 0 ? 0 : prog(t, COACH[ci][0], COACH[ci][0] + 0.5) * (ci === 0 ? 1 - prog(t, 38.0, 38.4) : 1);
+  $('coach').style.opacity = ca;
+  $('coach').style.transform = `translateY(${(1 - ca) * 16}px)`;
+  if (ci >= 0) $('coachText').textContent = COACH[ci][1];
+
+  // 5 · progress
+  const r = prog(t, 47.8, 49.6);
+  $('ring').setAttribute('stroke-dashoffset', 754 * (1 - 0.4 * r));
+  $('ringTxt').textContent = Math.round(40 * r) + '%';
+  const st = prog(t, 48.2, 48.7);
+  $('stamp').style.transform = `scale(${0.9 + 0.1 * st})`; $('stamp').style.opacity = st;
+  $('xp').textContent = Math.round(150 * prog(t, 48.6, 50));
+  $('done').textContent = t > 49 ? 2 : 1;
+  $('next').style.opacity = prog(t, 50.4, 51);
+
+  // 6 · download + installer
+  const dp = t > 56.8 && t < 57.05; $('dlBtn').style.transform = dp ? 'scale(.97)' : 'none';
+  const ia = prog(t, 57.3, 57.9); $('inst').style.opacity = ia; $('inst').style.transform = `translateY(${(1 - ia) * 20}px)`;
+  const marks = [58.0, 58.8, 59.6, 61.6, 62.4, 63.1];
+  ['i1', 'i2', 'i3', 'i4', 'i5'].forEach((id, i) => {
+    $(id).className = 'irow' + (t >= marks[i + 1] ? ' done' : t >= marks[i] ? ' run' : '');
+    const sp = $(id).querySelector('.st'); sp.style.transform = t >= marks[i] && t < marks[i + 1] ? `rotate(${t * 540}deg)` : 'none';
+  });
+  $('mbar').style.width = (clamp((t - 59.6) / 2) * 100) + '%';
+  $('ready').style.opacity = prog(t, 63.1, 63.5);
+
+  // cursor + click ripple
+  const c = cursorAt(t);
+  $('cursor').style.opacity = c ? 1 : 0;
+  if (c) $('cursor').style.transform = `translate(${c.x}px, ${c.y}px)`;
+  let rp = null; CURSOR.forEach(([ct, x, y, click]) => { if (click && t >= ct && t < ct + 0.5) rp = { x, y, p: (t - ct) / 0.5 }; });
+  $('ripple').style.opacity = rp ? 1 - rp.p : 0;
+  if (rp) { $('ripple').style.left = rp.x + 4 + 'px'; $('ripple').style.top = rp.y + 4 + 'px'; $('ripple').style.transform = `scale(${0.4 + rp.p})`; }
+}
+window.seek = seek;
+seek(new URLSearchParams(location.search).has('t') ? +new URLSearchParams(location.search).get('t') : 0);
+if (new URLSearchParams(location.search).has('play')) {
+  const t0 = performance.now();
+  const loop = () => { seek(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

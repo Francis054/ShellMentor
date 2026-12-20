@@ -1,0 +1,20 @@
+# ShellMentor local edition: the whole platform on the learner's own computer.
+# Used by installer/install.sh and the `shellmentor` command:
+#   docker compose -p shellmentor --env-file ~/.shellmentor/shellmentor.env \
+#     -f docker-compose.yml -f docker-compose.local.yml up -d
+# The AI runs on the computer itself (Ollama or LM Studio, set up by the installer),
+# so the learner gets its full speed (GPU, Apple silicon) and keeps their models.
+services:
+  # Linux only: Ollama and LM Studio listen on 127.0.0.1, which containers cannot
+  # reach; these forward from the Docker bridge address. Docker Desktop (macOS,
+  # Windows) reaches the computer's 127.0.0.1 through host.docker.internal itself.
+  host-ollama-bridge:
+    profiles: ["linux"]
+  host-lmstudio-bridge:
+    profiles: ["linux"]
+  # The bundled Ollama container: only if the learner asks for it (--bundled-ollama).
+  ollama:
+    profiles: ["bundled-ollama"]
+  # This install's own certificate for https://localhost (made by the installer).
+  nginx:
+    volumes: ["${SHELLMENTOR_HOME}/certs:/etc/nginx/certs:ro"]

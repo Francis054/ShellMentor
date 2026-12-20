@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta property="csp-nonce" content="__CSP_NONCE__" />
+    <meta name="theme-color" content="#006b3d" />
+    <title>ShellMentor</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Blocking, before the bundle: applies the saved theme (cookie dhgh_theme,
+         then the OS preference) before first paint. The two background colours
+         are --color-bg from tokens.css; CssBaseline paints body later. -->
+    <style nonce="__CSP_NONCE__">
+      html[data-theme='dark'], html[data-theme='dark'] body { background-color: #0e0e0c !important; }
+      html[data-theme='light'], html[data-theme='light'] body { background-color: #fbf7ef !important; }
+    </style>
+    <script nonce="__CSP_NONCE__">
+      (function () {
+        var m = document.cookie.match(/(?:^|;\s*)dhgh_theme=(\w+)/);
+        var mode = m ? m[1]
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = mode === 'dark' ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+# sshd_config for thl-web01 (managed by hand, see change ticket)
+Port 22
+#PermitRootLogin yes
+PermitRootLogin no
+PubkeyAuthentication yes
+#PasswordAuthentication yes
+PasswordAuthentication no
+#MaxAuthTries 6
+MaxAuthTries 3
+X11Forwarding no
+UsePAM yes
+Subsystem sftp /usr/lib/openssh/sftp-server
+
+# added 2026-07 for the vendor upload (temporary)
+PasswordAuthentication yes

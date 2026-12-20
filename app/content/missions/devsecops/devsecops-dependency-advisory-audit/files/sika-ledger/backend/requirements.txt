@@ -1,0 +1,9 @@
+# Sika Ledger API - pinned production dependencies
+# Install: pip install -r requirements.txt
+fastapi-lite==0.9.4
+kente-auth[jwt]==2.3.1
+adinkra-pdf==1.8.0
+cedi-money==3.2.0
+sms-gh-client==1.1.7
+# adinkra-reports==0.4.0    removed in March 2026 (ticket SL-212)
+loan-schedule==2.0.0

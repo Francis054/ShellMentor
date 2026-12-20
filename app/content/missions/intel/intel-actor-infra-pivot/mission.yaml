@@ -1,0 +1,147 @@
+slug: intel-actor-infra-pivot
+module: intel
+title: "OkadaRAT: from a YARA hit to the operator's next server"
+level: advanced
+lab: workbench
+minutes: 50
+order: 5
+summary: Write a precise YARA rule with a wildcard hex string and the xor modifier to separate real OkadaRAT builds from decoys, pull their wide-string C2 domains, then pivot through WHOIS and TLS scan data to map the operator's infrastructure and find a server nobody has named yet.
+brief_md: |
+  ## Situation
+  Sika Telecom (fictional) has found a remote access trojan called **OkadaRAT** on laptops used by mobile money agents. The Volta Malware Lab has sent an analyst note with detection logic, and the incident team has collected sixteen suspicious files from agent machines, sandboxes and shared folders. Some are real OkadaRAT builds; many are look-alikes.
+
+  Your job is the full intelligence loop: detect the real builds precisely, extract their command-and-control (C2) domains, then **pivot**: use registration data to find other domains the same operator owns, and TLS certificate scan data to find infrastructure that has no domain name at all.
+
+  ## Your evidence (in `~/missions/intel-actor-infra-pivot/`)
+  - `analyst-note.md`: the malware lab's detection logic. Read it carefully, every sentence matters.
+  - `samples/`: sixteen files. They are **harmless** training files (random bytes plus strings) but treat them as malware: do not run them.
+  - `whois.json`: a WHOIS export. `records[]` with `domain`, `registrar`, `created`, `registrant` (`name`, `organization`, `email`, `country`) and `name_servers`.
+  - `tls-scan.json`: an Internet-wide TLS scan export. `results[]` with `ip`, `port`, `hostnames` (may be empty) and a `certificate` object (`sha256` fingerprint, `subject_cn`, `issuer_cn`, validity dates).
+
+  ## Tools you will use
+  - `yara`. A hex string with a wildcard byte looks like `{ 8A 04 ?? 34 }`. A text string can carry the `xor` modifier: `"text" xor` tries every single-byte key **including 0** (plain text); `"text" xor(0x01-0xff)` tries only non-zero keys. `yara -s` shows what matched where.
+  - `strings -el file` prints UTF-16LE ("wide") strings; plain `strings` does not.
+  - `jq`, `grep`, `sort`, `uniq -c` to pivot. For example `jq -r '.records[] | select(.domain=="x.example") | .registrant.email' whois.json` and `jq -r '.results[] | select(.certificate.sha256=="...") | .ip' tls-scan.json`.
+  - `xxd` if you want to look at the raw bytes.
+
+  ## Rules
+  Do not edit the evidence. Count a file as OkadaRAT only if it meets **every** condition in the analyst note. When you pivot, match on exact values (the full e-mail address, the full fingerprint), not on names that only look similar: actors and copycats reuse names, but a certificate fingerprint is unique.
+objectives:
+  - key: okada_sample_count
+    prompt: How many files in samples/ are real OkadaRAT builds?
+    answers: ["5"]
+    points: 15
+    hint: 'Two strings and the condition "$stub and $marker". Put ?? where the key byte is in the stub. If you get 7, your marker string is also matching clear-text copies (key 0), so limit the xor key range.'
+    teach: >-
+      A good detection rule is precise: it catches every real build and nothing else. The malware lab gives
+      two features. The decoder stub is fixed bytes except one key byte that changes per build, so you write
+      that byte as the wildcard ??. The marker is XOR-encoded with a non-zero key; YARA's xor modifier tries
+      every single-byte key, and xor(0x01-0xff) leaves out key 0, which is the plain text found in test files.
+      A file counts only if it has both.
+    steps:
+      - say: Read the analyst note carefully. Every sentence is a condition.
+        run: cat analyst-note.md
+      - say: >-
+          Write the rule in one line. { ... } is a hex string and ?? matches any one byte. xor(0x01-0xff)
+          tries every key except 0. The condition $stub and $marker needs both.
+        run: 'echo ''rule OkadaRAT { strings: $stub = { 8A 04 0E 34 ?? 88 04 0E 46 3B F1 72 F3 } $marker = "okada::beacon" xor(0x01-0xff) condition: $stub and $marker }'' > okada.yar'
+      - say: >-
+          Run it on the samples folder. -s also shows each matching string and where it is, so you can check
+          that no marker match is plain readable text.
+        run: yara -s -r okada.yar samples
+      - say: 'Count the matching files: one line per file without -s.'
+        run: yara -r okada.yar samples | wc -l
+    look_for: >-
+      The number printed by the last command. If you used plain xor (which includes key 0), the count is too
+      high: the extra files have the marker in clear text. Type the number only.
+  - key: registrant_email
+    prompt: The C2 domains of the real builds were registered by the same person. Which registrant e-mail address do they share?
+    answers: ["trotro.admin@mailbox.example"]
+    points: 15
+    hint: Run strings -el on each matching file to get its C2 domain, then look each domain up in whois.json. One of them uses a privacy service; the others agree. Watch out for look-alike addresses elsewhere in the export.
+    teach: >-
+      Pivoting means using one solid fact to find related facts. Domain registration (WHOIS) data records who
+      registered a domain. Actors often reuse the same e-mail address when they register many domains, so that
+      address becomes a strong link between them. Some registrations hide behind a privacy service and give
+      you nothing, so you rely on the ones that do show an owner.
+    steps:
+      - say: >-
+          Get the C2 URLs of the real builds. The loop takes each file YARA matched (field 2 of its output,
+          cut with -d' ' -f2) and runs strings -el, which prints UTF-16LE ("wide") text that plain strings
+          misses.
+        run: for f in $(yara -r okada.yar samples | cut -d' ' -f2); do strings -el $f; done | sort -u
+      - say: >-
+          Look up each C2 domain from step 1 in the WHOIS export. Put the domain names (the part between
+          https:// and /gate) in the grep pattern, separated by | (with -E, | means "or").
+        run: jq -r '.records[] | "\(.domain)  \(.registrant.email)"' whois.json | grep -E '<DOMAIN_1>|<DOMAIN_2>|<DOMAIN_3>|<DOMAIN_4>'
+    look_for: >-
+      The e-mail address shared by the C2 domains in the last output. Ignore the privacy-service entry. Type
+      the full address exactly.
+  - key: cluster_domain_count
+    prompt: How many domains in whois.json are registered with exactly that e-mail address (including ones that never appeared in the samples)?
+    answers: ["6"]
+    points: 20
+    hint: select(.registrant.email == "...") and count. Addresses that differ by one character or a different mail domain belong to someone else (or to a decoy).
+    teach: >-
+      Once you have the operator's e-mail, search the whole WHOIS export for it. That finds domains the
+      operator owns that never showed up in any sample: infrastructure waiting to be used. Match the address
+      exactly: an address one character different, or on another mail domain, can belong to a copycat or a
+      decoy.
+    steps:
+      - say: >-
+          See every registrant address and how often it appears. Look for addresses that only look like the
+          operator's.
+        run: jq -r '.records[].registrant.email' whois.json | sort | uniq -c | sort -rn
+      - say: >-
+          List the domains registered with exactly the address from the previous question. == compares the
+          whole text, so look-alikes are left out.
+        run: jq -r '.records[] | select(.registrant.email == "<EMAIL>") | .domain' whois.json
+      - say: Count them.
+        run: jq -r '.records[] | select(.registrant.email == "<EMAIL>") | .domain' whois.json | wc -l
+    look_for: >-
+      The number printed by the last command. Type the number only.
+  - key: shared_cert_sha256
+    prompt: Which TLS certificate (SHA-256 fingerprint) is served on the largest number of the operator's domains? Give the full fingerprint or at least its first 16 hex characters.
+    answer_regex: '^19440ce17297afed[0-9a-f]{0,48}$'
+    points: 20
+    hint: For each result in tls-scan.json whose hostnames include one of the operator's domains, print the certificate's sha256, then sort | uniq -c. Two different certificates share the subject name "okada-panel", and the fingerprint is what counts.
+    teach: >-
+      A TLS certificate's SHA-256 fingerprint is unique: two servers showing the same fingerprint are using
+      the very same certificate, so the same person set them up. A certificate's subject name is just text
+      anyone can copy. So you find which certificate the operator's domains serve, and identify it by
+      fingerprint, not by name.
+    steps:
+      - say: Save the operator's domains (from the previous question) in a file, one per line.
+        run: jq -r '.records[] | select(.registrant.email == "<EMAIL>") | .domain' whois.json > cluster.txt
+      - say: >-
+          Print one line per host name in the scan: fingerprint, subject name, host name. "as $fp" saves the
+          fingerprint so it can be printed next to each host name. Then keep only lines for the operator's
+          domains: grep -F treats the patterns as plain text, -w matches whole words and -f cluster.txt reads
+          the patterns from the file.
+        run: jq -r '.results[] | .certificate.sha256 as $fp | .certificate.subject_cn as $cn | .hostnames[] | "\($fp) \($cn) \(.)"' tls-scan.json | grep -wFf cluster.txt
+      - say: Count how many of the operator's domains serve each fingerprint.
+        run: jq -r '.results[] | .certificate.sha256 as $fp | .hostnames[] | "\($fp) \(.)"' tls-scan.json | grep -wFf cluster.txt | cut -d' ' -f1 | sort | uniq -c | sort -rn
+    look_for: >-
+      The first line of the last output: the fingerprint with the biggest count. Two fingerprints share the
+      same subject name, so go by the count. Type the full 64-character fingerprint (or at least its first 16
+      characters).
+  - key: hidden_server_ip
+    prompt: Which IP address serves that same certificate but has no host name at all in the scan data (the operator's next, not yet used server)?
+    answers: ["192.0.2.77"]
+    points: 25
+    hint: Select results whose certificate.sha256 equals the fingerprint you found and whose hostnames array is empty. Pivoting on the subject name instead would lead you to a copycat's server.
+    teach: >-
+      Servers being prepared for the next campaign often have no domain name pointed at them yet, but they
+      already serve the operator's certificate. Searching the scan data for the exact fingerprint finds them.
+      This is how defenders block infrastructure before it is used. Searching by subject name instead would
+      also hit a copycat's server that uses a different certificate with the same name.
+    steps:
+      - say: >-
+          List every scan result that serves the fingerprint from the previous question, with its host names.
+        run: jq -c '.results[] | select(.certificate.sha256 == "<FINGERPRINT>") | {ip, hostnames}' tls-scan.json
+      - say: >-
+          Keep only the result with no host names at all. (.hostnames | length) == 0 means the hostnames array
+          is empty.
+        run: jq -r '.results[] | select(.certificate.sha256 == "<FINGERPRINT>" and (.hostnames | length) == 0) | .ip' tls-scan.json
+    look_for: >-
+      The IP address printed by the last command. Type the IP address only.

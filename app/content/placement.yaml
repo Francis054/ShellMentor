@@ -1,0 +1,89 @@
+# First-run skills check. Five short questions, easy to hard, across the modules.
+# Each is marked 0, 1 or 2 by the learner's own AI against the rubric, or, with no AI,
+# by the built-in Guide from the `guide` keyword groups.
+# Total 0-3 → beginner, 4-7 → intermediate, 8-10 → advanced.
+questions:
+  - key: q1
+    module: soc
+    prompt: In your own words, what is the difference between a vulnerability, a threat and a risk?
+    rubric: >-
+      2 points: vulnerability = a weakness (e.g. unpatched software); threat = someone or something that could
+      exploit it (e.g. a criminal group, malware); risk = the likelihood and impact of the threat exploiting the
+      weakness. 1 point: two of the three correct, or all three vaguely. 0: wrong or blank.
+    guide:  # keyword marking when no AI is connected: full/part = groups needed for 2/1 points
+      full: 3
+      part: 2
+      groups:
+        - label: vulnerability as a weakness
+          any: [weakness, weak, flaw, bug, gap, unpatched, hole, misconfig, loophole, vulnerab]
+        - label: threat as who or what could exploit it
+          any: [attacker, hacker, criminal, actor, malware, someone, exploit, danger, adversar, ransomware]
+        - label: risk as likelihood and impact
+          any: [likelihood, likely, probability, chance, impact, damage, consequence, loss, harm]
+  - key: q2
+    module: pentest
+    prompt: You run `nmap -sV 10.0.0.5` in an authorised lab and see port 22 and port 80 open. What do these ports usually mean, and what would you look at next?
+    rubric: >-
+      2 points: 22 = SSH (remote login), 80 = HTTP (a web server); a sensible next step such as checking service
+      versions for known CVEs, browsing/enumerating the web app, or checking for weak SSH settings — within scope.
+      1 point: identifies the services but no sensible next step, or vice versa. 0: wrong or blank.
+    guide:
+      full: 3
+      part: 2
+      groups:
+        - label: port 22 is SSH
+          any: [ssh, secure shell, remote login, remote access]
+        - label: port 80 is HTTP, a web server
+          any: [http, web]
+        - label: a sensible next step
+          any: [version, cve, enumerat, browse, directory, gobuster, nikto, vulnerab, banner, exploit, brute, weak password, curl, dirb, login, scan, nuclei]
+  - key: q3
+    module: grc
+    prompt: A Ghanaian microfinance company stores customers' Ghana Card numbers and phone numbers. Name one Ghanaian law that applies and one control the company should have.
+    rubric: >-
+      2 points: names the Data Protection Act, 2012 (Act 843) or the Cybersecurity Act, 2020 (Act 1038), AND a
+      reasonable control (access control, encryption, data minimisation, retention policy, registration with the
+      Data Protection Commission, staff training, breach response). 1 point: only one of the two. 0: neither.
+    guide:
+      full: 2
+      part: 1
+      groups:
+        - label: a Ghanaian law (Act 843 or Act 1038)
+          any: ["843", "1038", data protection act, cybersecurity act, cyber security act, data protection commission]
+        - label: a control
+          any: [encrypt, access control, least privilege, minimi, retention, regist, training, mfa, multi-factor, multi factor, password, backup, breach, consent, mask, audit, role]
+  - key: q4
+    module: soc
+    prompt: "A web log shows this request: GET /login.php?user=admin'--&pass=x. What attack is being tried, and how should the developer fix the root cause?"
+    rubric: >-
+      2 points: SQL injection (comment-out of the password check), AND the fix is parameterised queries / prepared
+      statements (input validation or a WAF alone is only partial). 1 point: names SQL injection but the fix is
+      missing or only "filter input"/WAF. 0: wrong or blank.
+    guide:
+      full: 2
+      part: 1
+      groups:
+        - label: it is SQL injection
+          any: [sql injection, sqli, sql-injection, injection]
+        - label: the fix is parameterised queries
+          any: [parameteri, prepared statement, prepared quer, bind, orm, placeholder]
+  - key: q5
+    module: intel
+    prompt: What is the difference between an IOC and a TTP, and why do defenders say TTPs are more valuable? Give a MITRE ATT&CK example.
+    rubric: >-
+      2 points: IOC = a specific artefact (IP, hash, domain) that is easy for attackers to change; TTP = how the
+      attacker behaves (tactics, techniques, procedures), harder to change, so detections on TTPs last longer (the
+      Pyramid of Pain idea); a valid ATT&CK example such as T1566 Phishing or T1110 Brute Force. 1 point: the
+      difference is right but no valid example or no reason. 0: wrong or blank.
+    guide:
+      full: 3
+      part: 2
+      groups:
+        - label: an IOC is a specific artefact
+          any: [indicator, ioc, hash, ip address, domain, artefact, artifact]
+        - label: a TTP is how the attacker behaves
+          any: [behaviour, behavior, technique, tactic, procedure, how they, method]
+        - label: TTPs are harder for attackers to change
+          any: [harder to change, hard to change, pyramid, easy to change, easily change, last longer, cheap to change, costly, difficult to change]
+        - label: a MITRE ATT&CK example
+          any: ["t1", phishing, brute force, powershell, spearphishing, credential dumping, valid accounts]

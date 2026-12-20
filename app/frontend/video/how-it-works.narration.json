@@ -1,0 +1,14 @@
+{
+  "voice": "bf_emma",
+  "lang": "en-gb",
+  "lines": [
+    { "start": 0.4, "end": 4.8, "text": "Learn cyber the way it's really done: in a real terminal." },
+    { "start": 5.4, "end": 12.8, "text": "First, create a free account with your email. There's nothing to install. You start learning right in your browser." },
+    { "start": 13.4, "end": 20.8, "text": "Next, choose your career path. There are six, each built around a real cyber job." },
+    { "start": 21.4, "end": 29.8, "text": "Then pick what powers your AI mentor: the free built-in Guide, your own API key, or a private model on your laptop." },
+    { "start": 30.4, "end": 46.8, "text": "Now the fun part. Each mission gives you objectives and your own private lab. You type real commands, like nmap and curl, and your mentor reads your terminal. It gives you hints, not answers, so you learn to think like a professional." },
+    { "start": 47.4, "end": 53.3, "text": "Finish the objectives, grow your skills, and unlock your next mission." },
+    { "start": 53.9, "end": 63.8, "text": "Prefer to work offline? Download the small installer. It sets up everything for you, then opens ShellMentor in your browser." },
+    { "start": 64.4, "end": 69.8, "text": "ShellMentor. Start learning today." }
+  ]
+}

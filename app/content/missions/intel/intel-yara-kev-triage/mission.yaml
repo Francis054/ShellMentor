@@ -1,0 +1,125 @@
+slug: intel-yara-kev-triage
+module: intel
+title: "SikaStealer: hunt the loader and prioritise the patches"
+level: beginner
+lab: workbench
+minutes: 30
+order: 1
+summary: Turn a flash alert's indicators into a YARA rule, find which suspicious file is the real loader and pull out its C2 domain. Then use jq on a known-exploited-vulnerabilities snapshot to decide what to patch first.
+brief_md: |
+  ## Situation
+  You are the threat intelligence analyst at a fictional Ghanaian telco. A flash alert (TLP:GREEN) describes **SikaStealer**, a loader that targets mobile money agents. The SOC has quarantined eight suspicious files from agent laptops and wants to know which one is SikaStealer. The vulnerability management team also wants a quick ranking from the latest known-exploited-vulnerabilities (KEV) snapshot.
+
+  ## Your evidence (in `~/missions/intel-yara-kev-triage/`)
+  - `ioc-brief.txt`: the flash alert with the indicator strings.
+  - `samples/`: eight quarantined files. They are **harmless** training files that only contain strings, but treat them as you would real malware: do not run them.
+  - `kev-snapshot.json`: a fictional KEV snapshot in the same format as CISA's catalogue (`vulnerabilities[]` with `cveID`, `vendorProject`, `dueDate`, `knownRansomwareCampaignUse`, ...).
+
+  ## Tools you will use
+  - `yara` to run a rule: write it with `nano` or `vim`, then run `yara -r myrule.yar samples/`. In a YARA string, a backslash must be written as `\\`.
+  - `strings` and `grep` to read text inside a binary file.
+  - `sha256sum` to record the hash of what you found.
+  - `jq` to query JSON, for example `jq '.vulnerabilities | length' kev-snapshot.json` or `jq -r '.vulnerabilities[] | select(.vendorProject=="...") | .cveID' kev-snapshot.json`.
+
+  ## Rules
+  The alert says a file is SikaStealer only if it contains **all three** indicators. Several files contain one or two of them.
+objectives:
+  - key: matching_sample
+    prompt: Which file in samples/ matches all three SikaStealer indicators?
+    answers: ["sample_05.bin", "samples/sample_05.bin"]
+    points: 15
+    hint: Write a YARA rule with three text strings and the condition "all of them". Remember to double every backslash in the mutex and PDB strings.
+    teach: >-
+      YARA is a pattern-matching tool for files: a rule lists strings to look for and a condition that says
+      how many must be present. The alert says a file is the loader only when all three strings are present,
+      so the condition is "all of them". In a YARA text string a backslash starts an escape, so a real
+      backslash (as in Global\SikaMutex_77) must be written twice.
+    steps:
+      - say: Read the alert and note the three strings.
+        run: cat ioc-brief.txt
+      - say: >-
+          Write the rule to a file in one line. Each $name = "text" is a string to look for; "all of them"
+          means every string must be in the file. Note the doubled backslashes. Single quotes around the whole
+          rule stop the shell from changing anything inside it.
+        run: 'echo ''rule SikaStealer { strings: $ua = "Mozilla/5.0 (Windows NT 10.0; GhanaUpdater/2.1)" $mutex = "Global\\SikaMutex_77" $pdb = "C:\\build\\sikastealer\\Release\\loader.pdb" condition: all of them }'' > sika.yar'
+      - say: >-
+          Run the rule on every file in samples. -r searches the folder recursively. YARA prints the rule name
+          and the path of each file that matches.
+        run: yara -r sika.yar samples
+    look_for: >-
+      The file name after the rule name in the last output. Type the file name (for example in the form
+      sample_NN.bin).
+  - key: c2_domain
+    prompt: What C2 domain is configured in that file?
+    answers: ["agent-float-check.example"]
+    points: 10
+    hint: Run strings on the matching file and grep for cfg:c2=. The URL is defanged (hxxps), so take just the host name.
+    teach: >-
+      The C2 (command-and-control) server is where the malware reports to and takes orders from. Blocking its
+      domain cuts the attacker off. Malware often keeps its configuration as plain text inside the file, and
+      strings prints the readable text of a binary. This sample even stores the URL defanged (hxxps), so you
+      only need the host name.
+    steps:
+      - say: >-
+          Print the readable text of the matching file and keep the configuration lines. Use the file you
+          found in the previous question.
+        run: strings samples/<MATCHING_FILE> | grep 'cfg:'
+      - say: >-
+          Keep only the C2 line and cut out the host name: with / as the separator, field 3 is the part after
+          //.
+        run: strings samples/<MATCHING_FILE> | grep '^cfg:c2=' | cut -d/ -f3
+    look_for: >-
+      The host name printed by the last command. Type it with normal dots, without hxxps:// or a path.
+  - key: sample_sha256
+    prompt: What is the SHA-256 hash of the matching file (to share with partners as an IOC)?
+    answers: ["82edbc55f81e21d7268894bf102b47d15e38191c25964fb5b6e36d0cc0b8d624"]
+    points: 10
+    hint: sha256sum samples/<file>
+    teach: >-
+      A SHA-256 hash is a 64-character fingerprint of a file. Change one byte and the hash changes completely,
+      so partners can search for exactly the same file without anyone sending the malware itself. That is why
+      hashes are among the first indicators shared after a detection.
+    steps:
+      - say: Confirm which file your rule matches (sika.yar from the first question).
+        run: yara -r sika.yar samples
+      - say: Hash that file. sha256sum prints the hash, then the file name.
+        run: sha256sum samples/<MATCHING_FILE>
+    look_for: >-
+      The 64 hex characters at the start of the line, before the file name. Type or copy the whole hash.
+  - key: volta_count
+    prompt: How many entries in kev-snapshot.json are for the vendor "Volta Networks"?
+    answers: ["12"]
+    points: 10
+    hint: "jq '[.vulnerabilities[] | select(.vendorProject == \"Volta Networks\")] | length' kev-snapshot.json"
+    teach: >-
+      A KEV (Known Exploited Vulnerabilities) catalogue lists flaws that attackers are really using, each with
+      a due date by which it must be fixed. Counting entries per vendor shows which supplier's products give
+      your patch team the most urgent work.
+    steps:
+      - say: See the shape of one entry. .vulnerabilities[0] is the first item.
+        run: jq '.vulnerabilities[0]' kev-snapshot.json
+      - say: >-
+          Count entries per vendor. jq -r prints each vendorProject as plain text, then sort | uniq -c counts
+          them.
+        run: jq -r '.vulnerabilities[].vendorProject' kev-snapshot.json | sort | uniq -c
+      - say: Count one vendor exactly with select and length.
+        run: jq '[.vulnerabilities[] | select(.vendorProject == "Volta Networks")] | length' kev-snapshot.json
+    look_for: >-
+      The number printed by the last command. Type the number only.
+  - key: ransomware_earliest_due
+    prompt: Among entries known to be used in ransomware campaigns, which CVE has the earliest due date?
+    answers: ["CVE-2026-90191"]
+    points: 20
+    hint: Filter on knownRansomwareCampaignUse == "Known", then sort_by(.dueDate) and take the first. ISO dates (YYYY-MM-DD) sort correctly as text.
+    teach: >-
+      Not every vulnerability is equally urgent. Ones that ransomware gangs already use, with the earliest due
+      date, go to the top of the patch list. Dates in YYYY-MM-DD form sort correctly as plain text, so
+      sort_by(.dueDate) puts them in time order.
+    steps:
+      - say: See the values the ransomware field can have.
+        run: jq -r '.vulnerabilities[].knownRansomwareCampaignUse' kev-snapshot.json | sort | uniq -c
+      - say: Keep the entries marked Known and print their due date and CVE, sorted by date.
+        run: jq -r '.vulnerabilities[] | select(.knownRansomwareCampaignUse == "Known") | "\(.dueDate) \(.cveID)"' kev-snapshot.json | sort | head -5
+    look_for: >-
+      The first line of the last output: the earliest due date. Type the CVE ID next to it, in the form
+      CVE-YYYY-NNNNN.

@@ -1,0 +1,18 @@
+# Third-party security questionnaire, 2026 renewal cycle
+vendor_id: V03
+name: Kakum Contact Centre Ltd
+service: Claims hotline and customer call centre
+handles_personal_data: yes
+data_location: United Kingdom
+completed_by: Vendor security contact
+answers:
+  Q01: yes
+  Q02: yes
+  Q03: yes
+  Q04: yes
+  Q05: yes
+  Q06: yes
+  Q07: no
+  Q08: no
+  Q09: yes
+  Q10: yes

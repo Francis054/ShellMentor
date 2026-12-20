@@ -1,0 +1,30 @@
+{
+  "feed": "ShellMentor offline advisory mirror (fictional data, for training only)",
+  "generated": "2026-11-30",
+  "advisories": [
+    {"id": "DHA-2026-0101", "ecosystem": "PyPI", "package": "kente-auth", "introduced": "2.0.0", "fixed": "2.3.2", "cvss": 8.1,
+     "summary": "JWT tokens signed with alg=none are accepted as valid"},
+    {"id": "DHA-2026-0102", "ecosystem": "PyPI", "package": "kente-auth", "introduced": "2.3.0", "fixed": "2.4.0", "cvss": 6.5,
+     "summary": "Password reset tokens do not expire"},
+    {"id": "DHA-2026-0103", "ecosystem": "PyPI", "package": "adinkra-pdf", "introduced": "1.0.0", "fixed": "1.8.0", "cvss": 9.8,
+     "summary": "Remote code execution when rendering crafted templates"},
+    {"id": "DHA-2026-0104", "ecosystem": "PyPI", "package": "adinkra-reports", "introduced": "0.1.0", "fixed": "0.5.0", "cvss": 9.6,
+     "summary": "Path traversal in report export lets attackers read any file"},
+    {"id": "DHA-2026-0105", "ecosystem": "npm", "package": "sms-gh-client", "introduced": "1.0.0", "fixed": "2.0.0", "cvss": 9.4,
+     "summary": "Hard-coded gateway credentials shipped in the browser bundle"},
+    {"id": "DHA-2026-0106", "ecosystem": "PyPI", "package": "cedi-money", "introduced": "3.0.0", "fixed": "3.1.5", "cvss": 5.3,
+     "summary": "Rounding error lets a transfer of 0.005 GHS be credited as 0.01 GHS"},
+    {"id": "DHA-2026-0107", "ecosystem": "npm", "package": "axios-lite", "introduced": "1.3.0", "fixed": "1.6.4", "cvss": 8.8,
+     "summary": "Server-side request forgery through absolute URLs in baseURL requests"},
+    {"id": "DHA-2026-0108", "ecosystem": "npm", "package": "date-fmt-gh", "introduced": "1.0.0", "fixed": "1.10.0", "cvss": 9.1,
+     "summary": "Format strings from user input execute arbitrary JavaScript"},
+    {"id": "DHA-2026-0109", "ecosystem": "npm", "package": "deep-merge-x", "introduced": "1.0.0", "fixed": "1.3.1", "cvss": 7.3,
+     "summary": "Prototype pollution through __proto__ keys in merged objects"},
+    {"id": "DHA-2026-0110", "ecosystem": "npm", "package": "react-kit-gh", "introduced": "4.0.0", "fixed": "4.1.2", "cvss": 6.1,
+     "summary": "Cross-site scripting in the Tooltip component"},
+    {"id": "DHA-2026-0111", "ecosystem": "PyPI", "package": "fastapi-lite", "introduced": "0.9.0", "fixed": "0.9.10", "cvss": 5.9,
+     "summary": "Request bodies larger than the limit crash the worker (denial of service)"},
+    {"id": "DHA-2026-0112", "ecosystem": "PyPI", "package": "loan-schedule", "introduced": "1.0.0", "fixed": "1.4.0", "cvss": 7.7,
+     "summary": "Interest calculation overflow for loans longer than 120 months"}
+  ]
+}

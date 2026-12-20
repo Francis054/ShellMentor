@@ -1,0 +1,8 @@
+## audit rules for thl-web02
+-D
+-b 8192
+-w /etc/passwd -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-a always,exit -F arch=b64 -S execve -F euid=0 -k rootcmd
+-e 2

@@ -1,0 +1,18 @@
+#!/bin/sh
+# ShellMentor Setup (Linux): runs the ShellMentor installer as you, the normal user.
+# Installed by the ShellMentor-Setup-Linux.deb package; also in the apps menu as "ShellMentor Setup".
+# Options are passed on to the installer, e.g. shellmentor-setup --ai ollama --model qwen2.5:3b
+if [ "$(id -u)" = 0 ]; then
+  echo "Run ShellMentor Setup as your normal user, not with sudo or as root."
+  echo "It asks for your password itself where it needs it (to install Docker or Ollama)."
+  exit 1
+fi
+bash /usr/share/shellmentor-setup/install.sh "$@"
+status=$?
+# opened from the apps menu: keep the window open so the learner can read the unlock code
+if [ "${SHELLMENTOR_PAUSE:-}" = 1 ]; then
+  echo
+  printf 'Press Enter to close this window. '
+  read -r _ </dev/tty || true
+fi
+exit "$status"

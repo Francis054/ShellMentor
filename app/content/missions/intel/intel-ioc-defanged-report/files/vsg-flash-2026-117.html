@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VSG Flash Report 2026-117: Operation Akwaaba Invoice</title>
+<style>
+body { font-family: sans-serif; max-width: 52em; margin: 2em auto; color: #222; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #999; padding: 4px 8px; }
+.tlp { background: #33ff00; padding: 2px 6px; font-weight: bold; }
+</style>
+</head>
+<body>
+<p><span class="tlp">TLP:GREEN</span> Volta Sharing Group (VSG), a fictional financial-sector sharing community</p>
+<h1>Flash Report 2026-117: Operation Akwaaba Invoice</h1>
+<p>Prepared by the VSG analyst desk for member banks and mobile money operators. All indicators below are <b>defanged</b>:
+<code>hxxp</code> stands for <code>http</code> and <code>[.]</code> stands for a dot. Refang them before loading them into your tools.</p>
+
+<h2>1. Summary</h2>
+<p>Since early November 2026 an actor we track as <b>Gold Weaver</b> has sent fake Ghana-cedi invoices to finance staff at
+rural and community banks. The e-mails come from <code>billing@ghs-invoice[.]example</code> and carry a ZIP archive that
+holds a shortcut (LNK) file. Opening the shortcut downloads a PowerShell second stage, which installs a DLL implant that
+talks to its command-and-control (C2) server every five minutes.</p>
+<p>Akoma Rural Bank (fictional) reported the first case on 14 November 2026. Its mail gateway logged the sender relay as
+203.0.113[.]77, and the same relay was later seen at two other member banks.</p>
+
+<h2>2. Infection chain</h2>
+<ol>
+<li>The victim receives an e-mail from <code>billing@ghs-invoice[.]example</code> with the subject "GHS 18,450.00 invoice overdue".
+The message is relayed through 203.0.113[.]77.</li>
+<li>The attached <code>Invoice_GHS_18450.zip</code> contains <code>Invoice_GHS_18450.pdf.lnk</code>.</li>
+<li>The LNK file runs PowerShell, which downloads the second stage from
+<code>hxxps://cdn-update.ghs-invoice[.]example/s2/run.ps1</code>. The download server resolved to 198.51.100[.]23 during our tests.</li>
+<li>The script fetches the implant <code>wvr.dll</code> from <code>hxxp://198[.]51[.]100[.]23:8080/files/wvr.dll</code> and
+registers it with <code>rundll32</code> for persistence.</li>
+<li>The implant beacons to <code>hxxps://sync.adinkra-cloud[.]example/api/v2/beat</code> (198[.]51[.]100[.]140), with a
+fallback address hard-coded as 198[.]51[.]100[.]140 on port 8443.</li>
+</ol>
+
+<h2>3. Credential phishing side campaign</h2>
+<p>Victims who did not open the LNK file received a follow-up e-mail with a link to a fake mobile money verification page at
+<code>hxxps://akoma-secure-login[.]example/momo/verify</code>. Submitted PINs were posted to
+<code>hxxps://portal.akoma-secure-login[.]example/collect.php</code>, hosted on 192.0.2[.]15. A second phishing site,
+<code>hxxp://kente-pay-support[.]example/login</code>, used the same page template and was hosted on 192.0.2[.]200.</p>
+<p>Several member banks also blocked <code>hxxps://akoma-secure-login[.]example/momo/verify?ref=sms</code>, which arrived by SMS.</p>
+
+<h2>4. Infrastructure notes</h2>
+<p>The parent domain <code>adinkra-cloud[.]example</code> was registered on 2 November 2026. Passive DNS shows
+198.51.100[.]23 also answering for <code>cdn-update.ghs-invoice[.]example</code> from the first day. One member bank saw a
+scan from 203.0.113[.]9 against its VPN portal on the morning of the first phishing wave; we cannot yet link that scan to
+Gold Weaver with confidence. The SMTP relay 203.0.113[.]77 is a rented virtual server.</p>
+
+<h2>5. File indicators</h2>
+<table>
+<tr><th>File</th><th>SHA-256</th><th>Notes</th></tr>
+<tr><td>Invoice_GHS_18450.zip</td><td>38e5a1822e8cc247f7bf67aa69f8bd08728fe2e0181bd8afe74e869443d6310e</td><td>MD5 ae7be26cdaa742ca148068d5ac90eaca</td></tr>
+<tr><td>Invoice_GHS_18450.pdf.lnk</td><td>808ff2a514ddea16b57292d22dcee57db02b39bcca8489d3b4cc17842dfad1c7</td><td>inside the ZIP</td></tr>
+<tr><td>run.ps1</td><td>518c4bc232905ad058cdcc65cd57b0adb4fcc7e87e94991951b979931f8e697a</td><td>SHA-1 640d87e741e6aa4c669a82a4cd304787960513ab</td></tr>
+<tr><td>wvr.dll</td><td>27fb82f1f598da4f9e99e22982dfff010fc23b9d58f6ed5b4e6f0223f7eab160</td><td>MD5 aaf2f89992379705dac844c0a2a1d45f</td></tr>
+<tr><td>wvr.cfg (dropped next to the DLL)</td><td>f10c1e1d1b4e75ba5182261bc831e2f248425f932c73f609b258f3d5785d751a</td><td>encrypted configuration</td></tr>
+</table>
+<p>A second copy of the LNK file (SHA-256 808ff2a514ddea16b57292d22dcee57db02b39bcca8489d3b4cc17842dfad1c7) was found in the
+Downloads folder of a victim, so the archive was opened twice.</p>
+
+<h2>6. Recommended actions</h2>
+<ul>
+<li>Block the network indicators above at the proxy, DNS resolver and firewall. The download server 198.51.100[.]23 and the implant
+URL on 198[.]51[.]100[.]23 should be treated as the highest priority.</li>
+<li>Ask your mail team to reject all mail relayed by 203.0.113[.]77.</li>
+<li>Hunt for the file hashes in EDR telemetry for the last 30 days.</li>
+<li>Remind finance staff that real suppliers do not send invoices as shortcut files.</li>
+</ul>
+<p>Contact the VSG analyst desk with any sightings. Report reference: VSG-2026-117, version 1.</p>
+</body>
+</html>

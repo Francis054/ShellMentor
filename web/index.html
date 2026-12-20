@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard · Dey Hack GH</title>
+  <meta name="theme-color" content="#006b3d">
+
+  <!-- blocking, before the stylesheets: applies the saved theme with no flash -->
+  <script src="js/theme-init.js"></script>
+
+  <link href="css/tokens.css" rel="stylesheet">
+  <link href="css/crystalline.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app-shell">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside id="app-sidebar" class="sidebar">
+    <a class="sidebar-brand" href="#dashboard">
+      <div class="sidebar-brand-icon">
+        <svg viewBox="0 0 24 24" role="img" aria-label="Black Star">
+          <polygon points="12,1.5 14.9,8.6 22.5,9.2 16.7,14.1 18.5,21.6 12,17.6 5.5,21.6 7.3,14.1 1.5,9.2 9.1,8.6"/>
+        </svg>
+      </div>
+      <div class="sidebar-brand-text">
+        <h2>Dey Hack GH</h2>
+        <span>Local AI · Cyber lab</span>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav" aria-label="Main">
+      <div class="sidebar-nav-label">Navigation</div>
+      <ul>
+        <li>
+          <a class="sidebar-nav-item" href="#dashboard" data-route="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 4h6v8h-6z"/><path d="M4 16h6v4h-6z"/><path d="M14 12h6v8h-6z"/><path d="M14 4h6v4h-6z"/>
+            </svg>
+            Dashboard
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-nav-item" href="#plan" data-route="plan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/>
+              <path d="M7 6h4a3 3 0 0 1 3 3a3 3 0 0 0 3 3M7 18h4a3 3 0 0 0 3-3"/>
+            </svg>
+            Objective &amp; plan
+          </a>
+        </li>
+        <li>
+          <!-- Nyansapo, the wisdom knot -->
+          <a class="sidebar-nav-item" href="#learn" data-route="learn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <ellipse cx="12" cy="6.5" rx="3" ry="4"/><ellipse cx="12" cy="17.5" rx="3" ry="4"/>
+              <ellipse cx="6.5" cy="12" rx="4" ry="3"/><ellipse cx="17.5" cy="12" rx="4" ry="3"/>
+              <circle cx="12" cy="12" r="1.5"/>
+            </svg>
+            Learn · Nyansapo
+          </a>
+        </li>
+        <li>
+          <!-- Sankofa, heart form -->
+          <a class="sidebar-nav-item" href="#findings" data-route="findings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20.5C5 15.5 3 11.5 5 8.2 6.8 5.4 10.4 5.6 12 8.4 13.6 5.6 17.2 5.4 19 8.2 21 11.5 19 15.5 12 20.5Z"/>
+              <path d="M9 11.2a1.6 1.6 0 1 1 1.6 1.6M15 11.2a1.6 1.6 0 1 0-1.6 1.6"/>
+            </svg>
+            Findings · Sankofa
+          </a>
+        </li>
+        <li>
+          <!-- Dwennimmen, ram's horns -->
+          <a class="sidebar-nav-item" href="#scope" data-route="scope">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M11 9C9 4 3.5 4.5 4 8.5c.4 2.6 3.5 2.6 3.6.6"/><path d="M13 9c2-5 7.5-4.5 7-.5-.4 2.6-3.5 2.6-3.6.6"/>
+              <path d="M11 15c-2 5-7.5 4.5-7 .5.4-2.6 3.5-2.6 3.6-.6"/><path d="M13 15c2 5 7.5 4.5 7 .5-.4-2.6-3.5-2.6-3.6-.6"/>
+              <rect x="10" y="9" width="4" height="6" rx="1"/>
+            </svg>
+            Scope · Dwennimmen
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-nav-label">Modules</div>
+      <ul>
+        <li>
+          <a class="sidebar-nav-item" href="#pentest" data-route="pentest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M12 15h5"/></svg>
+            Penetration testing
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-nav-item" href="#soc" data-route="soc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+            SOC · Monitoring
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-nav-item" href="#intel" data-route="intel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1"/></svg>
+            Threat intelligence
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-nav-item" href="#grc" data-route="grc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0z"/><path d="M19 7l-3 6a3 3 0 0 0 6 0z"/></svg>
+            GRC · Compliance
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-nav-item" href="#forensics" data-route="forensics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/><path d="M8 10a2 2 0 0 1 4 0v1"/></svg>
+            Digital forensics
+          </a>
+        </li>
+        <li>
+          <a class="sidebar-nav-item" href="#devsecops" data-route="devsecops">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8a4 4 0 1 0 0 8c3 0 7-8 10-8a4 4 0 1 1 0 8c-3 0-7-8-10-8z"/></svg>
+            DevSecOps
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-model">
+      <span class="eyebrow">Local model</span>
+      <span><span class="status-dot" aria-hidden="true"></span>Ollama · llama3.1:8b</span>
+      <small>Nothing leaves this machine</small>
+    </div>
+  </aside>
+
+  <!-- ================= TOPBAR ================= -->
+  <header class="topbar">
+    <button id="sidebar-toggle" class="sidebar-toggle" type="button"
+            aria-label="Toggle navigation" aria-controls="app-sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>
+      </svg>
+    </button>
+
+    <div class="topbar-left">
+      <label class="visually-hidden" for="engagement">Engagement</label>
+      <select id="engagement" class="form-select engagement-select">
+        <option>Lab: OWASP Juice Shop (isolated)</option>
+        <option>Internal API review</option>
+      </select>
+      <span class="chip badge-mint">In scope · lab network</span>
+    </div>
+
+    <div class="topbar-right">
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/>
+          <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>
+        </svg>
+      </button>
+      <span class="topbar-user-chip">
+        <span class="avatar" aria-hidden="true">KA</span>
+        <span class="topbar-user-name">Kofi Asante<small>Operator</small></span>
+      </span>
+    </div>
+  </header>
+  <div class="sidebar-backdrop"></div>
+
+  <!-- ================= CONTENT ================= -->
+  <main id="main" class="main-content" tabindex="-1">
+    <div class="main-content-inner">
+
+      <!-- ---------- DASHBOARD ---------- -->
+      <section class="screen" data-screen="dashboard" aria-labelledby="h-dashboard">
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Akwaaba · Welcome back</div>
+            <h1 class="page-title" id="h-dashboard" tabindex="-1">Security operations</h1>
+            <p class="page-lead">One lab engagement running, <span data-pending-count>two steps</span> waiting for your approval.</p>
+          </div>
+          <a class="btn btn-primary" href="#plan">New objective</a>
+        </div>
+
+        <div class="stat-grid">
+          <div class="card stat"><span class="badge sev-critical">Critical</span><span class="stat-value">1</span><span class="stat-caption">SQL injection, search API</span></div>
+          <div class="card stat"><span class="badge sev-high">High</span><span class="stat-value">2</span><span class="stat-caption">Exposed directory, weak JWT</span></div>
+          <div class="card stat"><span class="badge sev-medium">Medium</span><span class="stat-value">3</span><span class="stat-caption">Outdated libraries</span></div>
+          <div class="card stat"><span class="badge sev-low">Low</span><span class="stat-value">5</span><span class="stat-caption">Headers, cookies</span></div>
+          <div class="card stat"><span class="badge sev-minimal">Info</span><span class="stat-value">8</span><span class="stat-caption">Fingerprints, versions</span></div>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Active engagements</h2></div>
+            <div class="card-body">
+              <div class="engagement is-live">
+                <div class="engagement-row"><strong>Lab: OWASP Juice Shop</strong><span>3 of 5 steps</span></div>
+                <div class="progress" role="progressbar" aria-label="Juice Shop progress" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar pct-60"></div></div>
+                <span class="engagement-meta">Web &amp; API assessment · isolated network 10.66.0.0/24</span>
+              </div>
+              <div class="engagement">
+                <div class="engagement-row"><strong>Internal API review</strong><span>Planned</span></div>
+                <div class="progress" role="progressbar" aria-label="API review progress" aria-valuenow="8" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar pct-8"></div></div>
+                <span class="engagement-meta">AppSec · repository audit (semgrep, gitleaks)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Agent activity</h2></div>
+            <div class="card-body">
+              <ol class="activity" id="activity" reversed>
+                <li><time>10:42</time><span><strong>Web agent</strong> is waiting for approval to run sqlmap on /rest/products/search</span></li>
+                <li><time>10:38</time><span><strong>Vuln agent</strong> matched 4 nuclei templates; 1 confirmed critical</span></li>
+                <li><time>10:31</time><span><strong>Web agent</strong> crawled 212 URLs with the ZAP spider</span></li>
+                <li><time>10:24</time><span><strong>Recon agent</strong> found ports 22 and 3000 open (nmap -sV)</span></li>
+                <li><time>10:20</time><span><strong>Scope gate</strong> blocked a request to 172.17.0.1 (host, out of scope)</span></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Choose your arena</div>
+            <h2 class="card-title">Modules</h2>
+          </div>
+        </div>
+        <div class="module-grid">
+          <a class="card module-card is-offense" href="#pentest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M12 15h5"/></svg>
+            <strong>Penetration testing</strong><span>Live attack console, kill chain, AI co-pilot</span>
+          </a>
+          <a class="card module-card" href="#soc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+            <strong>SOC · Monitoring</strong><span>Live alert queue, AI triage, playbooks</span>
+          </a>
+          <a class="card module-card" href="#intel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1"/></svg>
+            <strong>Threat intelligence</strong><span>Campaigns, IOC feed, TLP intel wire</span>
+          </a>
+          <a class="card module-card" href="#grc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0z"/><path d="M19 7l-3 6a3 3 0 0 0 6 0z"/></svg>
+            <strong>GRC · Compliance</strong><span>Act 1038, Act 843, ISO 27001, risk heat map</span>
+          </a>
+          <a class="card module-card" href="#forensics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/><path d="M8 10a2 2 0 0 1 4 0v1"/></svg>
+            <strong>Digital forensics</strong><span>Chain of custody, timeline, IOCs</span>
+          </a>
+          <a class="card module-card" href="#devsecops">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8a4 4 0 1 0 0 8c3 0 7-8 10-8a4 4 0 1 1 0 8c-3 0-7-8-10-8z"/></svg>
+            <strong>DevSecOps</strong><span>Security gates in the CI pipeline</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ---------- OBJECTIVE & PLAN ---------- -->
+      <section class="screen" data-screen="plan" aria-labelledby="h-plan" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Orchestrator</div>
+            <h1 class="page-title" id="h-plan" tabindex="-1">Objective &amp; plan</h1>
+          </div>
+        </div>
+
+        <form class="card" id="objective-form">
+          <div class="card-body">
+            <label class="form-label" for="objective">What do you want to find out?</label>
+            <div class="objective-row">
+              <input class="form-control" id="objective" name="objective"
+                     value="Assess the Juice Shop lab app for OWASP Top 10 issues and explain each finding">
+              <button class="btn btn-primary" type="submit">Plan it</button>
+            </div>
+            <p class="form-hint">Planned by the local model from the "Web assessment" playbook. Every step is checked against scope before it runs.</p>
+            <div class="alert alert-info" id="plan-note" role="status" hidden><p></p></div>
+          </div>
+        </form>
+
+        <div class="card">
+          <ol class="plan-list">
+            <li class="plan-step">
+              <span class="step-num">1</span>
+              <div class="step-main"><strong>Discover open ports and services</strong><span>Recon agent · <code>nmap -sV juice-shop.lab</code></span></div>
+              <span class="chip badge-mint">Passive · auto</span>
+              <span class="chip badge-mint">Done</span>
+              <a class="btn btn-secondary btn-sm" href="#learn">Why?</a>
+            </li>
+            <li class="plan-step">
+              <span class="step-num">2</span>
+              <div class="step-main"><strong>Crawl the web app</strong><span>Web agent · <code>zap-baseline</code></span></div>
+              <span class="chip badge-mint">Passive · auto</span>
+              <span class="chip badge-mint">Done</span>
+              <a class="btn btn-secondary btn-sm" href="#learn">Why?</a>
+            </li>
+            <li class="plan-step" data-step="3">
+              <span class="step-num">3</span>
+              <div class="step-main"><strong>Scan for known CVEs and exposures</strong><span>Vuln agent · <code>nuclei -t cves,exposures</code></span></div>
+              <span class="chip badge-amber">Active · approve</span>
+              <span class="chip badge-amber" data-status>Awaiting approval</span>
+              <button class="btn btn-gold btn-sm" type="button" data-approve="3">Approve</button>
+              <a class="btn btn-secondary btn-sm" href="#learn">Why?</a>
+            </li>
+            <li class="plan-step" data-step="4">
+              <span class="step-num">4</span>
+              <div class="step-main"><strong>Confirm SQL injection on search</strong><span>Web agent · <code>sqlmap --level 2 --risk 1</code></span></div>
+              <span class="chip badge-red">Intrusive · explicit</span>
+              <span class="chip badge-amber" data-status>Awaiting approval</span>
+              <button class="btn btn-gold btn-sm" type="button" data-approve="4" data-intrusive>Approve (intrusive)</button>
+              <a class="btn btn-secondary btn-sm" href="#learn">Why?</a>
+            </li>
+            <li class="plan-step">
+              <span class="step-num">5</span>
+              <div class="step-main"><strong>Write the report and fix plan</strong><span>Report agent · <code>report-builder</code></span></div>
+              <span class="chip badge-mint">Passive · auto</span>
+              <span class="chip badge-slate">Queued</span>
+              <a class="btn btn-secondary btn-sm" href="#learn">Why?</a>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ---------- LEARN ---------- -->
+      <section class="screen" data-screen="learn" aria-labelledby="h-learn" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Nyansapo · only the wise untie the knot</div>
+            <h1 class="page-title" id="h-learn" tabindex="-1">Step 4: Test the search API for SQL injection</h1>
+            <p class="page-lead">Every step explains itself before it runs. Read it, then decide whether to approve.</p>
+          </div>
+        </div>
+
+        <div class="learn-grid">
+          <div class="card"><div class="card-body">
+            <div class="eyebrow">1 · Why this tool</div>
+            <p>The nuclei scan flagged the <code>q</code> parameter: a single quote made the server return a database error. sqlmap is the standard tool for confirming SQL injection safely and showing how deep it goes.</p>
+          </div></div>
+          <div class="card"><div class="card-body">
+            <div class="eyebrow">2 · What the command does</div>
+            <pre class="code-block">sqlmap -u "http://juice-shop.lab:3000/rest/products/search?q=apple" \
+  --level 2 --risk 1 --batch --banner</pre>
+            <p><strong>--level 2 --risk 1</strong> keeps the payloads read-only. <strong>--banner</strong> asks only for the database version, as proof.</p>
+          </div></div>
+          <div class="card"><div class="card-body">
+            <div class="eyebrow">3 · How to read the output</div>
+            <p>Look for <em>"parameter 'q' is vulnerable"</em> and the technique (boolean-based, UNION). A banner such as <em>SQLite 3.x</em> proves the injection reaches the database.</p>
+          </div></div>
+          <div class="card"><div class="card-body">
+            <div class="eyebrow">4 · How to fix and verify</div>
+            <p>Use parameterised queries (the ORM's bound parameters), never string concatenation. Then press <strong>Retest</strong> on the finding: the same command runs again and must report "not injectable".</p>
+          </div></div>
+        </div>
+
+        <div class="alert alert-danger approval-bar" role="note">
+          <p><strong>Intrusive step.</strong> It needs explicit approval and runs only against juice-shop.lab inside the lab network.</p>
+          <a class="btn btn-gold" href="#plan">Back to the plan to approve</a>
+        </div>
+      </section>
+
+      <!-- ---------- FINDINGS ---------- -->
+      <section class="screen" data-screen="findings" aria-labelledby="h-findings" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Sankofa · go back and get it</div>
+            <h1 class="page-title" id="h-findings" tabindex="-1">Findings</h1>
+            <p class="page-lead">Fixed findings are retested with the same tool before they count as verified.</p>
+          </div>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="Filter by severity">
+          <button class="btn btn-secondary btn-sm" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-filter="critical" aria-pressed="false">Critical</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-filter="high" aria-pressed="false">High</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-filter="medium" aria-pressed="false">Medium</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-filter="low" aria-pressed="false">Low</button>
+        </div>
+
+        <div class="card table-wrap">
+          <table class="table table-vcenter">
+            <thead>
+              <tr><th scope="col">Severity</th><th scope="col">Finding</th><th scope="col">Class</th><th scope="col">Found by</th><th scope="col">Status</th><th scope="col">Action</th></tr>
+            </thead>
+            <tbody>
+              <tr data-sev="critical">
+                <td><span class="badge sev-critical">Critical</span></td>
+                <td><strong>SQL injection in product search</strong><div class="cell-sub">/rest/products/search?q=</div></td>
+                <td>CWE-89</td><td>nuclei, sqlmap</td>
+                <td><span class="chip badge-red">Confirmed</span></td>
+                <td><a href="#learn">Evidence</a></td>
+              </tr>
+              <tr data-sev="high">
+                <td><span class="badge sev-high">High</span></td>
+                <td><strong>Directory listing exposes backups</strong><div class="cell-sub">/ftp/</div></td>
+                <td>CWE-548</td><td>ZAP</td>
+                <td><span class="chip badge-slate" data-status>Fixed</span></td>
+                <td><button class="btn btn-gold btn-sm" type="button" data-retest>Retest</button></td>
+              </tr>
+              <tr data-sev="high">
+                <td><span class="badge sev-high">High</span></td>
+                <td><strong>JWT accepts unsigned tokens</strong><div class="cell-sub">Authorization header</div></td>
+                <td>CWE-347</td><td>nuclei</td>
+                <td><span class="chip badge-indigo">New</span></td>
+                <td><a href="#learn">Evidence</a></td>
+              </tr>
+              <tr data-sev="medium">
+                <td><span class="badge sev-medium">Medium</span></td>
+                <td><strong>Outdated jQuery 2.2.4</strong><div class="cell-sub">Known XSS advisories</div></td>
+                <td>CWE-1104</td><td>nuclei</td>
+                <td><span class="chip badge-mint">Verified</span></td>
+                <td><a href="#findings">Report</a></td>
+              </tr>
+              <tr data-sev="low">
+                <td><span class="badge sev-low">Low</span></td>
+                <td><strong>Missing Content-Security-Policy</strong><div class="cell-sub">All pages</div></td>
+                <td>CWE-693</td><td>ZAP</td>
+                <td><span class="chip badge-indigo">New</span></td>
+                <td><a href="#learn">Evidence</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ---------- SCOPE ---------- -->
+      <section class="screen" data-screen="scope" aria-labelledby="h-scope" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Dwennimmen · strength with humility</div>
+            <h1 class="page-title" id="h-scope" tabindex="-1">Scope &amp; rules of engagement</h1>
+            <p class="page-lead">The scope gate is code, not AI. Anything not listed here is refused, even if an agent asks for it.</p>
+          </div>
+        </div>
+
+        <div class="scope-grid">
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">In scope</h2></div>
+            <div class="card-body">
+              <ul class="scope-list scope-in">
+                <li>juice-shop.lab:3000</li>
+                <li>10.66.0.0/24 (lab network)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Out of scope</h2></div>
+            <div class="card-body">
+              <ul class="scope-list scope-out">
+                <li>172.17.0.1 (this host)</li>
+                <li>0.0.0.0/0 (internet egress)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Rules of engagement</h2></div>
+            <div class="card-body">
+              <dl class="rules">
+                <dt>Window</dt><dd>09:00–18:00 GMT</dd>
+                <dt>Rate limit</dt><dd>10 requests/s</dd>
+                <dt>Highest tier</dt><dd>Intrusive, with approval</dd>
+                <dt>AI model</dt><dd>Local only</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= MODULE: PENETRATION TESTING ================= -->
+      <section class="screen" data-screen="pentest" aria-labelledby="h-pentest" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Offensive · authorised lab targets only</div>
+            <h1 class="page-title" id="h-pentest" tabindex="-1">Penetration testing</h1>
+            <p class="page-lead">You drive the attack; the AI co-pilot reads every output and suggests the next move.</p>
+          </div>
+          <button class="btn btn-danger" type="button" id="replay-attack">Replay session</button>
+        </div>
+
+        <ol class="killchain" aria-label="Kill chain progress">
+          <li class="done">Recon</li>
+          <li class="done">Enumerate</li>
+          <li class="now" aria-current="step">Exploit</li>
+          <li>Post-exploit</li>
+          <li>Report</li>
+        </ol>
+
+        <div class="ops">
+          <div class="terminal" role="region" aria-label="Attack console">
+            <div class="terminal-bar"><i></i><i></i><i></i><span>operator@dey-hack: ~/engagements/juice-shop</span><span class="live">Live</span></div>
+            <pre class="terminal-body" id="term" aria-live="polite"></pre>
+            <form class="terminal-input" id="term-form">
+              <label for="term-cmd">$</label>
+              <input id="term-cmd" autocomplete="off" spellcheck="false" placeholder="Type a command, e.g. help, whoami, nmap juice-shop.lab">
+            </form>
+          </div>
+
+          <div class="ops-side">
+            <div class="card">
+              <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Target</h2></div>
+              <div class="card-body">
+                <dl class="kv">
+                  <dt>Host</dt><dd>juice-shop.lab</dd>
+                  <dt>IP</dt><dd>10.66.0.12</dd>
+                  <dt>Stack</dt><dd>Node.js · Express</dd>
+                  <dt>DB</dt><dd>SQLite 3</dd>
+                </dl>
+                <div class="eyebrow">Open ports</div>
+                <div class="port-list">
+                  <span class="chip badge-mint">22/ssh</span>
+                  <span class="chip badge-red">3000/http</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">AI co-pilot</h2></div>
+              <div class="card-body ai-suggest">
+                <p><strong>Next move:</strong> the <code>q</code> parameter returned a SQLite error. Confirm the injection with sqlmap at <code>--risk 1</code>, read-only.</p>
+                <span class="chip badge-red">Intrusive · needs approval</span>
+                <a class="btn btn-gold" href="#learn">Explain, then approve</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MODULE: SOC ================= -->
+      <section class="screen" data-screen="soc" aria-labelledby="h-soc" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Defensive · security operations centre</div>
+            <h1 class="page-title" id="h-soc" tabindex="-1">SOC monitoring</h1>
+            <p class="page-lead">Alerts stream in from the lab sensors; the local model triages each one and maps it to MITRE ATT&amp;CK.</p>
+          </div>
+          <span class="live">Live feed</span>
+        </div>
+
+        <div class="kpi-row">
+          <div class="card kpi"><span class="kpi-label">Open alerts</span><span class="kpi-value" id="kpi-open">14</span><span class="kpi-delta up">+3 in the last hour</span></div>
+          <div class="card kpi"><span class="kpi-label">Events / second</span><span class="kpi-value" id="kpi-eps">1,284</span><div class="spark" id="spark" aria-hidden="true"></div></div>
+          <div class="card kpi"><span class="kpi-label">Mean time to detect</span><span class="kpi-value">4m 12s</span><span class="kpi-delta good">−38s this week</span></div>
+          <div class="card kpi"><span class="kpi-label">Mean time to respond</span><span class="kpi-value">22m</span><span class="kpi-delta good">−6m this week</span></div>
+        </div>
+
+        <div class="ops">
+          <div class="card table-wrap">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Alert queue</h2><div class="card-actions"><span class="chip badge-slate">Sorted by newest</span></div></div>
+            <table class="table table-vcenter alert-queue">
+              <thead><tr><th scope="col">Time</th><th scope="col">Severity</th><th scope="col">Alert</th><th scope="col">Source</th><th scope="col">ATT&amp;CK</th></tr></thead>
+              <tbody id="alert-rows">
+                <tr class="selected" data-alert="0"><td class="mono">10:44:09</td><td><span class="badge sev-critical">Critical</span></td><td><strong>Brute force then successful login</strong></td><td class="mono">10.66.0.31</td><td class="mono">T1110</td></tr>
+                <tr data-alert="1"><td class="mono">10:41:52</td><td><span class="badge sev-high">High</span></td><td><strong>PowerShell with encoded command</strong></td><td class="mono">WS-ACCRA-07</td><td class="mono">T1059.001</td></tr>
+                <tr data-alert="2"><td class="mono">10:39:15</td><td><span class="badge sev-medium">Medium</span></td><td><strong>DNS query to newly registered domain</strong></td><td class="mono">WS-KUMASI-02</td><td class="mono">T1071.004</td></tr>
+                <tr data-alert="3"><td class="mono">10:35:40</td><td><span class="badge sev-low">Low</span></td><td><strong>USB storage device mounted</strong></td><td class="mono">WS-TAMALE-11</td><td class="mono">T1052</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">AI triage</h2></div>
+            <div class="card-body triage" id="triage">
+              <h3 id="tri-title">Brute force then successful login</h3>
+              <div class="verdict"><span class="verdict-score" id="tri-score">91%</span><span id="tri-verdict">Likely true positive</span></div>
+              <p id="tri-why">212 failed SSH logins from 10.66.0.31 in 3 minutes, then one success as admin. The pattern matches password spraying.</p>
+              <div><span class="chip badge-indigo" id="tri-mitre">T1110 · Brute Force</span></div>
+              <div class="eyebrow">Playbook</div>
+              <div class="playbook">
+                <button class="btn btn-danger btn-sm" type="button" data-play="Host isolated">Isolate host</button>
+                <button class="btn btn-gold btn-sm" type="button" data-play="IP blocked at firewall">Block IP</button>
+                <button class="btn btn-secondary btn-sm" type="button" data-play="Escalated to tier 2">Escalate</button>
+              </div>
+              <div class="alert alert-success" id="play-note" role="status" hidden><p></p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MODULE: THREAT INTELLIGENCE ================= -->
+      <section class="screen" data-screen="intel" aria-labelledby="h-intel" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Threat intelligence · Ghana &amp; West Africa</div>
+            <h1 class="page-title" id="h-intel" tabindex="-1">Threat intelligence</h1>
+            <p class="page-lead">Know the adversary before they knock. Feeds are matched against your SOC telemetry, and the local model writes the brief.</p>
+          </div>
+          <a class="btn btn-primary" href="#soc">Hunt in SOC</a>
+        </div>
+
+        <div class="split">
+          <div class="card threat-level">
+            <div class="threat-gauge" aria-hidden="true"><span class="on-1"></span><span class="on-2"></span><span class="on-3"></span><span></span><span></span></div>
+            <div><strong>Elevated</strong><small>Threat level 3 of 5 · raised on 16 Dec after the BEC wave</small></div>
+          </div>
+          <div class="card ai-brief">
+            <div class="eyebrow">AI weekly brief</div>
+            <p>Business email compromise against finance teams is the top risk this week. Two of its domains already appear in your DNS logs. Mobile-money PIN guessing is rising across the region; your MoMo gateway saw one burst on Thursday.</p>
+          </div>
+        </div>
+
+        <div class="campaigns">
+          <article class="card dossier">
+            <div class="dossier-top"><span class="tlp tlp-amber">TLP:AMBER</span><span class="chip badge-red">Active</span></div>
+            <h3>Campaign "Ananse": invoice BEC</h3>
+            <p>Look-alike domains and HTML invoice attachments aimed at accounts-payable staff in Accra and Kumasi.</p>
+            <dl class="kv"><dt>Motive</dt><dd>Financial</dd><dt>Targets</dt><dd>Finance, logistics</dd><dt>First seen</dt><dd>2026-11-28</dd></dl>
+            <div class="ttp-list"><span class="chip badge-indigo">T1566.001</span><span class="chip badge-indigo">T1059.001</span><span class="chip badge-indigo">T1071.001</span></div>
+          </article>
+          <article class="card dossier">
+            <div class="dossier-top"><span class="tlp tlp-green">TLP:GREEN</span><span class="chip badge-amber">Rising</span></div>
+            <h3>Mobile-money PIN stuffing</h3>
+            <p>Credential stuffing and SIM-swap social engineering against wallet holders, from rotating hosting IPs.</p>
+            <dl class="kv"><dt>Motive</dt><dd>Financial</dd><dt>Targets</dt><dd>Fintech, telecom</dd><dt>First seen</dt><dd>2026-10-02</dd></dl>
+            <div class="ttp-list"><span class="chip badge-indigo">T1110.004</span><span class="chip badge-indigo">T1078</span><span class="chip badge-indigo">T1451</span></div>
+          </article>
+          <article class="card dossier">
+            <div class="dossier-top"><span class="tlp tlp-red">TLP:RED</span><span class="chip badge-slate">Watching</span></div>
+            <h3>Ransomware affiliate on exposed RDP</h3>
+            <p>Brute-forces internet-facing RDP, then encrypts file servers. Shared by a sector partner and not for further sharing.</p>
+            <dl class="kv"><dt>Motive</dt><dd>Extortion</dd><dt>Targets</dt><dd>Health, education</dd><dt>First seen</dt><dd>2026-12-09</dd></dl>
+            <div class="ttp-list"><span class="chip badge-indigo">T1133</span><span class="chip badge-indigo">T1110</span><span class="chip badge-indigo">T1486</span></div>
+          </article>
+        </div>
+
+        <div class="card table-wrap">
+          <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Indicator feed</h2><div class="card-actions"><span class="chip badge-red" id="match-count">2 seen in your network</span></div></div>
+          <div class="ioc-search">
+            <label class="visually-hidden" for="ioc-q">Search indicators</label>
+            <input class="form-control" id="ioc-q" type="search" placeholder="Search an IP, domain or hash…">
+          </div>
+          <table class="table table-vcenter" id="ioc-table">
+            <thead><tr><th scope="col">Indicator</th><th scope="col">Type</th><th scope="col">Campaign</th><th scope="col">Confidence</th><th scope="col">Source</th><th scope="col">In your network</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">invoice-gh-secure[.]top</td><td>Domain</td><td>Ananse</td><td><div class="conf"><div class="progress"><div class="progress-bar progress-bar-red pct-95"></div></div><span>95</span></div></td><td>MISP · partner</td><td><span class="match">Seen · WS-KUMASI-02</span></td></tr>
+              <tr><td class="mono">185.220.101[.]47</td><td>IP</td><td>Ananse</td><td><div class="conf"><div class="progress"><div class="progress-bar progress-bar-red pct-88"></div></div><span>88</span></div></td><td>abuse.ch</td><td><span class="match">Seen · WS-ACCRA-07</span></td></tr>
+              <tr><td class="mono">5e1f0c…a90c</td><td>SHA-256</td><td>Ananse</td><td><div class="conf"><div class="progress"><div class="progress-bar progress-bar-amber pct-74"></div></div><span>74</span></div></td><td>VirusTotal</td><td>Not seen</td></tr>
+              <tr><td class="mono">45.137.21[.]0/24</td><td>IP range</td><td>MoMo PIN stuffing</td><td><div class="conf"><div class="progress"><div class="progress-bar progress-bar-amber pct-61"></div></div><span>61</span></div></td><td>OTX</td><td>Not seen</td></tr>
+              <tr><td class="mono">rdp-gate-update[.]com</td><td>Domain</td><td>RDP ransomware</td><td><div class="conf"><div class="progress"><div class="progress-bar pct-40"></div></div><span>40</span></div></td><td>Sector ISAC</td><td>Not seen</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Most-used techniques</h2></div>
+            <div class="card-body">
+              <ul class="bars">
+                <li><span>T1566 Phishing</span><div class="progress"><div class="progress-bar progress-bar-red pct-100"></div></div><b>41</b></li>
+                <li><span>T1110 Brute force</span><div class="progress"><div class="progress-bar progress-bar-red pct-82"></div></div><b>34</b></li>
+                <li><span>T1078 Valid accounts</span><div class="progress"><div class="progress-bar progress-bar-amber pct-55"></div></div><b>23</b></li>
+                <li><span>T1486 Encryption</span><div class="progress"><div class="progress-bar progress-bar-amber pct-34"></div></div><b>14</b></li>
+                <li><span>T1059 Scripting</span><div class="progress"><div class="progress-bar pct-21"></div></div><b>9</b></li>
+              </ul>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Intel wire</h2><div class="card-actions"><span class="live">Live</span></div></div>
+            <div class="card-body">
+              <ol class="wire" id="wire" reversed>
+                <li><time>10:40</time><div class="wire-body"><span><strong>CSA Ghana</strong> advisory: phishing posing as a tax-refund portal</span><span><span class="tlp tlp-clear">TLP:CLEAR</span></span></div></li>
+                <li><time>09:12</time><div class="wire-body"><span><strong>Sector ISAC</strong>: 3 new C2 IPs for the RDP affiliate</span><span><span class="tlp tlp-red">TLP:RED</span></span></div></li>
+                <li><time>08:05</time><div class="wire-body"><span><strong>abuse.ch</strong>: 14 new URLs for the "Invoice_Dec" lure</span><span><span class="tlp tlp-green">TLP:GREEN</span></span></div></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MODULE: GRC ================= -->
+      <section class="screen" data-screen="grc" aria-labelledby="h-grc" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Governance · risk · compliance</div>
+            <h1 class="page-title" id="h-grc" tabindex="-1">GRC &amp; compliance</h1>
+            <p class="page-lead">Technical findings feed straight into controls and risks, so compliance reflects what was actually tested.</p>
+          </div>
+          <a class="btn btn-primary" href="#grc">Export audit pack</a>
+        </div>
+
+        <div class="ring-row">
+          <div class="card ring-card"><div class="ring" data-pct="81"></div><div><strong>Data Protection Act, 2012</strong><small>Act 843 · 26 of 32 controls</small></div></div>
+          <div class="card ring-card"><div class="ring is-amber" data-pct="58"></div><div><strong>Cybersecurity Act, 2020</strong><small>Act 1038 · CII obligations</small></div></div>
+          <div class="card ring-card"><div class="ring" data-pct="72"></div><div><strong>ISO/IEC 27001:2022</strong><small>Annex A · 67 of 93 controls</small></div></div>
+          <div class="card ring-card"><div class="ring is-red" data-pct="44"></div><div><strong>NIST CSF 2.0</strong><small>Respond &amp; Recover lag</small></div></div>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Risk heat map</h2></div>
+            <div class="card-body">
+              <div class="heat-wrap">
+                <span class="heat-axis-y">Likelihood →</span>
+                <div class="heat" role="img" aria-label="Risk heat map: 1 severe risk, 3 high, 4 medium, 6 low">
+                  <div class="h3">0</div><div class="h4">1</div><div class="h4">0</div><div class="h5">1</div><div class="h5">0</div>
+                  <div class="h2">1</div><div class="h3">2</div><div class="h4">2</div><div class="h4">0</div><div class="h5">0</div>
+                  <div class="h2">2</div><div class="h2">0</div><div class="h3">1</div><div class="h4">0</div><div class="h4">0</div>
+                  <div class="h1">3</div><div class="h2">1</div><div class="h2">0</div><div class="h3">1</div><div class="h3">0</div>
+                  <div class="h1">2</div><div class="h1">1</div><div class="h2">0</div><div class="h2">0</div><div class="h3">0</div>
+                </div>
+                <span class="heat-axis-x">Impact →</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Audit readiness</h2><div class="card-actions"><span class="countdown">23</span><span class="kpi-label">days to audit</span></div></div>
+            <div class="card-body">
+              <ul class="checklist">
+                <li><label><input type="checkbox" checked><span>Register as a CII owner with the Cyber Security Authority<small>Act 1038 · evidence: certificate on file</small></span></label></li>
+                <li><label><input type="checkbox" checked><span>Data controller registration with the Data Protection Commission<small>Act 843 · renewed 2026</small></span></label></li>
+                <li><label><input type="checkbox"><span>Fix SQL injection in product search<small>Linked finding · Critical · CWE-89</small></span></label></li>
+                <li><label><input type="checkbox"><span>Incident response plan tested in the last 12 months<small>ISO 27001 A.5.24 · NIST RS.MA</small></span></label></li>
+                <li><label><input type="checkbox"><span>Access review for privileged accounts<small>ISO 27001 A.5.18</small></span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card table-wrap">
+          <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Risk register</h2></div>
+          <table class="table table-vcenter">
+            <thead><tr><th scope="col">Risk</th><th scope="col">Owner</th><th scope="col">Score</th><th scope="col">Treatment</th><th scope="col">Due</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Customer data exposed through injectable API</strong></td><td>Head of Engineering</td><td><span class="badge sev-critical">20 · Severe</span></td><td>Mitigate · parameterised queries</td><td class="mono">2027-01-10</td></tr>
+              <tr><td><strong>Ransomware on unpatched workstations</strong></td><td>IT Operations</td><td><span class="badge sev-high">16 · High</span></td><td>Mitigate · patch SLA 14 days</td><td class="mono">2027-01-31</td></tr>
+              <tr><td><strong>Breach not reported to the regulator in time</strong></td><td>DPO</td><td><span class="badge sev-medium">9 · Medium</span></td><td>Mitigate · notification runbook</td><td class="mono">2027-02-15</td></tr>
+              <tr><td><strong>Third-party payroll provider compromise</strong></td><td>Procurement</td><td><span class="badge sev-low">6 · Low</span></td><td>Transfer · contract clauses</td><td class="mono">2027-03-01</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= MODULE: FORENSICS ================= -->
+      <section class="screen" data-screen="forensics" aria-labelledby="h-forensics" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Case DH-2026-014 · phishing to C2</div>
+            <h1 class="page-title" id="h-forensics" tabindex="-1">Digital forensics</h1>
+            <p class="page-lead">Every artefact is hashed on acquisition; every analysis step is logged against the chain of custody.</p>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Chain of custody</h2></div>
+            <div class="card-body">
+              <ul class="custody">
+                <li><strong>Memory image · WS-ACCRA-07</strong><span class="chip badge-mint">Sealed</span><span class="hash">SHA-256 4f2a9c1e7b0d3a58e6c2f19b7d4e0a3c5b8f1d2e6a9c0b7e4d3f2a1c9b8e7d6f</span></li>
+                <li><strong>Disk image · WS-ACCRA-07 (E01)</strong><span class="chip badge-mint">Sealed</span><span class="hash">SHA-256 9b1c3e5a7d2f4b6c8e0a1d3f5b7c9e2a4d6f8b0c1e3a5d7f9b2c4e6a8d0f1b3c</span></li>
+                <li><strong>Mailbox export · finance@</strong><span class="chip badge-amber">Analysing</span><span class="hash">SHA-256 c7e9a1b3d5f7092e4c6a8b0d2f4e6a8c0b2d4f6e8a0c2e4b6d8f0a2c4e6b8d0f</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Reconstructed timeline</h2></div>
+            <div class="card-body">
+              <ol class="timeline">
+                <li><time>02:14:07</time><strong>Phishing email opened</strong><span>"Invoice_Dec.html" from a look-alike domain</span></li>
+                <li class="bad"><time>02:14:51</time><strong>Encoded PowerShell launched</strong><span>Parent: msedge.exe · T1059.001</span></li>
+                <li class="bad"><time>02:15:30</time><strong>Persistence via Run key</strong><span>HKCU\…\Run\Updater · T1547.001</span></li>
+                <li class="bad"><time>02:17:02</time><strong>C2 beacon every 60 s</strong><span>HTTPS to 185.220.x.x · T1071.001</span></li>
+                <li><time>09:03:44</time><strong>Host isolated by SOC</strong><span>Playbook "Isolate host"</span></li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="terminal" role="region" aria-label="Memory analysis output">
+            <div class="terminal-bar"><i></i><i></i><i></i><span>volatility3 · windows.pslist</span></div>
+            <pre class="terminal-body"><span class="t-prompt">$</span> vol -f WS-ACCRA-07.mem windows.pslist
+<span class="t-dim">PID   PPID  ImageFileName    CreateTime</span>
+4     0     System           2026-12-18 07:58:02
+2248  1180  msedge.exe       2026-12-18 02:13:55
+<span class="t-crit">3912  2248  powershell.exe   2026-12-18 02:14:51   ← encoded command</span>
+<span class="t-crit">4120  3912  updater.exe      2026-12-18 02:15:29   ← unsigned, %APPDATA%</span>
+
+<span class="t-ai">▸ AI: powershell.exe spawned by a browser is unusual.
+  updater.exe is unsigned and runs from %APPDATA%. Dump it
+  with windows.dumpfiles and hash it before anything else.</span></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Indicators of compromise</h2></div>
+            <div class="card-body">
+              <ul class="ioc">
+                <li><span class="chip badge-red">Domain</span><code>invoice-gh-secure[.]top</code><button class="btn btn-secondary btn-sm" type="button" data-copy="invoice-gh-secure[.]top">Copy</button></li>
+                <li><span class="chip badge-red">IP</span><code>185.220.101[.]47</code><button class="btn btn-secondary btn-sm" type="button" data-copy="185.220.101[.]47">Copy</button></li>
+                <li><span class="chip badge-amber">File</span><code>updater.exe · 5e1f…a90c</code><button class="btn btn-secondary btn-sm" type="button" data-copy="updater.exe">Copy</button></li>
+                <li><span class="chip badge-amber">Registry</span><code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Updater</code><button class="btn btn-secondary btn-sm" type="button" data-copy="HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Updater">Copy</button></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MODULE: DEVSECOPS ================= -->
+      <section class="screen" data-screen="devsecops" aria-labelledby="h-devsecops" hidden>
+        <div class="page-header">
+          <div class="page-header-content">
+            <div class="eyebrow">Shift left · security in the pipeline</div>
+            <h1 class="page-title" id="h-devsecops" tabindex="-1">DevSecOps</h1>
+            <p class="page-lead">Pull request #482 on <code>payments-api</code>. Security gates run on every commit.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="rerun-pipeline">Re-run pipeline</button>
+        </div>
+
+        <ol class="pipeline" id="pipeline" aria-label="CI pipeline stages">
+          <li class="pass"><strong>Commit</strong><span>a41f9c2</span><em>Passed</em></li>
+          <li class="pass"><strong>SAST</strong><span>semgrep</span><em>Passed · 0 high</em></li>
+          <li class="fail"><strong>Secrets</strong><span>gitleaks</span><em>Blocked · 1 key</em></li>
+          <li class="wait"><strong>SCA</strong><span>trivy fs</span><em>Waiting</em></li>
+          <li class="wait"><strong>Build</strong><span>docker</span><em>Waiting</em></li>
+          <li class="wait"><strong>DAST</strong><span>zap-baseline</span><em>Waiting</em></li>
+          <li class="wait"><strong>Deploy</strong><span>staging</span><em>Waiting</em></li>
+        </ol>
+
+        <div class="alert alert-danger" role="note">
+          <p><strong>Merge blocked.</strong> gitleaks found a live API key in <code>config/settings.py</code> line 42. Remove it, rotate the key, and load it from the environment instead.</p>
+        </div>
+
+        <div class="split">
+          <div class="terminal" role="region" aria-label="Secrets scan output">
+            <div class="terminal-bar"><i></i><i></i><i></i><span>gitleaks detect --source . -v</span></div>
+            <pre class="terminal-body"><span class="t-dim">○ scanning 1,284 commits…</span>
+<span class="t-crit">Finding:     PAYSTACK_SECRET = "sk_live_****************3f9a"
+RuleID:      generic-api-key
+File:        config/settings.py
+Line:        42
+Commit:      a41f9c2  (author: k.mensah)</span>
+
+<span class="t-ok">✓ 0 other leaks in history</span>
+
+<span class="t-ai">▸ AI: this is a live payment key. Rotating it matters
+  more than deleting the line: it is already in git
+  history. Then move it to the environment (python-decouple).</span></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="kente-tick" aria-hidden="true"></span><h2 class="card-title">Software bill of materials</h2></div>
+            <div class="card-body">
+              <dl class="kv">
+                <dt>Packages</dt><dd>214</dd>
+                <dt>Direct dependencies</dt><dd>31</dd>
+                <dt>Known CVEs</dt><dd>3 (1 high)</dd>
+                <dt>Licences flagged</dt><dd>0</dd>
+                <dt>Image base</dt><dd>python:3.12-slim</dd>
+              </dl>
+              <div class="eyebrow">Policy as code</div>
+              <pre class="code-block">gates:
+  secrets:   block
+  sast_high: block
+  cve_high:  warn   # until 2027-01-31</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="js/theme-toggle.js"></script>
+<script src="js/sidebar-toggle.js"></script>
+<script src="js/modules.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

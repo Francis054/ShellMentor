@@ -1,0 +1,118 @@
+slug: devsecops-git-history-secret
+module: devsecops
+title: "Tisu Pay: the secret key that was \"removed\""
+level: beginner
+lab: workbench
+minutes: 25
+order: 1
+summary: A developer says they removed a hard-coded payment key, so all is well. Use gitleaks and git log to prove the key is still in the repository history and trace who committed it and when it was fixed.
+brief_md: |
+  ## Situation
+  **Tisu Pay** (a fictional Accra fintech) is about to make its `momo-merchant-api` repository visible to a partner. A developer admits that a live payment gateway secret key was once committed, "but I deleted it in a later commit, so we are fine." Your AppSec lead wants proof either way before the repository is shared.
+
+  ## Your evidence
+  - `~/missions/devsecops-git-history-secret/momo-merchant-api/`: a clone of the repository, including its `.git` history.
+
+  ## Tools you will use
+  - `gitleaks dir .` scans only the files as they are now.
+  - `gitleaks git .` scans every commit in the history. Add `-v` for details, or `-f json -r /tmp/leaks.json` for a JSON report you can read with `jq`.
+  - `git log --oneline`, `git show <commit>` and `git log -p -- <file>` to read the history yourself.
+
+  If git complains about "dubious ownership", run `git config --global --add safe.directory '*'` once.
+
+  ## Rules
+  Never paste a real secret into a ticket or chat. In real life the right response is to **revoke and rotate** the key at the provider; deleting it from the code is not enough.
+objectives:
+  - key: rule_id
+    prompt: Scan the full history with gitleaks. Which RuleID does gitleaks report for the leaked key?
+    answers: ["stripe-access-token"]
+    points: 10
+    hint: Run gitleaks git . -v inside the repository and read the RuleID line. Note that gitleaks dir . finds nothing, because the current files are clean.
+    teach: >-
+      Deleting a secret from the code does not delete it from git: every old commit is still in the .git
+      folder, and anyone who clones the repository gets them all. gitleaks has two modes. "gitleaks dir"
+      scans the files as they are now; "gitleaks git" scans every commit in the history. Each finding names
+      the rule that matched, called the RuleID.
+    steps:
+      - say: >-
+          First scan the current files. gitleaks takes the folder to scan as its last argument. It should
+          report no leaks: today's code looks clean.
+        run: gitleaks dir momo-merchant-api
+      - say: >-
+          Now scan the whole history. -v (verbose) prints every finding in full. If git complains about
+          "dubious ownership", run git config --global --add safe.directory '*' once and try again.
+        run: gitleaks git momo-merchant-api -v
+    look_for: The "RuleID:" line of the finding. Type the rule name exactly as printed, with its dashes.
+  - key: leaked_file
+    prompt: In which file (path inside the repository) was the key committed?
+    answers: ["config/settings.py"]
+    points: 10
+    hint: The File line in the gitleaks finding gives the path relative to the repository root.
+    teach: >-
+      To clean up a leak you must know where it lives. In git mode, gitleaks reports the file path relative
+      to the root of the repository, plus the line number inside that file at the time of the commit.
+    steps:
+      - say: Scan the history again with full details.
+        run: gitleaks git momo-merchant-api -v
+      - say: >-
+          Confirm the path exists in the repository. git -C <folder> runs a git command as if you were inside
+          that folder; ls-files lists the files git tracks.
+        run: git -C momo-merchant-api ls-files
+    look_for: The "File:" line of the finding. Type the path exactly as printed (folder/file).
+  - key: leak_commit
+    prompt: What is the short (7-character) hash of the commit that added the key?
+    answer_regex: '^87d08be[0-9a-f]{0,33}$'
+    points: 15
+    hint: gitleaks prints the full Commit hash. The first seven characters are enough, and git log --oneline shows the same short form.
+    teach: >-
+      Every commit has a 40-character SHA-1 hash. The first 7 characters (the short hash) are enough to name
+      a commit in a small repository, and git log --oneline shows that short form. Knowing the commit tells
+      you when the key was exposed and who should be asked about it.
+    steps:
+      - say: Scan the history and read the "Commit:" line of the finding.
+        run: gitleaks git momo-merchant-api -v
+      - say: >-
+          List all commits in short form, newest first, to see the same commit among the others. --oneline
+          prints the short hash and the subject on one line.
+        run: git -C momo-merchant-api log --oneline
+    look_for: >-
+      The full hash on the "Commit:" line. Type its first 7 characters; they match one line in the
+      git log --oneline output.
+  - key: leak_author_email
+    prompt: Which author email address made that commit?
+    answers: ["kojo.badu@tisupay.example"]
+    points: 10
+    hint: The Email line in the gitleaks finding, or git show -s <commit>.
+    teach: >-
+      The author of the commit is the person to talk to: did the key go anywhere else, a laptop, a CI
+      variable, a chat message? gitleaks prints the author's name and email, and git show can confirm them
+      from the commit itself.
+    steps:
+      - say: Scan the history and read the "Author:" and "Email:" lines of the finding.
+        run: gitleaks git momo-merchant-api -v
+      - say: >-
+          Confirm it from git itself. Show only the header of the leaking commit. -s hides the code changes. Use the short hash you
+          found in the previous question as <COMMIT>.
+        run: git -C momo-merchant-api show -s <COMMIT>
+    look_for: The "Author:" line. The email address is the part between < and >. Type it without the brackets.
+  - key: fix_commit_message
+    prompt: What is the commit message (subject line) of the commit that removed the key from the code?
+    answers: ["Read payment key from environment"]
+    points: 15
+    hint: git log --oneline -- config/settings.py lists every commit that touched the file. The newest one replaced the key.
+    teach: >-
+      When a key is removed from the code, the commit that removed it is part of the story: it shows when
+      the team noticed. git log can be limited to one file with -- <path>, which lists only the commits that
+      changed that file, newest first.
+    steps:
+      - say: >-
+          List the commits that touched the leaked file. Use the path you found earlier as <FILE>. The --
+          tells git that what follows is a file path, not a branch.
+        run: git -C momo-merchant-api log --oneline -- <FILE>
+      - say: >-
+          Check the newest one really removed the key. -p shows the patch (lines removed with -, added with +),
+          and -1 limits it to the newest commit.
+        run: git -C momo-merchant-api log -p -1 -- <FILE>
+    look_for: >-
+      The newest commit is the top line of the first command. Its message is everything after the 7-character
+      hash. Type the whole subject line exactly.

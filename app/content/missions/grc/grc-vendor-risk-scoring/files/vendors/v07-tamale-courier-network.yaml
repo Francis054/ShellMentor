@@ -1,0 +1,17 @@
+# Third-party security questionnaire, 2026 renewal cycle
+vendor_id: V07
+name: Tamale Courier Network
+service: Delivery of claim cheques and documents
+handles_personal_data: yes
+data_location: South Africa
+completed_by: Vendor security contact
+answers:
+  Q01: yes
+  Q02: yes
+  Q03: yes
+  Q05: yes
+  Q06: yes
+  Q07: yes
+  Q08: no
+  Q09: yes
+  Q10: yes

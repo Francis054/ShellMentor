@@ -1,0 +1,307 @@
+{
+  "title": "Known Exploited Vulnerabilities snapshot (FICTIONAL training data, modelled on the CISA KEV format)",
+  "catalogVersion": "2026.10.01",
+  "count": 30,
+  "vulnerabilities": [
+    {
+      "cveID": "CVE-2026-90240",
+      "vendorProject": "Volta Networks",
+      "product": "SwitchOS",
+      "vulnerabilityName": "SwitchOS Path Traversal Vulnerability",
+      "dateAdded": "2026-08-01",
+      "dueDate": "2026-08-22",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90100",
+      "vendorProject": "Volta Networks",
+      "product": "EdgeGate VPN",
+      "vulnerabilityName": "EdgeGate VPN OS Command Injection Vulnerability",
+      "dateAdded": "2026-09-24",
+      "dueDate": "2026-10-15",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90247",
+      "vendorProject": "Volta Networks",
+      "product": "EdgeGate VPN",
+      "vulnerabilityName": "EdgeGate VPN Deserialization of Untrusted Data Vulnerability",
+      "dateAdded": "2026-05-19",
+      "dueDate": "2026-06-09",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90296",
+      "vendorProject": "Ashanti Systems",
+      "product": "PayCore",
+      "vulnerabilityName": "PayCore SQL Injection Vulnerability",
+      "dateAdded": "2026-05-27",
+      "dueDate": "2026-06-17",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90184",
+      "vendorProject": "Coastline Tech",
+      "product": "CloudHub",
+      "vulnerabilityName": "CloudHub Path Traversal Vulnerability",
+      "dateAdded": "2026-05-08",
+      "dueDate": "2026-05-22",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90233",
+      "vendorProject": "Coastline Tech",
+      "product": "CloudHub",
+      "vulnerabilityName": "CloudHub OS Command Injection Vulnerability",
+      "dateAdded": "2026-07-03",
+      "dueDate": "2026-07-24",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90170",
+      "vendorProject": "Kente Software",
+      "product": "KenteDocs",
+      "vulnerabilityName": "KenteDocs Deserialization of Untrusted Data Vulnerability",
+      "dateAdded": "2026-07-20",
+      "dueDate": "2026-08-03",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90261",
+      "vendorProject": "Ashanti Systems",
+      "product": "PayCore",
+      "vulnerabilityName": "PayCore Authentication Bypass Vulnerability",
+      "dateAdded": "2026-07-22",
+      "dueDate": "2026-08-05",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90121",
+      "vendorProject": "Kente Software",
+      "product": "KenteDocs",
+      "vulnerabilityName": "KenteDocs Deserialization of Untrusted Data Vulnerability",
+      "dateAdded": "2026-05-09",
+      "dueDate": "2026-05-30",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90212",
+      "vendorProject": "Ashanti Systems",
+      "product": "PayCore",
+      "vulnerabilityName": "PayCore Path Traversal Vulnerability",
+      "dateAdded": "2026-05-04",
+      "dueDate": "2026-05-18",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90303",
+      "vendorProject": "Kente Software",
+      "product": "KenteDocs",
+      "vulnerabilityName": "KenteDocs Authentication Bypass Vulnerability",
+      "dateAdded": "2026-08-14",
+      "dueDate": "2026-08-28",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90142",
+      "vendorProject": "Volta Networks",
+      "product": "SwitchOS",
+      "vulnerabilityName": "SwitchOS OS Command Injection Vulnerability",
+      "dateAdded": "2026-09-18",
+      "dueDate": "2026-10-02",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90254",
+      "vendorProject": "Volta Networks",
+      "product": "EdgeGate Firewall",
+      "vulnerabilityName": "EdgeGate Firewall Deserialization of Untrusted Data Vulnerability",
+      "dateAdded": "2026-05-05",
+      "dueDate": "2026-05-26",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90219",
+      "vendorProject": "Kente Software",
+      "product": "KenteDocs",
+      "vulnerabilityName": "KenteDocs Path Traversal Vulnerability",
+      "dateAdded": "2026-06-19",
+      "dueDate": "2026-07-10",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90226",
+      "vendorProject": "Savannah Secure",
+      "product": "SafeMail Gateway",
+      "vulnerabilityName": "SafeMail Gateway Authentication Bypass Vulnerability",
+      "dateAdded": "2026-09-15",
+      "dueDate": "2026-10-06",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90289",
+      "vendorProject": "Volta Networks",
+      "product": "SwitchOS",
+      "vulnerabilityName": "SwitchOS Authentication Bypass Vulnerability",
+      "dateAdded": "2026-09-11",
+      "dueDate": "2026-10-02",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90205",
+      "vendorProject": "Volta Networks",
+      "product": "EdgeGate Firewall",
+      "vulnerabilityName": "EdgeGate Firewall Path Traversal Vulnerability",
+      "dateAdded": "2026-07-06",
+      "dueDate": "2026-07-27",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90268",
+      "vendorProject": "Kente Software",
+      "product": "KenteDocs",
+      "vulnerabilityName": "KenteDocs OS Command Injection Vulnerability",
+      "dateAdded": "2026-06-09",
+      "dueDate": "2026-06-30",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90128",
+      "vendorProject": "Savannah Secure",
+      "product": "SafeMail Gateway",
+      "vulnerabilityName": "SafeMail Gateway Path Traversal Vulnerability",
+      "dateAdded": "2026-08-30",
+      "dueDate": "2026-09-20",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90282",
+      "vendorProject": "Coastline Tech",
+      "product": "CloudHub",
+      "vulnerabilityName": "CloudHub Authentication Bypass Vulnerability",
+      "dateAdded": "2026-05-04",
+      "dueDate": "2026-05-25",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90107",
+      "vendorProject": "Volta Networks",
+      "product": "EdgeGate Firewall",
+      "vulnerabilityName": "EdgeGate Firewall Deserialization of Untrusted Data Vulnerability",
+      "dateAdded": "2026-08-24",
+      "dueDate": "2026-09-14",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90149",
+      "vendorProject": "Volta Networks",
+      "product": "EdgeGate VPN",
+      "vulnerabilityName": "EdgeGate VPN Authentication Bypass Vulnerability",
+      "dateAdded": "2026-09-02",
+      "dueDate": "2026-09-23",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90163",
+      "vendorProject": "Ashanti Systems",
+      "product": "PayCore",
+      "vulnerabilityName": "PayCore OS Command Injection Vulnerability",
+      "dateAdded": "2026-05-09",
+      "dueDate": "2026-05-30",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90191",
+      "vendorProject": "Volta Networks",
+      "product": "SwitchOS",
+      "vulnerabilityName": "SwitchOS Authentication Bypass Vulnerability",
+      "dateAdded": "2026-05-08",
+      "dueDate": "2026-05-22",
+      "knownRansomwareCampaignUse": "Known",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90198",
+      "vendorProject": "Volta Networks",
+      "product": "EdgeGate VPN",
+      "vulnerabilityName": "EdgeGate VPN Path Traversal Vulnerability",
+      "dateAdded": "2026-07-22",
+      "dueDate": "2026-08-05",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90275",
+      "vendorProject": "Savannah Secure",
+      "product": "SafeMail Gateway",
+      "vulnerabilityName": "SafeMail Gateway OS Command Injection Vulnerability",
+      "dateAdded": "2026-06-26",
+      "dueDate": "2026-07-17",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90135",
+      "vendorProject": "Coastline Tech",
+      "product": "CloudHub",
+      "vulnerabilityName": "CloudHub Authentication Bypass Vulnerability",
+      "dateAdded": "2026-09-21",
+      "dueDate": "2026-10-12",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90177",
+      "vendorProject": "Savannah Secure",
+      "product": "SafeMail Gateway",
+      "vulnerabilityName": "SafeMail Gateway Authentication Bypass Vulnerability",
+      "dateAdded": "2026-09-19",
+      "dueDate": "2026-10-10",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90114",
+      "vendorProject": "Ashanti Systems",
+      "product": "PayCore",
+      "vulnerabilityName": "PayCore Path Traversal Vulnerability",
+      "dateAdded": "2026-06-07",
+      "dueDate": "2026-06-21",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    },
+    {
+      "cveID": "CVE-2026-90156",
+      "vendorProject": "Volta Networks",
+      "product": "EdgeGate Firewall",
+      "vulnerabilityName": "EdgeGate Firewall OS Command Injection Vulnerability",
+      "dateAdded": "2026-08-02",
+      "dueDate": "2026-08-23",
+      "knownRansomwareCampaignUse": "Unknown",
+      "requiredAction": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable."
+    }
+  ]
+}

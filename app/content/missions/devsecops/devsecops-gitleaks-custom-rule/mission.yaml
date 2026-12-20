@@ -1,0 +1,156 @@
+slug: devsecops-gitleaks-custom-rule
+module: devsecops
+title: "Oyoko Telecom: teach gitleaks our token format"
+level: advanced
+lab: workbench
+minutes: 45
+order: 5
+summary: The default gitleaks rules are blind to a telco's in-house service tokens. Write your own gitleaks rule in TOML, then hunt the tokens through the working tree, the git history, a base64-encoded Kubernetes Secret and a release zip.
+brief_md: |
+  ## Situation
+  **Oyoko Telecom** (fictional) runs the `*919#` USSD menu that millions of customers use to buy data bundles. Its USSD gateway talks to the internal SMS and billing services with **Oyoko service tokens**. CI runs gitleaks on every push and it is always green, so everyone assumes no token has ever leaked.
+
+  The platform lead, Efua, is not convinced: "gitleaks only knows public formats like AWS or Stripe keys. It has never heard of *our* tokens." She asks you to write a dedicated gitleaks rule and find out how bad things really are.
+
+  ## Your evidence
+  - `~/missions/devsecops-gitleaks-custom-rule/ussd-gateway/`: a clone of the repository with its full `.git` history, plus an untracked release bundle in `dist/` (ignored by git, but it was copied to a file server).
+  - `SECURITY.md` inside the repository describes the token format exactly.
+
+  ## Tools you will use
+  - **gitleaks 8.30** with a custom config file. Write it in your home folder (for example `nano ~/oyoko.toml`) and pass it with `-c ~/oyoko.toml`. A config can keep the built-in rules and add yours:
+
+    ```toml
+    [extend]
+    useDefault = true
+
+    [[rules]]
+    id = "oyoko-service-token"
+    description = "Oyoko Telecom internal service token"
+    regex = '''PUT YOUR REGEX HERE'''
+    keywords = ["oyk_svc_"]
+    ```
+
+    Use exactly that rule id. Triple single quotes keep backslashes in the regex literal.
+  - `gitleaks dir .` scans the files as they are now; `gitleaks git .` scans every commit. Add `-v` to see each finding, or `-f json -r /tmp/out.json` and read it with `jq`. Each finding has `RuleID`, `File`, `Secret`, `Commit`, `Date`, `Email` and `Tags`.
+  - gitleaks decodes base64 automatically (`--max-decode-depth`, default 5) and tags such findings `decoded:base64`. It does **not** look inside archives unless you ask: `--max-archive-depth N`.
+  - `git log --oneline`, `git show`, `base64 -d`, `unzip -l` to double-check by hand.
+
+  If git complains about "dubious ownership", run `git config --global --add safe.directory '*'` once.
+
+  ## Rules
+  Do not edit or commit to the repository. Test your regex: it must match real tokens and nothing else (the documentation uses `oyk_svc_<redacted>` as a placeholder, which is not a token).
+objectives:
+  - key: plain_file
+    prompt: With your rule, scan the current files (gitleaks dir). Which file contains a token in plain text? Give the path inside the repository.
+    answers: ["deploy/values-prod.yaml"]
+    points: 10
+    hint: SECURITY.md gives the format - a fixed prefix, then exactly 24 characters from a-z and 0-9. In a regex that is a character class with a {24} count. Without -c, gitleaks will not use your rule.
+    teach: >-
+      gitleaks ships with rules for well-known secrets (cloud keys, payment keys), but it cannot know a
+      company's own token format. You teach it with a custom rule: a regular expression that matches the
+      format exactly. SECURITY.md says a token is a fixed prefix followed by exactly 24 characters from a-z
+      and 0-9. In a regex that is the prefix, then the character class [a-z0-9], then the count {24}.
+    steps:
+      - say: Read the token format in the repository's security notes.
+        run: cat ussd-gateway/SECURITY.md
+      - say: >-
+          Write your config file in your home folder with one printf command. Each quoted piece becomes one
+          line of the file. useDefault = true keeps the built-in rules; the [[rules]] block adds yours. (You
+          can also type the same lines in nano ~/oyoko.toml.)
+        run: printf '%s\n' '[extend]' 'useDefault = true' '' '[[rules]]' 'id = "oyoko-service-token"' 'description = "Oyoko Telecom internal service token"' 'regex = "oyk_svc_[a-z0-9]{24}"' 'keywords = ["oyk_svc_"]' > ~/oyoko.toml
+      - say: >-
+          Go into the repository so gitleaks prints paths relative to it. Then scan the current files with
+          your config: -c picks the config file and -v prints each finding.
+        run: cd ussd-gateway && gitleaks dir . -c ~/oyoko.toml -v
+    look_for: >-
+      A finding whose RuleID is oyoko-service-token and whose Secret starts with oyk_svc_ in plain text (its
+      Tags line has no decoded:base64). Type the path from its "File:" line.
+  - key: encoded_file
+    prompt: The same scan finds a second token that is not written in plain text. Which file is it in?
+    answers: ["k8s/secret-sms.yaml"]
+    points: 15
+    hint: Look for a finding of your rule whose Tags include decoded:base64. Kubernetes Secrets store values base64-encoded, which is encoding, not encryption.
+    teach: >-
+      Base64 is an encoding, not encryption: anyone can turn it back into the original text. Kubernetes
+      Secret files store values in base64, so a token there does not look like a token at first sight.
+      gitleaks decodes base64 automatically and marks such findings with the tag decoded:base64.
+    steps:
+      - say: >-
+          Inside the ussd-gateway folder (cd ussd-gateway if you are not there yet), scan the current files
+          with your config again.
+        run: gitleaks dir . -c ~/oyoko.toml -v
+      - say: >-
+          Check it by hand. Take the base64 value that gitleaks showed in that file as <BASE64_VALUE> and
+          decode it with base64 -d (-d means decode).
+        run: echo '<BASE64_VALUE>' | base64 -d
+      - say: >-
+          Find which file holds that base64 value. grep -r searches every file under the folder, -l prints
+          only the file names, and --exclude-dir=.git skips git's own database.
+        run: grep -rl --exclude-dir=.git '<BASE64_VALUE>' .
+    look_for: >-
+      The oyoko-service-token finding whose "Tags:" line contains decoded:base64. Type the path from its
+      "File:" line.
+  - key: history_unique
+    prompt: Scan the full git history with your rule. How many DIFFERENT token values has the repository ever contained (count the encoded one too)?
+    answers: ["4"]
+    points: 20
+    hint: Use gitleaks git with -c and a JSON report, keep only your RuleID, then count unique .Secret values with jq (unique | length). One token was committed twice in two files, and one was later rotated.
+    teach: >-
+      A token that was committed once stays in the history forever, even after the file is deleted or the
+      token is moved to a Secret. "gitleaks git" scans every commit, so the same token can be reported many
+      times (once per commit and file). To count tokens, not findings, take the Secret values and remove
+      duplicates.
+    steps:
+      - say: >-
+          Inside the ussd-gateway folder, let git read a repository copied from another user (this avoids a
+          "dubious ownership" error that makes gitleaks git find nothing).
+        run: git config --global --add safe.directory '*'
+      - say: >-
+          Scan the whole history with your rule and save a JSON report. -f json picks the format and -r the
+          report file.
+        run: gitleaks git . -c ~/oyoko.toml -f json -r /tmp/hist.json
+      - say: >-
+          Keep only your rule's findings, collect their Secret values in a list, remove duplicates with unique
+          and count with length.
+        run: "jq '[.[] | select(.RuleID == \"oyoko-service-token\") | .Secret] | unique | length' /tmp/hist.json"
+    look_for: The number printed by the last command. Type the number only.
+  - key: first_leak_commit
+    prompt: What is the short (7-character) hash of the earliest commit that leaked a token?
+    answer_regex: '^545e992[0-9a-f]{0,33}$'
+    points: 20
+    hint: Sort your rule's findings by Date (jq sort_by(.Date)) and take the first Commit, or check git log --oneline from the bottom up. That file is no longer in the working tree.
+    teach: >-
+      To size an incident you need to know how long a secret was exposed, which means finding the first
+      commit that leaked one. Each gitleaks finding has a Date. Sorting the findings by Date and reading
+      the first one gives the earliest leak, even if that file no longer exists today.
+    steps:
+      - say: >-
+          Inside the ussd-gateway folder, scan the whole history with your rule into a JSON report (you may
+          already have it from the last question).
+        run: gitleaks git . -c ~/oyoko.toml -f json -r /tmp/hist.json
+      - say: >-
+          Print your rule's findings as date, short commit and file, oldest first. sort_by(.Date) sorts
+          them by time and .Commit[:7] keeps the first 7 characters of the hash.
+        run: "jq -r '[.[] | select(.RuleID == \"oyoko-service-token\")] | sort_by(.Date) | .[] | \"\\(.Date) \\(.Commit[:7]) \\(.File)\"' /tmp/hist.json"
+      - say: Compare with the commit list, oldest at the bottom.
+        run: git log --oneline
+    look_for: >-
+      The first line of the jq output is the earliest leak. Type the 7-character commit hash in the middle
+      of that line.
+  - key: archive_token_suffix
+    prompt: The release zip in dist/ hides one more token. What are its LAST 6 characters?
+    answers: ["d2017d"]
+    points: 25
+    hint: gitleaks dir skips the inside of archives by default. Add --max-archive-depth 1 (or more); the finding's File then looks like archive.zip!path/inside. You can confirm with unzip -p.
+    teach: >-
+      Release bundles (zip, tar) often carry configuration files with secrets, and they get copied to file
+      servers where nobody scans them. gitleaks does not open archives unless you ask with
+      --max-archive-depth. A finding inside an archive has a File like bundle.zip!path/inside/the/zip.
+    steps:
+      - say: Inside the ussd-gateway folder, list the files inside the release zip without unpacking it. -l means list.
+        run: unzip -l dist/*.zip
+      - say: Scan again with --max-archive-depth 1, so gitleaks also looks inside archives one level deep.
+        run: gitleaks dir . -c ~/oyoko.toml --max-archive-depth 1 -v
+    look_for: >-
+      The oyoko-service-token finding whose File contains ".zip!". Its "Secret:" line holds the token. Type
+      only its last 6 characters.

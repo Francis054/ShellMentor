@@ -1,0 +1,1076 @@
+# Cybersecurity terms for the ShellMentor Guide, in plain English. Format: see README.md.
+terms:
+- term: CIA triad
+  aliases: [confidentiality integrity availability, CIA]
+  module: grc
+  short: 'The three goals of security: keep data secret (confidentiality), correct (integrity) and usable when needed
+    (availability).'
+  more: Almost every security control protects one or more of the three. Leaked patient records break confidentiality,
+    a changed MoMo balance breaks integrity, and a bank's app going down on payday breaks availability. Risk assessments
+    often score impact on each of the three separately.
+- term: Asset
+  aliases: [information asset]
+  module: grc
+  short: 'Anything of value to an organisation that needs protecting: data, systems, people, buildings or reputation.'
+  more: You cannot protect what you do not know you have, so asset inventories come first in every framework. For
+    a telco, assets include the billing system, customer SIM registration data linked to Ghana Card numbers, and
+    the staff who run them.
+- term: Vulnerability
+  aliases: [vuln, weakness]
+  module: pentest
+  short: A weakness in software, configuration or process that an attacker could use.
+  more: Examples are an unpatched web server, a default password or a missing check in code. A vulnerability alone
+    does no harm; risk appears when a threat can reach and use it. Pentesters find vulnerabilities, and defenders
+    fix or reduce them.
+- term: Threat
+  aliases: [threat actor, adversary]
+  module: intel
+  short: Someone or something that could cause harm, such as a criminal group, an insider or a flood.
+  more: Threat actors have motives (money, spying, activism) and capabilities. In Ghana, financially motivated groups
+    that target mobile money agents and bank customers are a common threat. Threat intelligence studies who they
+    are and how they operate.
+- term: Risk
+  aliases: [cyber risk]
+  module: grc
+  short: The chance that a threat uses a vulnerability, combined with how bad the result would be.
+  more: Risk is usually scored as likelihood × impact. A weak password on a test server is low risk; the same weak
+    password on the MoMo float management system is high risk. Organisations decide to reduce, accept, transfer
+    or avoid each risk.
+- term: Exploit
+  aliases: [exploitation, PoC, proof of concept]
+  module: pentest
+  short: Code or a technique that takes advantage of a vulnerability to make a system do something it should not.
+  more: A public exploit makes a vulnerability much more dangerous because anyone can use it. That is why CISA KEV
+    and EPSS track exploitation. In a pentest, an exploit proves the impact of a finding, within the agreed scope.
+- term: Attack surface
+  aliases: []
+  module: pentest
+  short: 'Every point where an attacker could try to get in: open ports, web pages, APIs, email, people.'
+  more: Reducing the attack surface (closing unused ports, removing old pages) removes chances for attack. Recon
+    with nmap and gobuster maps the attack surface of a target, such as a bank's internet-facing services.
+- term: Control
+  aliases: [security control, safeguard, countermeasure]
+  module: grc
+  short: A measure that reduces risk, such as MFA, a firewall rule, a policy or a backup.
+  more: Controls can be preventive (stop it), detective (notice it) or corrective (recover from it), and technical,
+    administrative or physical. Auditors test whether controls are designed well and actually operating, for example
+    whether leavers' accounts really get disabled.
+- term: Least privilege
+  aliases: [principle of least privilege, PoLP, need to know]
+  module: grc
+  short: Give each person or program only the access it needs to do its job, and nothing more.
+  more: If an account with minimal rights is stolen, the attacker can do little. A customer service agent at a telco
+    should see a subscriber's last transactions but not export the whole database. Containers should run as a non-root
+    user for the same reason.
+- term: Defence in depth
+  aliases: [defense in depth, layered security]
+  module: grc
+  short: Using several layers of controls so one failure does not lead to a breach.
+  more: A bank might combine MFA, network segmentation, monitoring and backups. If phishing steals a password, MFA
+    blocks the login; if MFA is bypassed, monitoring spots the unusual activity.
+- term: Authentication
+  aliases: [authn, login]
+  module: pentest
+  short: Proving who you are, for example with a password, a code or a fingerprint.
+  more: Weak authentication (guessable passwords, no lockout, no MFA) is behind many breaches. A MoMo PIN is a form
+    of authentication; adding a one-time code sent by SMS makes it two-factor.
+- term: Authorisation
+  aliases: [authorization, authz, access control]
+  module: pentest
+  short: Deciding what an authenticated user is allowed to do or see.
+  more: 'Many web bugs are authorisation failures: the app knows who you are but forgets to check whether that record
+    is yours. IDOR and missing admin checks are classic examples.'
+- term: Multi-factor authentication
+  aliases: [MFA, 2FA, two-factor authentication]
+  module: soc
+  short: Logging in with two or more kinds of proof, such as a password plus a code from your phone.
+  more: MFA stops most password spraying and phishing attacks, because a stolen password is not enough. Ghanaian
+    banks use one-time codes for online banking; staff VPN and email should use MFA too, ideally with an app rather
+    than SMS.
+- term: Social engineering
+  aliases: [pretexting]
+  module: soc
+  short: Tricking people into giving away information or access, instead of hacking systems.
+  more: A caller pretending to be from the telco asking for a MoMo PIN or a 'reversal' is social engineering. Training,
+    verification call-backs and clear rules (staff never ask for your PIN) are the defences.
+- term: Phishing
+  aliases: [spear phishing, smishing, vishing]
+  module: soc
+  short: Fake emails, texts or calls that trick people into clicking a link, opening a file or revealing passwords.
+  more: Spear phishing targets specific people; smishing uses SMS; vishing uses voice calls. A common Ghanaian lure
+    is a fake bank or MoMo message asking you to 'verify' your account on a look-alike site. Defenders check sender
+    domains, links and attachments.
+- term: Malware
+  aliases: [malicious software, virus, trojan]
+  module: soc
+  short: 'Software built to cause harm: steal data, spy, lock files or give attackers control.'
+  more: Families include trojans, ransomware, info-stealers and loaders. Analysts identify malware by hashes, strings
+    and behaviour, and use YARA rules to find related samples.
+- term: Ransomware
+  aliases: []
+  module: soc
+  short: Malware that encrypts an organisation's files and demands payment to unlock them.
+  more: Modern groups also steal data first and threaten to leak it (double extortion). Hospitals and municipal
+    assemblies are frequent targets because downtime hurts. Offline backups and quick isolation are the main defences.
+- term: Insider threat
+  aliases: [insider]
+  module: soc
+  short: Harm caused by someone with legitimate access, such as an employee or contractor, on purpose or by mistake.
+  more: Examples include a staff member copying customer data before leaving, or an agent abusing access to reverse
+    MoMo transactions. Least privilege, access reviews and monitoring reduce insider risk.
+- term: Zero-day
+  aliases: [0-day, zero day]
+  module: intel
+  short: A vulnerability that attackers use before the vendor has released a fix.
+  more: Defenders have 'zero days' to patch. Zero-days are rare and expensive, so most breaches still use known,
+    unpatched vulnerabilities, which is why patching KEV-listed flaws quickly matters so much.
+- term: Patch
+  aliases: [patching, update]
+  module: devsecops
+  short: A software update that fixes a vulnerability or bug.
+  more: Patch management means knowing what you run, testing updates and installing them quickly, starting with
+    internet-facing and actively exploited flaws. Many breaches use vulnerabilities that had a patch for months.
+- term: Penetration test
+  aliases: [pentest, pen test, ethical hacking]
+  module: pentest
+  short: An authorised, simulated attack to find and prove weaknesses before real attackers do.
+  more: A pentest has written permission, a defined scope and rules of engagement, and ends with a report of findings
+    and fixes. Testing systems without permission is a crime in Ghana, even with good intentions.
+- term: Scope
+  aliases: [rules of engagement, RoE]
+  module: pentest
+  short: The agreed list of systems, methods and times a pentest is allowed to cover.
+  more: Anything outside scope must not be touched. The rules of engagement also list contacts, testing hours and
+    banned actions (for example, no denial of service on a bank's live payment system).
+- term: Reconnaissance
+  aliases: [recon, enumeration, footprinting]
+  module: pentest
+  short: 'Gathering information about a target before attacking: hosts, ports, services, users and technologies.'
+  more: Passive recon uses public sources without touching the target; active recon (nmap, gobuster) sends traffic
+    to it. Good recon decides how successful the rest of the test will be.
+- term: Port
+  aliases: [TCP port, UDP port]
+  module: pentest
+  short: A numbered door (0-65535) on a computer that a network service listens on.
+  more: 'Common ports: 22 SSH, 25 SMTP, 53 DNS, 80 HTTP, 443 HTTPS, 3306 MySQL, 3389 RDP. A port is open if a service
+    answers on it. Apps can listen on any number, so always scan beyond the defaults with nmap -p-.'
+- term: Protocol
+  aliases: [network protocol]
+  module: pentest
+  short: The agreed rules two computers follow to talk, such as HTTP, DNS or SSH.
+  more: TCP gives reliable connections, UDP sends quick one-off messages; application protocols such as HTTP and
+    DNS run on top. Knowing the protocol tells you how to talk to a service and what can go wrong.
+- term: Service fingerprinting
+  aliases: [banner grabbing, version detection]
+  module: pentest
+  short: Working out which software and version is behind an open port.
+  more: nmap -sV and HTTP headers reveal product names and versions, which you then check against known CVEs. Hiding
+    banners slows attackers down a little, but patching is the real fix.
+- term: HTTP status code
+  aliases: [status code, HTTP response code, '200', '301', '302', '401', '403', '404', '500']
+  module: pentest
+  short: A three-digit number a web server sends back to say what happened to a request.
+  more: 2xx success (200 OK), 3xx redirect (301, 302), 4xx client problem (401 not logged in, 403 forbidden, 404
+    not found, 429 too many requests), 5xx server error (500). In logs, many 404s from one IP suggest a scanner;
+    500s after odd input can hint at injection.
+- term: HTTP methods
+  aliases: [GET, POST, PUT, DELETE, HTTP verb]
+  module: pentest
+  short: 'The action a web request asks for: GET reads, POST sends data, PUT replaces, DELETE removes.'
+  more: APIs map methods to actions, so testers try different methods on the same URL to see if authorisation is
+    checked for each one.
+- term: Cookie
+  aliases: [session cookie, session ID]
+  module: pentest
+  short: A small value a website stores in your browser to remember you, often your logged-in session.
+  more: Whoever holds a valid session cookie is logged in as you, so cookies should be marked HttpOnly and Secure.
+    Tools like sqlmap and gobuster need your session cookie to test pages behind a login.
+- term: JSON Web Token
+  aliases: [JWT, bearer token]
+  module: pentest
+  short: A signed token made of three Base64url parts (header, payload, signature) that proves who a user is to
+    an API.
+  more: The payload is only encoded, not encrypted, so anyone can read it; the signature stops changes. Testers
+    decode JWTs to see roles and emails, and check for weak secrets or the 'none' algorithm.
+- term: API
+  aliases: [REST API, endpoint]
+  module: pentest
+  short: A way for programs to talk to each other, usually by sending JSON over HTTP.
+  more: Mobile banking and MoMo apps rely on APIs, and API bugs (broken authorisation, too much data returned) are
+    now among the most common web findings. curl and jq are the basic tools for testing them.
+- term: SQL injection
+  aliases: [SQLi, sql injection]
+  module: pentest
+  short: An attack where input is mixed into a database query, letting the attacker change what the query does.
+  more: Typing ' OR 1=1-- into a login can bypass it, and UNION queries can read other tables. The fix is parameterised
+    queries (prepared statements), never building SQL from strings. sqlmap automates testing.
+- term: Cross-site scripting
+  aliases: [XSS, stored XSS, reflected XSS, DOM XSS]
+  module: pentest
+  short: Injecting JavaScript into a web page so it runs in other users' browsers.
+  more: Stored XSS is saved (for example in a product review) and hits everyone who views it; reflected XSS comes
+    back from a crafted link. It can steal sessions or change what users see. Output encoding and a Content Security
+    Policy prevent it.
+- term: Insecure direct object reference
+  aliases: [IDOR, broken object level authorization, BOLA]
+  module: pentest
+  short: Changing an ID in a request (like /orders/1001 to /orders/1002) and getting someone else's data.
+  more: It happens when the server trusts the ID without checking ownership. Imagine changing an account number
+    in a banking API and seeing another customer's statement. The fix is an authorisation check on every object.
+- term: Local file inclusion
+  aliases: [LFI, path traversal, directory traversal]
+  module: pentest
+  short: Tricking an app into reading or running a file from the server, often with ../ in a parameter.
+  more: A parameter like ?page=../../../../etc/passwd may show system files. LFI can lead to code execution when
+    combined with uploads or logs. Fix it with an allow-list of files, never a raw path from the user.
+- term: Remote code execution
+  aliases: [RCE, command injection, code execution]
+  module: pentest
+  short: A flaw that lets an attacker run their own commands on the target system.
+  more: It is the most serious class of web bug, because the attacker effectively controls the server. Command injection
+    (input passed to a shell) and unsafe file uploads are common causes. Running apps as low-privilege users limits
+    the damage.
+- term: File upload vulnerability
+  aliases: [unrestricted file upload, web shell]
+  module: pentest
+  short: An upload form that accepts dangerous files, such as a PHP script that becomes a web shell.
+  more: 'A web shell gives the attacker commands through the browser. Defences: check type and content, rename files,
+    store uploads outside the web root, and never execute them.'
+- term: Privilege escalation
+  aliases: [privesc, elevation of privilege]
+  module: pentest
+  short: Going from limited access to higher access, such as from a normal user to admin or root.
+  more: Attackers chain a small foothold with misconfigurations (weak sudo rules, writable scripts, old kernels).
+    Least privilege and patching reduce the paths.
+- term: Brute-force attack
+  aliases: [brute force, bruteforce, password guessing]
+  module: soc
+  short: Guessing passwords over and over until one works.
+  more: Many attempts against one account from one source is the classic pattern, easy to see in auth.log as many
+    'Failed password' lines from one IP. Lockouts, rate limits, MFA and SSH keys defeat it. Internet-facing SSH
+    on servers in Ghanaian data centres sees this every day.
+- term: Password spraying
+  aliases: [spray attack, credential spraying]
+  module: soc
+  short: Trying one or two common passwords against many accounts, to avoid lockouts.
+  more: Instead of many failures for one user, you see one failure each for many users from the same source, often
+    at night. Seasonal passwords like 'Ghana@2026' are favourites. MFA and banning common passwords are the fix.
+- term: Credential stuffing
+  aliases: []
+  module: soc
+  short: Trying username and password pairs leaked from one site on other sites.
+  more: It works because people reuse passwords. A leak from a shopping site can lead to logins on a bank or email
+    account. MFA and checking passwords against breach lists defend against it.
+- term: Hash
+  aliases: [hashing, hash function, message digest, SHA-256, MD5]
+  module: forensics
+  short: A fixed-length fingerprint of data; the same input always gives the same hash, and you cannot reverse it.
+  more: Forensics uses hashes to prove evidence has not changed, intel shares malware hashes as IOCs, and systems
+    store password hashes instead of passwords. MD5 and SHA-1 are broken for security; use SHA-256.
+- term: Salt
+  aliases: [salting, password salt]
+  module: pentest
+  short: Random data added to each password before hashing, so identical passwords get different hashes.
+  more: Salts stop attackers using precomputed tables and cracking many accounts at once. Good systems combine salts
+    with slow algorithms like bcrypt or Argon2. Unsalted fast hashes in a leaked database can be cracked in minutes.
+- term: Password cracking
+  aliases: [hash cracking, offline attack]
+  module: pentest
+  short: Recovering passwords from their hashes by hashing many guesses and comparing.
+  more: It is offline, so no lockout applies; speed depends on the hash type. Tools like john use wordlists and
+    rules. Strong, unique passwords and slow salted hashes make cracking impractical.
+- term: Wordlist
+  aliases: [dictionary, rockyou]
+  module: pentest
+  short: A list of common passwords, usernames or paths used for guessing.
+  more: Attackers build lists from past leaks and local words (football clubs, city names, company names). In the
+    workbench they are in /opt/wordlists.
+- term: Encoding vs encryption
+  aliases: [encoding, encryption, base64 is not encryption]
+  module: pentest
+  short: Encoding changes data's format so anyone can reverse it; encryption scrambles it so only someone with the
+    key can.
+  more: Base64, URL encoding and hex are encoding, not protection. Encryption (AES, TLS) needs a key. Finding a
+    'secret' that is only Base64-encoded in a config is a real finding.
+- term: Encryption
+  aliases: [cipher, AES, symmetric encryption, public key]
+  module: grc
+  short: Scrambling data with a key so only authorised people can read it.
+  more: Symmetric encryption uses one shared key (AES); public-key encryption uses a pair (RSA, ECC). Encrypting
+    laptops, backups and databases with customer data is a basic expectation under data protection law.
+- term: TLS
+  aliases: [SSL, HTTPS, certificate]
+  module: devsecops
+  short: The encryption that protects data travelling between your browser or app and a server (the S in HTTPS).
+  more: TLS uses certificates to prove the server's identity. Expired or self-signed certificates, or old protocol
+    versions, are common audit findings. openssl s_client shows what a server offers.
+- term: CVE
+  aliases: [Common Vulnerabilities and Exposures, CVE ID]
+  module: intel
+  short: A unique ID for a publicly known vulnerability, like CVE-2024-3400.
+  more: CVE IDs let vendors, scanners and analysts talk about the same flaw. When a vendor advisory mentions a CVE
+    in software your organisation runs, you check exposure, severity and whether it is exploited.
+- term: CVSS
+  aliases: [Common Vulnerability Scoring System, severity score]
+  module: intel
+  short: A 0-10 score for how severe a vulnerability is in theory (critical is 9.0 or more).
+  more: CVSS rates the flaw itself, not your situation, so a 9.8 on an internal test box may matter less than a
+    7.5 on your internet-facing payment gateway. Combine it with KEV, EPSS and asset criticality to prioritise.
+- term: KEV
+  aliases: [Known Exploited Vulnerabilities, CISA KEV]
+  module: intel
+  short: CISA's catalogue of vulnerabilities that attackers are known to be exploiting in the real world.
+  more: If a CVE is on KEV and you run that product, patch it first, especially if it faces the internet. Many teams
+    in Ghana use KEV as their 'patch now' list even though it is published by the US government.
+- term: EPSS
+  aliases: [Exploit Prediction Scoring System]
+  module: intel
+  short: A probability (0 to 1) that a vulnerability will be exploited in the next 30 days.
+  more: EPSS adds 'how likely' to CVSS's 'how bad'. A high EPSS on an internet-facing system is urgent; a low EPSS
+    internal flaw can wait for the normal cycle.
+- term: Vulnerability management
+  aliases: [vuln management]
+  module: devsecops
+  short: The ongoing cycle of finding, prioritising, fixing and verifying vulnerabilities.
+  more: It covers scanning, ranking by risk (CVSS, KEV, EPSS, asset value), assigning owners, patching within agreed
+    times, and checking the fix. Regulators such as the Bank of Ghana expect a documented process.
+- term: Advisory
+  aliases: [security advisory, bulletin]
+  module: devsecops
+  short: A notice from a vendor or CERT describing a vulnerability, affected versions and the fix.
+  more: Advisories tell you which versions are affected and which version fixes the issue. Compare them with your
+    dependency versions to decide what to upgrade.
+- term: Threat intelligence
+  aliases: [CTI, cyber threat intelligence]
+  module: intel
+  short: Analysed information about threats that helps someone make a better security decision.
+  more: Raw data (an IP) becomes intelligence when it is checked, given context and delivered to someone who acts
+    on it. A banking sector intel team might warn members about a new phishing kit targeting their customers.
+- term: Intelligence cycle
+  aliases: [direction collection processing analysis dissemination feedback]
+  module: intel
+  short: 'The steps of producing intelligence: direction, collection, processing, analysis, dissemination and feedback.'
+  more: It starts with what decision-makers need to know and ends with feedback on whether the product helped. Skipping
+    direction leads to collecting everything and answering nothing.
+- term: Strategic, operational and tactical intelligence
+  aliases: [strategic intelligence, tactical intelligence, operational intelligence, technical intelligence]
+  module: intel
+  short: 'Levels of intelligence: strategic for leaders, operational about campaigns, tactical about TTPs, technical
+    about IOCs.'
+  more: A board needs strategic trends ('fraud against MoMo agents is rising'); a SOC needs tactical and technical
+    detail (domains, hashes, techniques) to block and detect.
+- term: Indicator of compromise
+  aliases: [IOC, IoC, indicator, IOCs]
+  module: intel
+  short: A piece of evidence that a system may be compromised, such as a malicious IP, domain, URL or file hash.
+  more: IOCs are easy to share and block but easy for attackers to change, so they expire quickly. Analysts search
+    logs for them and add them to blocklists after checking for false positives.
+- term: TTP
+  aliases: [tactics techniques and procedures, TTPs]
+  module: intel
+  short: 'How an attacker operates: their goals (tactics), methods (techniques) and specific steps (procedures).'
+  more: TTPs are harder for attackers to change than IOCs, so detections built on behaviour last longer. MITRE ATT&CK
+    gives each technique an ID so teams describe behaviour the same way.
+- term: Pyramid of Pain
+  aliases: []
+  module: intel
+  short: A model showing that blocking hashes and IPs annoys attackers a little, while detecting their TTPs hurts
+    them most.
+  more: 'From bottom to top: hashes, IPs, domains, network/host artefacts, tools, TTPs. Aim detections as high as
+    you can.'
+- term: MITRE ATT&CK
+  aliases: [ATT&CK, MITRE, attack framework]
+  module: soc
+  short: A public knowledge base of attacker tactics and techniques, each with an ID like T1059.
+  more: Tactics are the attacker's goals (initial access, persistence, exfiltration); techniques are how they achieve
+    them. SOCs map alerts and intel reports to ATT&CK to see coverage and gaps. Sub-techniques have IDs like T1059.001
+    (PowerShell).
+- term: Tactic
+  aliases: [ATT&CK tactic]
+  module: soc
+  short: In ATT&CK, the attacker's goal at a stage of the attack, such as Initial Access or Persistence.
+  more: There are 14 enterprise tactics, from Reconnaissance to Impact. One technique can serve more than one tactic.
+- term: Persistence
+  aliases: [autorun, run key, scheduled task]
+  module: soc
+  short: Ways attackers make sure their access survives reboots and password changes.
+  more: Common methods are registry run keys, scheduled tasks, cron jobs, new accounts and web shells. Hunting for
+    new autoruns is a standard incident response step.
+- term: Lateral movement
+  aliases: []
+  module: soc
+  short: Moving from the first compromised machine to others inside the network.
+  more: Attackers reuse stolen credentials with RDP, SMB or SSH to reach servers that hold valuable data. Segmentation
+    and unique admin passwords slow it down; logons between workstations are a warning sign.
+- term: Command and control
+  aliases: [C2, C&C, command-and-control]
+  module: soc
+  short: The channel malware uses to receive instructions from the attacker and send results back.
+  more: C2 often hides in normal-looking HTTPS or DNS traffic to look-alike domains. Blocking the C2 domain cuts
+    the attacker off, at least until they switch.
+- term: Beacon
+  aliases: [beaconing, callback]
+  module: soc
+  short: Regular, automatic check-ins from malware to its C2 server.
+  more: Beacons show up as connections to the same destination at steady intervals (for example every 60 seconds,
+    with small jitter), often with similar sizes. Counting connections per destination and looking at timing reveals
+    them.
+- term: Exfiltration
+  aliases: [data exfiltration, exfil]
+  module: soc
+  short: Stealing data out of an organisation's network.
+  more: Signs include unusually large uploads, transfers at night, or data sent to cloud storage or new domains.
+    Summing bytes sent per destination helps spot it. A breach of customer records at a Ghanaian fintech would usually
+    involve exfiltration.
+- term: DNS tunnelling
+  aliases: [DNS tunneling, DNS exfiltration]
+  module: forensics
+  short: Hiding data inside DNS queries, for example as long encoded subdomains.
+  more: Because DNS is almost always allowed out, attackers encode data into names like a1b2c3.evil.example. Look
+    for many unique, long, random-looking subdomains under one domain from one host.
+- term: DNS
+  aliases: [Domain Name System, A record, MX record, TXT record]
+  module: intel
+  short: 'The internet''s phone book: it turns names like mtn.com.gh into IP addresses.'
+  more: DNS logs show which names every machine looked up, so they reveal phishing clicks, C2 and tunnelling. Intel
+    analysts pivot through DNS records to find related infrastructure.
+- term: IP address
+  aliases: [IPv4, IPv6, private IP]
+  module: soc
+  short: The numeric address of a device on a network, such as 10.0.0.5 or 203.0.113.10.
+  more: 10.x, 172.16-31.x and 192.168.x are private (inside a network); others are public. 192.0.2.x, 198.51.100.x
+    and 203.0.113.x are reserved for documentation, which is why training data uses them.
+- term: Defanging
+  aliases: [defang, refang, hxxp]
+  module: intel
+  short: Changing indicators so they cannot be clicked by accident, like hxxp://evil[.]example.
+  more: Reports share defanged IOCs to protect readers. Before searching or blocking, you refang them back (hxxp
+    to http, [.] to .). Count and de-duplicate after refanging.
+- term: TLP
+  aliases: [Traffic Light Protocol, 'TLP:RED', 'TLP:AMBER', 'TLP:GREEN', 'TLP:CLEAR']
+  module: intel
+  short: 'Labels that say how widely a piece of intelligence may be shared: RED, AMBER, GREEN or CLEAR.'
+  more: RED is for named recipients only, AMBER for your organisation (and clients if stated), GREEN for the community,
+    CLEAR for anyone. Respecting TLP keeps trust in sharing groups such as sector CERTs.
+- term: STIX
+  aliases: [STIX 2.1, Structured Threat Information Expression, TAXII]
+  module: intel
+  short: 'A JSON standard for sharing threat intelligence as linked objects: indicators, malware, threat actors,
+    attack patterns and relationships.'
+  more: A STIX bundle is a list of objects with IDs, plus relationship objects that link them ('this malware uses
+    this attack pattern'). TAXII is the protocol for exchanging STIX. jq is the easiest way to explore a bundle.
+- term: YARA
+  aliases: [YARA rule]
+  module: intel
+  short: A rule language for describing malware by its text strings, byte patterns and conditions.
+  more: A rule has meta (author, description), strings ($a = "text") and a condition (any of them, 2 of them, filesize
+    < 1MB). Analysts write rules from intel reports to find related samples in a collection.
+- term: Pivoting
+  aliases: [infrastructure pivoting, pivot]
+  module: intel
+  short: Following links from one indicator to related ones, such as from a domain to its IP to other domains on
+    that IP.
+  more: 'Shared registrant emails, name servers, IPs and certificates connect attacker infrastructure. Be careful:
+    shared hosting means many innocent sites share an IP.'
+- term: WHOIS
+  aliases: [registrant, domain registration]
+  module: intel
+  short: Public registration records for domains and IP ranges.
+  more: WHOIS can show when a domain was created, the registrar and sometimes the registrant's email. Newly registered
+    look-alike domains of Ghanaian banks are a strong phishing signal.
+- term: ASN
+  aliases: [autonomous system, AS number]
+  module: intel
+  short: The number identifying a network operator on the internet, such as a hosting company or telco.
+  more: Grouping malicious IPs by ASN shows which providers attackers prefer, and helps write abuse reports.
+- term: Attribution
+  aliases: []
+  module: intel
+  short: Deciding who is behind an attack.
+  more: 'It is hard and often uncertain: attackers share tools, rent infrastructure and plant false flags. Good
+    reports state confidence levels and focus on what defenders can do.'
+- term: Confidence level
+  aliases: [analytic confidence, estimative language]
+  module: intel
+  short: 'How sure an analyst is about a judgement: low, moderate or high.'
+  more: Stating confidence lets readers weigh the intel. High confidence needs several independent, reliable sources.
+- term: Look-alike domain
+  aliases: [typosquatting, homoglyph domain]
+  module: intel
+  short: A domain made to resemble a real one, like mybank-gh-secure-login.example, used for phishing.
+  more: Attackers add words like 'secure', 'verify' or 'gh', swap letters, or use other top-level domains. Brand
+    monitoring watches new registrations for such names.
+- term: Security Operations Centre
+  aliases: [SOC, security operations center]
+  module: soc
+  short: The team that monitors an organisation's systems around the clock to detect and respond to attacks.
+  more: Tier 1 analysts triage alerts, tier 2 investigate, tier 3 hunt and engineer detections. Banks, telcos and
+    some government agencies in Ghana run SOCs or use managed SOC providers.
+- term: SIEM
+  aliases: [security information and event management, Splunk, Elastic, Wazuh]
+  module: soc
+  short: A system that collects logs from many sources, searches them and raises alerts.
+  more: A SIEM correlates events (a failed login on the VPN plus a new process on a server) that no single log shows.
+    Its value depends on which logs are sent and how good the rules are.
+- term: Log
+  aliases: [log file, event log, audit log]
+  module: soc
+  short: A time-stamped record of events written by a system or application.
+  more: auth.log records Linux logins, web servers write access logs, Windows writes Security events. Logs are the
+    analyst's eyes, so they must be collected, time-synced and kept.
+- term: auth.log
+  aliases: [/var/log/auth.log, secure log, sshd log]
+  module: soc
+  short: The Linux log that records logins, SSH sessions and sudo use.
+  more: Look for 'Failed password', 'Invalid user', 'Accepted password' or 'Accepted publickey', and 'COMMAND='
+    for sudo. Many failures followed by an Accepted from the same IP is the classic successful brute force.
+- term: Windows Security event IDs
+  aliases: [event ID, '4624', '4625', '4672', '4688', '4720']
+  module: soc
+  short: Numbers that identify Windows security events, such as 4625 for a failed logon.
+  more: 'Key ones: 4624 successful logon, 4625 failed logon, 4672 admin rights assigned, 4688 new process, 4720
+    account created. Logon type 10 means remote desktop (RDP), type 3 a network logon.'
+- term: Sysmon
+  aliases: [System Monitor, sysmon event]
+  module: soc
+  short: 'A free Microsoft tool that logs detailed Windows activity: processes, network connections, file and registry
+    changes.'
+  more: Sysmon event 1 (process creation, with command line and parent) and event 3 (network connection) are gold
+    for hunting. Parent-child chains like Word launching PowerShell are red flags.
+- term: Alert
+  aliases: [detection, rule]
+  module: soc
+  short: A notification that a monitoring rule matched something that might be malicious.
+  more: 'Every alert needs triage: is it real, how bad, what next? Too many low-quality alerts cause alert fatigue
+    and missed attacks.'
+- term: Triage
+  aliases: [alert triage]
+  module: soc
+  short: Quickly deciding whether an alert is real, how serious it is, and what to do next.
+  more: 'Analysts check context (who, what asset, normal or not), gather evidence and decide: close, investigate
+    further or escalate. Good notes let the next analyst continue.'
+- term: False positive
+  aliases: [FP, benign]
+  module: soc
+  short: An alert that fired but was not actually malicious.
+  more: A backup job flagged as exfiltration or an admin's script flagged as malware are false positives. Too many
+    waste time; tuning rules reduces them, but over-tuning creates false negatives.
+- term: False negative
+  aliases: [FN, missed detection]
+  module: soc
+  short: A real attack that no alert caught.
+  more: False negatives are more dangerous than false positives because nobody looks. Threat hunting and testing
+    detections help find them.
+- term: True positive
+  aliases: [TP, benign true positive]
+  module: soc
+  short: An alert that correctly detected the activity it was built for.
+  more: A benign true positive is real activity that turns out to be allowed, such as an authorised pentest scan.
+- term: Threat hunting
+  aliases: [hunting, hunt]
+  module: soc
+  short: Searching proactively for attackers who have not triggered any alert.
+  more: Hunters start from a hypothesis ('a host is beaconing to a rare domain') and test it in the data, often
+    using ATT&CK and fresh intel.
+- term: Baseline
+  aliases: [normal behaviour]
+  module: soc
+  short: What normal looks like for a system, user or network, used to spot what is unusual.
+  more: If a server normally talks to three hosts, a fourth new external destination stands out. In GRC, a baseline
+    is also the minimum required configuration.
+- term: Proxy log
+  aliases: [web proxy, proxy]
+  module: soc
+  short: A record of web requests that went out through an organisation's proxy server.
+  more: Proxy logs show which user or host visited which URL, with sizes and user agents. They reveal phishing clicks,
+    malware downloads and C2.
+- term: User agent
+  aliases: [User-Agent]
+  module: soc
+  short: A text header that names the browser or tool making a web request.
+  more: Scanners and scripts often announce themselves (sqlmap, curl, python-requests). Attackers can fake it, so
+    treat it as a clue, not proof.
+- term: Incident
+  aliases: [security incident, event vs incident]
+  module: soc
+  short: An event that actually harms, or threatens, the confidentiality, integrity or availability of systems or
+    data.
+  more: Not every event is an incident. Once declared, an incident follows the response plan and may need reporting,
+    for example to the Cyber Security Authority for critical information infrastructure.
+- term: Incident response
+  aliases: [IR, NIST incident response lifecycle, containment eradication recovery]
+  module: soc
+  short: 'The organised way to handle a security incident: prepare, detect and analyse, contain, eradicate, recover,
+    and learn lessons.'
+  more: Containment stops the spread (isolate host, disable account), eradication removes the cause, recovery restores
+    service. The lessons-learned meeting improves defences.
+- term: Containment
+  aliases: [isolation, isolate host]
+  module: soc
+  short: Steps that stop an incident from spreading, such as isolating a machine or disabling an account.
+  more: 'Contain quickly but carefully: pulling the plug can destroy memory evidence. Balance business impact, for
+    example isolating one teller PC versus the whole branch network.'
+- term: Escalation
+  aliases: []
+  module: soc
+  short: Passing an incident to a more senior analyst, a specialist team or management.
+  more: 'Escalate with a clear summary: what happened, when, which assets, evidence and what you already did.'
+- term: Playbook
+  aliases: [runbook]
+  module: soc
+  short: A step-by-step guide for handling one type of alert or incident.
+  more: 'Playbooks make response consistent: for a phishing report, check the sender, links and recipients, then
+    block and purge.'
+- term: Living off the land
+  aliases: [LOLBins, LOLBAS, mshta, rundll32]
+  module: soc
+  short: Attackers using tools already built into the operating system, such as PowerShell or mshta, to avoid bringing
+    malware.
+  more: These tools are trusted, so their use blends in. Detection focuses on unusual command lines and parent processes.
+- term: Denial of service
+  aliases: [DoS, DDoS]
+  module: soc
+  short: Overloading a service so real users cannot use it.
+  more: A DDoS uses many machines at once. Banks, telcos and government portals are common DDoS targets. CDNs and
+    upstream filtering are the main defences.
+- term: Digital forensics
+  aliases: [DFIR, forensic investigation]
+  module: forensics
+  short: Collecting, preserving and analysing digital evidence in a way that can be trusted, including in court.
+  more: 'The key rule is to change nothing: work on verified copies, hash everything and document every step.'
+- term: Chain of custody
+  aliases: [custody log]
+  module: forensics
+  short: A record of who handled a piece of evidence, when, and what they did with it.
+  more: A gap in the chain can make evidence unusable in court. A form records the seizure (for example a USB drive
+    from a bank teller's desk), each transfer, storage and the hashes taken.
+- term: Forensic image
+  aliases: [disk image, dd image, E01, bit-for-bit copy]
+  module: forensics
+  short: An exact, bit-for-bit copy of a storage device, including deleted and unused areas.
+  more: Analysts examine the image, never the original. Raw (dd) images are simple; E01 images add compression and
+    built-in checksums. Hashes prove the copy matches the source.
+- term: Write blocker
+  aliases: [write-blocker]
+  module: forensics
+  short: A device or software that lets you read a disk without any chance of writing to it.
+  more: Even plugging a drive into Windows can change it. A hardware write blocker protects the original during
+    imaging.
+- term: Order of volatility
+  aliases: [volatile data, volatility]
+  module: forensics
+  short: 'Collect the most short-lived evidence first: memory, then network state, then disk, then backups.'
+  more: RAM disappears when a machine is turned off and may hold passwords, malware and connections that never touch
+    the disk.
+- term: Metadata
+  aliases: [file metadata]
+  module: forensics
+  short: 'Data about data: who created a file, when, with what software, and more.'
+  more: Document metadata can reveal the real author; file system metadata gives timestamps; photo metadata can
+    include location. It is often more revealing than the content itself.
+- term: EXIF
+  aliases: [Exif data, GPS metadata, image metadata]
+  module: forensics
+  short: 'Metadata stored inside photos: camera model, date taken, settings and sometimes GPS position.'
+  more: In a land dispute, a photo claimed to be from one town may carry GPS coordinates or a date that prove otherwise.
+    Many social media sites strip EXIF, so originals matter. exiftool reads it.
+- term: Timestamps (MAC times)
+  aliases: [MACB, MAC times, mtime, atime, ctime, crtime]
+  module: forensics
+  short: 'The times a file system records for each file: Modified, Accessed, Changed (metadata) and Born (created).'
+  more: Timelines are built from these times. Attackers can fake them (timestomping) and clocks can be wrong, so
+    cross-check with logs.
+- term: Timeline analysis
+  aliases: [super timeline, timeline]
+  module: forensics
+  short: Putting events from many sources in time order to reconstruct what happened.
+  more: 'Combining file times, logs and browser history shows the sequence: phishing email opened, file downloaded,
+    malware run, data sent out. Always normalise to one time zone (Ghana uses UTC).'
+- term: Inode
+  aliases: [metadata address, MFT entry]
+  module: forensics
+  short: The record in a file system that holds a file's details (size, times, where its data is) but not its name.
+  more: In The Sleuth Kit, fls shows each file's inode number and icat uses it to pull the content out. When a file
+    is deleted, the inode and data can survive until reused.
+- term: Deleted file recovery
+  aliases: [file recovery, undelete]
+  module: forensics
+  short: Getting back files that were deleted but whose data still sits on the disk.
+  more: Deleting usually only marks space as free. Until it is overwritten, tools like fls and icat can recover
+    it, which is why quickly imaging a seized device matters.
+- term: Unallocated space
+  aliases: [free space, unallocated]
+  module: forensics
+  short: Parts of a disk not currently assigned to any file; they may still contain old data.
+  more: Carving tools search unallocated space for file signatures to recover deleted documents and images.
+- term: Slack space
+  aliases: [file slack]
+  module: forensics
+  short: The unused bytes at the end of the last block of a file, which can still hold leftovers of older data.
+  more: Files fill whole blocks, so a 1 KB file in a 4 KB block leaves 3 KB of slack that may contain fragments
+    of a deleted file.
+- term: File carving
+  aliases: [carving, data carving]
+  module: forensics
+  short: Recovering files from raw data by looking for their start and end signatures, without using file system
+    records.
+  more: Carving finds files even when the file system is damaged or the records are gone; names and dates are usually
+    lost.
+- term: File signature
+  aliases: [magic bytes, magic number, file header]
+  module: forensics
+  short: The first bytes of a file that identify its real type, such as PK for ZIP or %PDF for PDF.
+  more: Attackers rename files to hide them; the signature does not lie. The file command and xxd show it.
+- term: Partition table
+  aliases: [MBR, GPT, partition]
+  module: forensics
+  short: The map at the start of a disk that says where each partition starts and ends.
+  more: mmls reads it and gives each partition's start sector, which Sleuth Kit tools need with -o.
+- term: Packet capture
+  aliases: [pcap, pcapng, network capture]
+  module: forensics
+  short: A recording of network traffic, packet by packet.
+  more: 'A pcap shows exactly what was sent: DNS lookups, HTTP requests, even passwords on unencrypted protocols.
+    tshark and Wireshark read them.'
+- term: Memory forensics
+  aliases: [RAM analysis, Volatility]
+  module: forensics
+  short: Analysing a copy of a computer's RAM to find running processes, network connections and injected code.
+  more: Some malware lives only in memory. Tools like Volatility list processes and flag suspicious memory regions,
+    which are leads, not proof.
+- term: Web shell
+  aliases: [webshell]
+  module: forensics
+  short: A script placed on a web server that lets an attacker run commands through a browser.
+  more: Look for odd PHP or JSP files in upload folders, recent timestamps and web logs with POSTs to strange files.
+- term: Anti-forensics
+  aliases: [timestomping, log wiping]
+  module: forensics
+  short: 'Attacker actions to hide their traces: deleting logs, faking timestamps, wiping files.'
+  more: Gaps in logs and impossible timestamps are themselves evidence. Central log collection defeats local log
+    wiping.
+- term: Browser artefacts
+  aliases: [browser history, browser forensics]
+  module: forensics
+  short: 'Traces a web browser keeps: history, downloads, cookies, cache and saved form data.'
+  more: Chrome and Firefox store history in SQLite files, so sqlite3 can show which phishing site a user visited
+    and what they downloaded.
+- term: DevSecOps
+  aliases: [shift left]
+  module: devsecops
+  short: Building security into every stage of software development and delivery, instead of checking only at the
+    end.
+  more: Automated checks in the pipeline (secret scanning, SAST, SCA, container scans) catch problems when they
+    are cheap to fix.
+- term: Secure SDLC
+  aliases: [SDLC, software development lifecycle]
+  module: devsecops
+  short: 'A development process with security steps in each phase: requirements, design, coding, testing, release
+    and maintenance.'
+  more: 'Examples: threat modelling during design, code review and SAST during coding, DAST before release, patching
+    after.'
+- term: Threat modelling
+  aliases: [threat model, STRIDE]
+  module: devsecops
+  short: Thinking through how a system could be attacked while it is still being designed.
+  more: 'STRIDE asks about Spoofing, Tampering, Repudiation, Information disclosure, Denial of service and Elevation
+    of privilege. For a MoMo agent app, you would ask: can someone fake an agent? change an amount? deny a transaction?'
+- term: SAST
+  aliases: [static application security testing, static analysis]
+  module: devsecops
+  short: Scanning source code for security bugs without running it.
+  more: Tools like bandit (Python) and Semgrep point to the file and line of risky code, such as SQL built from
+    strings. They run early in CI but produce some false positives.
+- term: DAST
+  aliases: [dynamic application security testing, ZAP]
+  module: devsecops
+  short: Testing a running application from the outside, like an attacker would.
+  more: DAST tools such as OWASP ZAP send requests and look at responses for issues like missing headers or injection.
+    They find real, reachable problems but cannot point to the code line.
+- term: SCA
+  aliases: [software composition analysis, dependency scanning]
+  module: devsecops
+  short: Checking the third-party libraries an app uses for known vulnerabilities and licence issues.
+  more: Most code in an app is someone else's. SCA compares dependency versions with advisories and tells you which
+    to upgrade.
+- term: SBOM
+  aliases: [software bill of materials, CycloneDX, SPDX]
+  module: devsecops
+  short: A list of every component and version inside a piece of software.
+  more: When a new CVE appears, an SBOM tells you in minutes whether you are affected. CycloneDX and SPDX are the
+    common formats.
+- term: Dependency
+  aliases: [library, package, transitive dependency]
+  module: devsecops
+  short: Third-party code your project uses; transitive dependencies are the ones your dependencies pull in.
+  more: Pinning versions and updating them regularly keeps known-vulnerable code out of production.
+- term: Supply chain attack
+  aliases: [software supply chain]
+  module: devsecops
+  short: Attacking an organisation through a supplier, such as a poisoned software package or a compromised vendor.
+  more: Attackers target widely used libraries or IT providers to reach many victims at once. Vendor risk management
+    and dependency checks are defences.
+- term: Secret
+  aliases: [API key, credential, token]
+  module: devsecops
+  short: 'Any value that grants access: passwords, API keys, tokens, private keys.'
+  more: Secrets in code are a top cause of breaches. A leaked payment API key could let someone move money. Keep
+    them in a vault or environment variables, never in git.
+- term: Secret scanning
+  aliases: [secrets detection]
+  module: devsecops
+  short: Automatically searching code and history for passwords, API keys and tokens.
+  more: 'Tools like gitleaks match known key formats and high-entropy strings in every commit. Run them in pre-commit
+    hooks and CI, and rotate anything found: deleting is not enough.'
+- term: Secret rotation
+  aliases: [key rotation, revoke]
+  module: devsecops
+  short: Replacing a secret with a new one and disabling the old one.
+  more: Once a secret has been exposed (in git, logs or a screenshot), assume it is compromised and rotate it, then
+    check logs for misuse.
+- term: CI/CD pipeline
+  aliases: [CI, CD, pipeline, continuous integration]
+  module: devsecops
+  short: The automated system that builds, tests and deploys code whenever it changes.
+  more: Adding security checks to the pipeline makes them automatic. Gate the build on new high or critical findings,
+    not on every old warning, so delivery keeps moving.
+- term: Container
+  aliases: [Docker, container image, Dockerfile]
+  module: devsecops
+  short: A packaged application with everything it needs to run, isolated from other software on the host.
+  more: 'Container security basics: small base images, no secrets in the image, run as a non-root USER, scan images
+    for CVEs (for example with trivy), and avoid privileged mode.'
+- term: Infrastructure as code
+  aliases: [IaC, Terraform, Kubernetes manifest]
+  module: devsecops
+  short: Defining servers, networks and settings in files, so infrastructure can be reviewed and versioned like
+    code.
+  more: Misconfigurations (public storage, open security groups, privileged pods) can be caught by scanning these
+    files before deployment.
+- term: Hardening
+  aliases: [secure configuration, CIS benchmark]
+  module: devsecops
+  short: Reducing a system's attack surface by removing what is not needed and setting secure options.
+  more: Disable unused services, enforce strong SSH settings, apply CIS Benchmark settings. lynis checks a Linux
+    host's hardening.
+- term: OWASP Top 10
+  aliases: [OWASP]
+  module: devsecops
+  short: A widely used list of the most critical web application security risks, published by OWASP.
+  more: It includes broken access control, injection, cryptographic failures and security misconfiguration. Many
+    auditors and developers use it as a starting checklist.
+- term: GRC
+  aliases: [governance risk and compliance]
+  module: grc
+  short: 'Governance, risk and compliance: how an organisation directs security, manages risk and meets its legal
+    and contractual duties.'
+  more: Governance sets direction and accountability, risk management decides what to protect most, compliance proves
+    rules are met. Regulators such as the Bank of Ghana and the CSA expect all three.
+- term: Policy
+  aliases: [security policy, standard, procedure, guideline]
+  module: grc
+  short: A management-approved statement of what must be done; standards, procedures and guidelines give the detail.
+  more: Policy says 'access must be reviewed quarterly'; a standard sets the specifics; a procedure gives the steps;
+    a guideline gives advice.
+- term: Risk register
+  aliases: [risk log]
+  module: grc
+  short: A table of an organisation's risks, with owners, scores, controls and treatment plans.
+  more: Each row typically has an ID, description, likelihood, impact, score, owner and status. A MoMo operator's
+    register might list agent fraud, SIM swap and system outages.
+- term: Likelihood and impact
+  aliases: [likelihood, impact, risk matrix, heat map]
+  module: grc
+  short: 'The two scores that make up risk: how probable an event is, and how bad it would be.'
+  more: Often each is scored 1-5 and multiplied, giving 1-25. Inherent risk is before controls; residual risk is
+    what remains after them.
+- term: Inherent and residual risk
+  aliases: [inherent risk, residual risk]
+  module: grc
+  short: Inherent risk is the risk before any controls; residual risk is what is left after them.
+  more: Management compares residual risk with its risk appetite to decide whether more controls are needed.
+- term: Risk treatment
+  aliases: [accept, mitigate, transfer, avoid, risk response]
+  module: grc
+  short: 'What you decide to do about a risk: reduce (mitigate) it, accept it, transfer it (insurance, contracts)
+    or avoid it.'
+  more: Acceptance must be a documented decision by the right owner, not silence.
+- term: Risk appetite
+  aliases: [risk tolerance]
+  module: grc
+  short: How much risk an organisation's leadership is willing to take to meet its goals.
+  more: A bank usually has a very low appetite for fraud risk but may accept more risk on internal tools.
+- term: Risk owner
+  aliases: [control owner, accountable owner]
+  module: grc
+  short: The named person accountable for managing a risk or a control.
+  more: Without an owner, nobody acts. Owners should be senior enough to fund and enforce the treatment.
+- term: Compensating control
+  aliases: []
+  module: grc
+  short: An alternative control used when the normal one cannot be applied.
+  more: If an old system cannot support MFA, extra monitoring and network isolation may compensate.
+- term: Access review
+  aliases: [user access review, recertification, joiners movers leavers, JML]
+  module: grc
+  short: Regularly checking that every account and permission is still needed, and removing what is not.
+  more: Comparing HR leaver lists with active accounts often finds people who left months ago and can still log
+    in. Joiner-mover-leaver processes prevent this.
+- term: Segregation of duties
+  aliases: [separation of duties, SoD]
+  module: grc
+  short: Splitting critical tasks so no single person can complete a risky action alone.
+  more: The person who creates a payment should not also approve it. In banks and MoMo operations this blocks insider
+    fraud.
+- term: Audit
+  aliases: [security audit, evidence, finding]
+  module: grc
+  short: An independent check that controls exist, are designed well and are working, backed by evidence.
+  more: Auditors look for evidence (configs, logs, tickets) and report findings with the requirement, what was seen
+    and the risk.
+- term: Compliance
+  aliases: [regulatory compliance]
+  module: grc
+  short: Meeting the laws, regulations, standards and contracts that apply to an organisation.
+  more: Compliance is a minimum, not proof of security. In Ghana it can include Act 843, Act 1038, Bank of Ghana
+    directives and PCI DSS for card data.
+- term: Framework
+  aliases: [control framework, control mapping]
+  module: grc
+  short: A structured set of practices or controls, such as NIST CSF or ISO 27001, that organises a security programme.
+  more: Mapping one control to several frameworks (for example MFA to both ISO 27001 and NIST CSF) avoids duplicate
+    work.
+- term: NIST CSF 2.0
+  aliases: [NIST Cybersecurity Framework, CSF, Govern Identify Protect Detect Respond Recover]
+  module: grc
+  short: 'A US framework that organises cybersecurity into six functions: Govern, Identify, Protect, Detect, Respond
+    and Recover.'
+  more: Version 2.0 (2024) added Govern. Each function splits into categories with IDs like PR.AA (identity and
+    access). It is voluntary and widely used worldwide, including by Ghanaian firms.
+- term: ISO/IEC 27001
+  aliases: [ISO 27001, ISMS, Annex A, ISO 27002]
+  module: grc
+  short: The international standard for an information security management system (ISMS), which organisations can
+    be certified against.
+  more: 'The 2022 version has 93 Annex A controls in four themes: organisational, people, physical and technological.
+    Banks, telcos and service providers in Ghana and worldwide pursue ISO 27001 certification to show customers
+    and regulators that security is managed.'
+- term: Statement of Applicability
+  aliases: [SoA]
+  module: grc
+  short: The ISO 27001 document listing every Annex A control, whether it applies, and why.
+  more: Auditors use it to see which controls you claim and how they are implemented.
+- term: PCI DSS
+  aliases: [Payment Card Industry Data Security Standard]
+  module: grc
+  short: Security rules that any organisation storing, processing or sending payment card data must follow.
+  more: It covers network security, encryption, access control, logging and testing. Banks and merchants taking
+    cards in Ghana are bound by it through their card schemes.
+- term: Data Protection Act 2012 (Act 843)
+  aliases: [Act 843, Data Protection Act, DPA 2012]
+  module: grc
+  short: Ghana's law on how personal data must be collected, used, stored and shared, overseen by the Data Protection
+    Commission.
+  more: It sets data protection principles (such as lawful processing, purpose limitation, security safeguards),
+    gives individuals rights over their data, and requires data controllers to register with the Data Protection
+    Commission. A clinic holding patient records is a data controller under the Act.
+- term: Cybersecurity Act 2020 (Act 1038)
+  aliases: [Act 1038, Cybersecurity Act, CSA Act]
+  module: grc
+  short: Ghana's law that set up the Cyber Security Authority and regulates cybersecurity activities in the country.
+  more: It covers protection of critical information infrastructure, licensing of cybersecurity service providers,
+    accreditation of cybersecurity establishments and professionals, incident reporting, sectoral CERTs and child
+    online protection. Always check the current text of the Act for exact duties.
+- term: Cyber Security Authority
+  aliases: [CSA, CSA Ghana, CERT-GH]
+  module: grc
+  short: The Ghanaian regulator for cybersecurity set up under Act 1038.
+  more: It licenses cybersecurity service providers, accredits professionals, oversees critical information infrastructure
+    and runs the national CERT (CERT-GH) for incident reporting.
+- term: Critical information infrastructure
+  aliases: [CII]
+  module: grc
+  short: Systems so important that their disruption would seriously harm national security, the economy or public
+    safety.
+  more: Under Act 1038, designated CII owners (for example in banking, telecoms, energy and health) have extra duties
+    such as reporting incidents and meeting directives from the CSA.
+- term: Electronic Transactions Act 2008 (Act 772)
+  aliases: [Act 772, Electronic Transactions Act]
+  module: grc
+  short: Ghana's law giving legal recognition to electronic records and signatures, which also includes cybercrime
+    offences.
+  more: It is why an electronic contract or e-signature can be valid, and it covers offences such as unauthorised
+    access to computer systems.
+- term: Personal data
+  aliases: [PII, personally identifiable information, data subject]
+  module: grc
+  short: Any information about an identifiable living person, such as a name, phone number, Ghana Card number or
+    health record.
+  more: The person the data is about is the data subject. Sensitive data such as health records needs extra care
+    under Act 843.
+- term: Data controller and processor
+  aliases: [data controller, data processor]
+  module: grc
+  short: The controller decides why and how personal data is used; the processor handles it on the controller's
+    behalf.
+  more: A bank is the controller of customer data; its cloud call-centre provider is a processor. Contracts must
+    make processors protect the data too.
+- term: Data residency
+  aliases: [data localisation, data sovereignty]
+  module: grc
+  short: Rules about the country where data may be stored or processed.
+  more: Some contracts and sector regulators require certain data to stay in Ghana or in approved countries, so
+    vendor reviews check where data is hosted.
+- term: Third-party risk
+  aliases: [vendor risk, TPRM, supplier risk]
+  module: grc
+  short: Risk that comes from suppliers, partners and service providers who handle your data or systems.
+  more: Vendors are scored on data access, criticality and controls (certifications, breach history, data location).
+    A weak call-centre provider can leak a bank's customer data.
+- term: Policy as code
+  aliases: [compliance as code]
+  module: grc
+  short: Writing security requirements as machine-checkable rules so compliance can be tested automatically.
+  more: Instead of a yearly manual check, a script compares every host's settings with the baseline each day and
+    reports failures.
+- term: Business continuity
+  aliases: [BCP, disaster recovery, DR, RTO, RPO]
+  module: grc
+  short: Plans to keep critical services running, or restore them quickly, after a disruption.
+  more: RTO is how quickly a service must be back; RPO is how much data loss is acceptable. A mobile money platform
+    may need an RTO of minutes.
+- term: Security awareness
+  aliases: [awareness training]
+  module: grc
+  short: Training that teaches staff to recognise and report threats such as phishing.
+  more: People are the most targeted control. Short, regular, local examples (fake MoMo reversal calls, fake bank
+    emails) work best.
+- term: Reverse shell
+  aliases: [bind shell]
+  module: pentest
+  short: A connection from a compromised machine back to the attacker that gives them a command line.
+  more: After RCE, attackers start a reverse shell because outbound connections are usually allowed. Egress filtering
+    and monitoring for odd outbound connections help.
+- term: Sandbox
+  aliases: [detonation]
+  module: intel
+  short: An isolated environment where suspicious files are run safely to watch what they do.
+  more: Sandboxes reveal C2 domains, dropped files and behaviour that static analysis misses.
+- term: Firewall
+  aliases: [ACL, security group]
+  module: soc
+  short: A control that allows or blocks network traffic based on rules.
+  more: Firewall logs (source, destination, port, action, bytes) help find scans, beacons and exfiltration.
+- term: SIM swap
+  aliases: [SIM swap fraud]
+  module: soc
+  short: Fraudsters get a victim's phone number moved to a new SIM so they receive their calls, SMS codes and MoMo
+    access.
+  more: It defeats SMS-based 2FA. In Ghana, SIM registration is linked to the Ghana Card, and telcos verify identity
+    before a SIM replacement to reduce it.
+- term: Business email compromise
+  aliases: [BEC, invoice fraud]
+  module: soc
+  short: Fraud where attackers take over or imitate a business email account to trick staff into paying money.
+  more: A fake 'new bank details' email from a supplier is typical. Call-back verification on payment changes stops
+    most BEC.

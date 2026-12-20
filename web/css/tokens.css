@@ -1,0 +1,361 @@
+/* Dey Hack GH — "Black Star" design tokens
+ * Same token names and contract as bv-redesign/assets/tokens.css (so
+ * contrast_check.py works unchanged); values re-cut from Ghana's flag and kente.
+ *
+ *   Flag base (Wikipedia infobox values): red #CF0921, gold #FCD20F,
+ *   green #006B3D, black #000000. Kente adds blue (peace) and white (purity).
+ *
+ * Gold rule: gold is a FILL carrying near-black text, never text on a light
+ * ground. Every token on :root has a [data-theme="dark"] counterpart.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Ghana palette — brand constants used by motifs (stripes, star, bars) */
+  --color-gh-red:    #cf0921;
+  --color-gh-gold:   #fcd20f;
+  --color-gh-green:  #006b3d;
+  --color-gh-black:  #0b0b0a;
+  --color-gh-blue:   #1f4e9c;
+  --color-gh-cotton: #fbf7ef;
+  --color-star:      #0b0b0a;
+  --color-kente-thread: rgba(11, 11, 10, 0.05);
+  --color-code-bg:   #0b0b0a;
+  --color-code-text: #ece8dd;
+  /* Green sidebar (forest green, the flag's lower band) */
+  --color-sidebar-bg:         #00512e;
+  --color-sidebar-thread:     rgba(255, 255, 255, 0.05);
+  --color-sidebar-text:       #e3f1e8;
+  --color-sidebar-heading:    #ffffff;
+  --color-sidebar-muted:      #b9d9c6;
+  --color-sidebar-accent:     #fcd20f;
+  --color-sidebar-hover:      rgba(255, 255, 255, 0.08);
+  --color-sidebar-active:     rgba(255, 255, 255, 0.14);
+  --color-sidebar-border:     rgba(255, 255, 255, 0.14);
+  --color-sidebar-card:       rgba(0, 0, 0, 0.18);
+  --color-sidebar-dot:        #4ade80;
+  /* Module palettes. The terminal is dark in both themes. */
+  --color-term-bg:    #0a0f0b;
+  --color-term-bar:   #1a201b;
+  --color-term-text:  #d7f5e1;
+  --color-term-green: #4ade80;
+  --color-term-red:   #ff6b78;
+  --color-term-gold:  #fcd20f;
+  --color-term-blue:  #8ab4ff;
+  --color-term-muted: #95a198;
+  --color-live:       #cf0921;
+  /* risk heat map, 1 (low) to 5 (severe): fill + text pairs */
+  --color-heat-1-bg: #cfe8d7; --color-heat-1-text: #00502d;
+  --color-heat-2-bg: #e6edc0; --color-heat-2-text: #3d4a00;
+  --color-heat-3-bg: #fcd20f; --color-heat-3-text: #1a1a17;
+  --color-heat-4-bg: #ffb38a; --color-heat-4-text: #5a1d00;
+  --color-heat-5-bg: #cf0921; --color-heat-5-text: #ffffff;
+
+  --color-bg:             #fbf7ef;
+  --color-surface:        #f6f0e3;
+  --color-surface-glass:  rgba(255, 253, 248, 0.85);
+  --color-surface-hover:  rgba(0, 107, 61, 0.06);
+  --color-surface-active: rgba(0, 107, 61, 0.10);
+  --color-surface-subtle: rgba(246, 240, 227, 0.6);
+  --color-card:           rgba(255, 255, 255, 0.82);
+  --color-card-border:    rgba(255, 255, 255, 0.5);
+  --color-card-opaque:    #ffffff;
+
+  --color-border:         #e4dccb;
+  --color-border-subtle:  #efe8da;
+  --color-border-input:   transparent;
+
+  --color-text:           #1a1a17;
+  --color-text-heading:   #0b0b0a;
+  --color-text-secondary: #45413a;
+  --color-text-muted:     #5e594f;
+  --color-text-faint:     #5f5a50;
+  --color-text-placeholder: #5c574d;
+
+  --color-brand:          #006b3d;
+  --color-brand-dark:     #00552f;
+  --color-brand-indigo:   #006b3d;
+  --color-brand-active:   #006b3d;
+  --color-brand-teal:     #8a5a00;   /* eyebrow: deep kente gold, AA as text */
+
+  --color-link:           #00663a;
+
+  --color-input-bg:       #f1eadb;
+  --color-input-bg-alt:   #f4eee2;
+
+  --color-btn-cancel-bg:  #ebe4d6;
+  --color-btn-cancel-text:#45413a;
+  --color-btn-cancel-hover:#ddd4c2;
+  --color-btn-secondary-hover: #f6f0e3;
+
+  --color-btn-primary-bg:   #006b3d;
+  --color-btn-primary-hover:#00552f;
+  --color-btn-primary-text: #ffffff;
+  --color-danger:           #cf0921;
+  --color-danger-hover:     #a8071b;
+  --color-on-danger:        #ffffff;
+  --color-btn-success-bg:   #00663a;
+  --color-btn-success-hover:#00512e;
+  --color-btn-success-text: #ffffff;
+  --color-btn-gold-bg:      #fcd20f;
+  --color-btn-gold-hover:   #e8bf00;
+  --color-btn-gold-text:    #1a1a17;
+
+  --color-user-bg:        #0b0b0a;
+  --color-user-text:      #fcd20f;
+
+  --color-tooltip-bg:     #1a1a17;
+  --color-tooltip-text:   #ffffff;
+
+  --color-backdrop:       rgba(11, 11, 10, 0.5);
+
+  --color-shadow:         rgba(26, 26, 23, 0.05);
+  --color-shadow-md:      rgba(26, 26, 23, 0.10);
+  --color-shadow-lg:      rgba(26, 26, 23, 0.15);
+  --color-shadow-btn:     rgba(0, 107, 61, 0.25);
+  --color-alert-shadow:   rgba(0, 0, 0, 0.15);
+
+  --color-focus-ring:     rgba(0, 107, 61, 0.25);
+  --color-focus-ring-lg:  rgba(0, 107, 61, 0.12);
+
+  --color-standalone-blob1: rgba(252, 210, 15, 0.10);
+  --color-standalone-blob2: rgba(0, 107, 61, 0.06);
+  --color-login-bar:        linear-gradient(90deg, #cf0921, #fcd20f, #006b3d);
+  --color-login-bar-accent: #006b3d;
+  --color-confirm-icon-bg:  #fff4c2;
+  --color-confirm-icon:     #8a5a00;
+  --color-error-page-icon:  #f5c2c8;
+
+  --color-badge-mint-bg:   #dcefe3;
+  --color-badge-mint-text: #00502d;
+  --color-badge-amber-bg:  #fcd20f;
+  --color-badge-amber-text:#1a1a17;
+  --color-badge-slate-bg:  #e9e3d6;
+  --color-badge-slate-text:#45413a;
+  --color-badge-locked-bg: #fff4c2;
+  --color-badge-locked-text:#6e4800;
+  --color-badge-red-bg:    #fbe0e3;
+  --color-badge-red-text:  #8f0617;
+  --color-badge-indigo-bg: #e1e9f7;
+  --color-badge-indigo-text:#1a3f80;
+  --color-badge-purple-bg: #ffe2d3;
+  --color-badge-purple-text:#8a2c00;
+
+  /* severity: critical = flag red fill, high = burnt orange, medium = gold
+     fill, low = forest green, minimal/info = kente blue */
+  --color-sev-critical-bg:  #cf0921;
+  --color-sev-critical-text:#ffffff;
+  --color-sev-high-bg:      var(--color-badge-purple-bg);
+  --color-sev-high-text:    var(--color-badge-purple-text);
+  --color-sev-medium-bg:    var(--color-badge-amber-bg);
+  --color-sev-medium-text:  var(--color-badge-amber-text);
+  --color-sev-low-bg:       #dcefe3;
+  --color-sev-low-text:     #00502d;
+  --color-sev-minimal-bg:   #e1e9f7;
+  --color-sev-minimal-text: #1a3f80;
+
+  --color-error-bg:       #fdeeef;
+  --color-error-border:   #f5c2c8;
+  --color-error-text:     #b0071c;
+  --color-error-text-dark:#8f0617;
+
+  --color-info-bg:        #eef3fb;
+  --color-info-text:      #1a3f80;
+  --color-info-border:    #c4d4ef;
+
+  --color-success-bg:     #dcefe3;
+  --color-success-text:   #00502d;
+  --color-success-border: #a9d6b9;
+  --color-success-icon:   #006b3d;
+
+  --color-warning-bg:     #fff6cf;
+  --color-warning-text:   #6e4800;
+  --color-warning-border: #f2d76a;
+
+  --color-bar-bg:         #e4dccb;
+  --color-bar-green:      #006b3d;
+  --color-bar-amber:      #8a5a00;
+  --color-bar-red:        #cf0921;
+
+  --color-bar-green-text: #006b3d;
+  --color-bar-amber-text: #8a5a00;
+  --color-bar-red-text:   var(--color-bar-red);
+
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius:       4px;
+  --radius-card:  8px;
+  --radius-badge: 2px;
+  --radius-chip:  12px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-gh-red:    #f04a58;
+  --color-gh-gold:   #fcd20f;
+  --color-gh-green:  #3fbf7f;
+  --color-gh-black:  #ece8dd;   /* kente white thread: black vanishes on the dark ground */
+  --color-gh-blue:   #7fa6e8;
+  --color-gh-cotton: #ece6d8;
+  --color-star:      #fcd20f;
+  --color-kente-thread: rgba(252, 210, 15, 0.04);
+  --color-code-bg:   #000000;
+  --color-code-text: #ece8dd;
+  --color-sidebar-bg:         #0b2a1a;
+  --color-sidebar-thread:     rgba(252, 210, 15, 0.04);
+  --color-sidebar-text:       #d5e6db;
+  --color-sidebar-heading:    #f7f3e8;
+  --color-sidebar-muted:      #9fc2ad;
+  --color-sidebar-accent:     #fcd20f;
+  --color-sidebar-hover:      rgba(255, 255, 255, 0.06);
+  --color-sidebar-active:     rgba(63, 191, 127, 0.18);
+  --color-sidebar-border:     rgba(255, 255, 255, 0.10);
+  --color-sidebar-card:       rgba(0, 0, 0, 0.28);
+  --color-sidebar-dot:        #4ade80;
+  --color-term-bg:    #050806;
+  --color-term-bar:   #141914;
+  --color-term-text:  #d7f5e1;
+  --color-term-green: #4ade80;
+  --color-term-red:   #ff6b78;
+  --color-term-gold:  #fcd20f;
+  --color-term-blue:  #8ab4ff;
+  --color-term-muted: #95a198;
+  --color-live:       #f04a58;
+  --color-heat-1-bg: rgba(63, 191, 127, 0.22); --color-heat-1-text: #9be3bd;
+  --color-heat-2-bg: rgba(190, 200, 80, 0.22); --color-heat-2-text: #e1e8a0;
+  --color-heat-3-bg: #fcd20f;                 --color-heat-3-text: #1a1a17;
+  --color-heat-4-bg: rgba(255, 140, 80, 0.32); --color-heat-4-text: #ffd6be;
+  --color-heat-5-bg: #c8081f;                 --color-heat-5-text: #ffffff;
+
+  --color-bg:             #0e0e0c;
+  --color-surface:        #141411;
+  --color-surface-glass:  rgba(22, 22, 19, 0.9);
+  --color-surface-hover:  rgba(63, 191, 127, 0.07);
+  --color-surface-active: rgba(63, 191, 127, 0.12);
+  --color-surface-subtle: rgba(30, 30, 26, 0.5);
+  --color-card:           rgba(26, 26, 22, 0.88);
+  --color-card-border:    rgba(60, 57, 48, 0.5);
+  --color-card-opaque:    #1b1b17;
+
+  --color-border:         #2f2d26;
+  --color-border-subtle:  #23221d;
+  --color-border-input:   #2f2d26;
+
+  --color-text:           #ece8dd;
+  --color-text-heading:   #f7f3e8;
+  --color-text-secondary: #b8b2a3;
+  --color-text-muted:     #a29c8d;
+  --color-text-faint:     #a09a8b;
+  --color-text-placeholder: #a29c8d;
+
+  --color-brand:          #4cc488;
+  --color-brand-dark:     #7fd8aa;
+  --color-brand-indigo:   #3fbf7f;
+  --color-brand-active:   #3fbf7f;
+  --color-brand-teal:     #fcd20f;
+
+  --color-link:           #5fd197;
+
+  --color-input-bg:       #22211c;
+  --color-input-bg-alt:   #22211c;
+
+  --color-btn-cancel-bg:  #2f2d26;
+  --color-btn-cancel-text:#c9c3b4;
+  --color-btn-cancel-hover:#3a382f;
+  --color-btn-secondary-hover: #1b1b17;
+
+  --color-btn-primary-bg:   #3fbf7f;
+  --color-btn-primary-hover:#5fd197;
+  --color-btn-primary-text: #06200f;
+  --color-danger:           #c8081f;
+  --color-danger-hover:     #a8071b;
+  --color-on-danger:        #ffffff;
+  --color-btn-success-bg:   #3fbf7f;
+  --color-btn-success-hover:#5fd197;
+  --color-btn-success-text: #06200f;
+  --color-btn-gold-bg:      #fcd20f;
+  --color-btn-gold-hover:   #ffe04d;
+  --color-btn-gold-text:    #1a1a17;
+
+  --color-user-bg:        #fcd20f;
+  --color-user-text:      #0b0b0a;
+
+  --color-tooltip-bg:     #2f2d26;
+  --color-tooltip-text:   #ece8dd;
+
+  --color-backdrop:       rgba(0, 0, 0, 0.6);
+
+  --color-shadow:         rgba(0, 0, 0, 0.25);
+  --color-shadow-md:      rgba(0, 0, 0, 0.35);
+  --color-shadow-lg:      rgba(0, 0, 0, 0.45);
+  --color-shadow-btn:     rgba(0, 0, 0, 0.4);
+  --color-alert-shadow:   rgba(0, 0, 0, 0.4);
+
+  --color-focus-ring:     rgba(63, 191, 127, 0.35);
+  --color-focus-ring-lg:  rgba(63, 191, 127, 0.15);
+
+  --color-standalone-blob1: rgba(252, 210, 15, 0.06);
+  --color-standalone-blob2: rgba(63, 191, 127, 0.06);
+  --color-login-bar:        linear-gradient(90deg, #f04a58, #fcd20f, #3fbf7f);
+  --color-login-bar-accent: #3fbf7f;
+  --color-confirm-icon-bg:  rgba(252, 210, 15, 0.15);
+  --color-confirm-icon:     #fcd20f;
+  --color-error-page-icon:  #8f0617;
+
+  --color-badge-mint-bg:   rgba(63, 191, 127, 0.16);
+  --color-badge-mint-text: #7fd8aa;
+  --color-badge-amber-bg:  #fcd20f;
+  --color-badge-amber-text:#1a1a17;
+  --color-badge-slate-bg:  rgba(184, 178, 163, 0.14);
+  --color-badge-slate-text:#c9c3b4;
+  --color-badge-locked-bg: rgba(252, 210, 15, 0.14);
+  --color-badge-locked-text:#fce27a;
+  --color-badge-red-bg:    rgba(240, 74, 88, 0.18);
+  --color-badge-red-text:  #ffa3ab;
+  --color-badge-indigo-bg: rgba(127, 166, 232, 0.18);
+  --color-badge-indigo-text:#b3cbf3;
+  --color-badge-purple-bg: rgba(255, 140, 80, 0.18);
+  --color-badge-purple-text:#ffbf99;
+
+  --color-sev-critical-bg:  #c8081f;
+  --color-sev-critical-text:#ffffff;
+  --color-sev-low-bg:       rgba(63, 191, 127, 0.16);
+  --color-sev-low-text:     #7fd8aa;
+  --color-sev-minimal-bg:   rgba(127, 166, 232, 0.18);
+  --color-sev-minimal-text: #b3cbf3;
+
+  --color-error-bg:       rgba(240, 74, 88, 0.12);
+  --color-error-border:   rgba(240, 74, 88, 0.3);
+  --color-error-text:     #ff8b95;
+  --color-error-text-dark:#ffb3b9;
+
+  --color-info-bg:        rgba(127, 166, 232, 0.12);
+  --color-info-text:      #b3cbf3;
+  --color-info-border:    rgba(127, 166, 232, 0.3);
+
+  --color-success-bg:     rgba(63, 191, 127, 0.12);
+  --color-success-text:   #7fd8aa;
+  --color-success-border: rgba(63, 191, 127, 0.3);
+  --color-success-icon:   #3fbf7f;
+
+  --color-warning-bg:     rgba(252, 210, 15, 0.10);
+  --color-warning-text:   #fce27a;
+  --color-warning-border: rgba(252, 210, 15, 0.3);
+
+  --color-bar-bg:         #2f2d26;
+  --color-bar-green:      #3fbf7f;
+  --color-bar-amber:      #fcd20f;
+  --color-bar-red:        #f04a58;
+
+  --color-bar-green-text: #5fd197;
+  --color-bar-amber-text: #fcd20f;
+}

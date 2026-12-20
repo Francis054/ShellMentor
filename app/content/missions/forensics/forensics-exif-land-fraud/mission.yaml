@@ -1,0 +1,150 @@
+slug: forensics-exif-land-fraud
+module: forensics
+title: "The plot at East Legon Hills: do the photos tell the truth?"
+level: beginner
+lab: workbench
+minutes: 25
+order: 3
+summary: A seller sent photos of a plot of land to prove it is in East Legon Hills. Read the hidden EXIF metadata with exiftool to find the camera, the time, the GPS position and a recycled photo.
+brief_md: |
+  ## Situation
+  Mrs. Akosua Frimpong, a nurse working in the UK, is about to pay a GHS 180,000 deposit for a plot of land in **East Legon Hills**, Accra. The seller, "Mr. Nii Ayi Tetteh" (all names fictional), emailed her six photos as file attachments and swore he took them himself at the plot on **11 February 2026**.
+
+  Her lawyer at **Adinkra Legal Chambers** (fictional) has asked you to check the photos before any money moves. Land fraud is common: photos of one plot are often used to sell a different one, or none at all.
+
+  ## Your evidence
+  - `~/missions/forensics-exif-land-fraud/photos/`: the six JPEG photos exactly as received.
+  - `~/missions/forensics-exif-land-fraud/towns.csv`: reference coordinates (latitude, longitude in decimal degrees) of towns around Accra.
+
+  Photos carry **EXIF** metadata written by the camera: make and model, the time the picture was taken (`DateTimeOriginal`), the editing software and often the **GPS position**.
+
+  ## Tools you will use
+  - `exiftool photos/plot_front.jpg` prints all metadata of one photo; `exiftool -s` shows the short tag names.
+  - Pick tags: `exiftool -Model -DateTimeOriginal photos/*.jpg`. Make a table of every photo: `exiftool -T -FileName -Model -DateTimeOriginal -GPSPosition photos/`.
+  - `exiftool -n -GPSPosition` prints the position as decimal degrees (south and west are negative), ready to compare with `towns.csv`.
+  - `file photos/*` also shows part of the EXIF data.
+
+  ## Rules
+  Do not edit or re-save the photos: opening and saving them in an editor changes the metadata. Copy them to `/tmp` if you want to experiment.
+objectives:
+  - key: camera_model
+    prompt: Which camera (phone) model took plot_front.jpg? Give the Model value.
+    answers: ["KM Spark X7"]
+    points: 10
+    hint: Run exiftool on that one photo and look for the Model line (Make is the brand, Model is the device).
+    teach: >-
+      Most phones and cameras hide extra information inside every JPEG they save. This is called EXIF
+      metadata. It records the brand (Make), the device (Model), the time of the shot and often the GPS
+      position. Investigators read it first, because it can confirm or break a story about where and when
+      a photo was taken.
+    steps:
+      - say: >-
+          Print all the metadata of the photo. exiftool reads the hidden EXIF tags and shows one tag per line,
+          with a readable name on the left and the value on the right.
+        run: 'exiftool photos/plot_front.jpg'
+      - say: >-
+          That is a lot of lines. Ask for only the two tags you need by putting a dash before each tag name.
+          exiftool shows the Model tag with the longer label "Camera Model Name".
+        run: 'exiftool -Make -Model photos/plot_front.jpg'
+    look_for: >-
+      The value on the "Camera Model Name" line (not the Make line, which is the brand). Type it exactly
+      as shown, with its spaces and capital letters.
+  - key: original_time
+    prompt: When was plot_front.jpg taken, according to its DateTimeOriginal tag? (format YYYY:MM:DD HH:MM:SS)
+    answer_regex: '^2026[:-]02[:-]11[ T]16:42:09$'
+    points: 10
+    hint: exiftool -DateTimeOriginal photos/plot_front.jpg. ModifyDate is when the file was last changed, which is not always the moment of capture.
+    teach: >-
+      A photo can carry several dates. DateTimeOriginal is written by the camera at the moment the picture
+      is taken. ModifyDate changes when software edits and saves the file. The file system dates (File
+      Modification Date/Time) only tell you when the file was copied to this computer, so they prove
+      nothing about the shot.
+    steps:
+      - say: >-
+          Look at all the date and time lines of the photo. The -time:all option asks exiftool for every tag
+          that holds a date.
+        run: 'exiftool -time:all photos/plot_front.jpg'
+      - say: >-
+          Now ask for only the capture time and the last edit time, side by side.
+        run: 'exiftool -DateTimeOriginal -ModifyDate photos/plot_front.jpg'
+    look_for: >-
+      The value on the "Date/Time Original" line. Type it exactly in the form exiftool prints it,
+      YYYY:MM:DD HH:MM:SS (with colons in the date).
+  - key: gps_photo_count
+    prompt: How many of the six photos contain GPS coordinates?
+    answers: ["4"]
+    points: 15
+    hint: Ask exiftool for the GPSPosition tag of every photo at once. Photos without GPS print nothing for that tag.
+    teach: >-
+      Phones only add GPS coordinates when location is switched on for the camera. Scanned documents,
+      screenshots and photos that went through editing software or a messaging app often lose them.
+      Checking every file at once shows which photos can be placed on a map and which cannot.
+    steps:
+      - say: >-
+          Ask for the GPSPosition tag of every photo. The *.jpg pattern makes the shell pass all six photos to
+          exiftool. A photo with no GPS shows its file name but no GPS Position line under it.
+        run: 'exiftool -GPSPosition photos/*.jpg'
+      - say: >-
+          Make it a table: -T prints one line per photo with the values separated by tabs, and a single dash
+          (-) where a tag is missing.
+        run: 'exiftool -T -FileName -GPSPosition photos/*.jpg'
+      - say: >-
+          Let the computer count. grep -v keeps the lines that do NOT match, -c prints how many lines that is,
+          and the pattern ^-$ means "a line that is only a dash" (a photo with no GPS).
+        run: 'exiftool -T -GPSPosition photos/*.jpg | grep -vc ''^-$'''
+    look_for: >-
+      The single number printed by the last command: the photos whose GPS value is not a dash. You can
+      check it by counting the lines with coordinates in the table from step 2. Type the number only.
+  - key: plot_town
+    prompt: Compare the GPS position of plot_front.jpg with towns.csv. Which town is it closest to?
+    answers: ["Kasoa"]
+    points: 20
+    hint: Use exiftool -n -GPSPosition to get decimal degrees. A longitude in the West is negative. Find the town whose latitude AND longitude are both nearest.
+    teach: >-
+      GPS positions are often shown in degrees, minutes and seconds with N/S and E/W letters. To compare
+      them with a list of towns it is easier to use decimal degrees, where North and East are positive and
+      South and West are negative. Accra is just west of the Greenwich line, so its longitudes are small
+      negative numbers. The closest town is the one whose latitude and longitude are both nearest to the
+      photo's.
+    steps:
+      - say: >-
+          Print the photo's position as plain decimal numbers. The -n option turns off exiftool's friendly
+          formatting. The first number is the latitude, the second the longitude.
+        run: 'exiftool -n -GPSPosition photos/plot_front.jpg'
+      - say: >-
+          Show the reference list. Each line is town,latitude,longitude. Compare both numbers with the
+          photo's: look for the town that matches to about two decimal places.
+        run: 'cat towns.csv'
+      - say: >-
+          Optional: let awk do the maths. -F, splits each line on commas. For every town (NR>1 skips the
+          header) it prints the squared distance to the photo, then sort -g puts the smallest first. Put the
+          two numbers from step 1 in place of <LAT> and <LON>, keeping the minus sign of the longitude.
+        run: 'awk -F, ''NR>1 {print ($2-(<LAT>))^2 + ($3-(<LON>))^2, $1}'' towns.csv | sort -g | head -3'
+    look_for: >-
+      The town name on the first line of the sorted list (the smallest distance), or the town in towns.csv
+      whose latitude and longitude both match the photo's. Notice whether it is the town the seller
+      promised. Type the town name as written in towns.csv.
+  - key: recycled_photo
+    prompt: One photo was taken years before the date the seller claims, and later opened in editing software. Which file is it?
+    answers: ["plot_gate.jpg", "plot_gate"]
+    points: 20
+    hint: List FileName, DateTimeOriginal and Software for all photos in one table (exiftool -T ...) and look at the years.
+    teach: >-
+      Fraudsters often reuse an old photo of a nice plot, sometimes cropped or brightened in an editor.
+      Two clues give it away. DateTimeOriginal shows a year far from the claimed date, and the Software
+      tag names a photo editor instead of the phone's own camera app. One table of every photo makes the
+      odd one out easy to spot.
+    steps:
+      - say: >-
+          Build one table of all photos with the file name, the capture time and the software that last saved
+          each file. -T prints one tab-separated line per photo.
+        run: 'exiftool -T -FileName -DateTimeOriginal -Software photos/*.jpg'
+      - say: >-
+          Check your suspect in detail. Replace <FILE> with the file name whose year does not match the
+          seller's story. Look at its Make, Model and Software: are they the same phone as the other plot
+          photos?
+        run: 'exiftool -Make -Model -DateTimeOriginal -ModifyDate -Software -Artist photos/<FILE>'
+    look_for: >-
+      In the table, the row whose capture year is years older than the claimed date and whose Software
+      column names an editing program rather than a camera app. The answer is the first column of that
+      row: type the file name.

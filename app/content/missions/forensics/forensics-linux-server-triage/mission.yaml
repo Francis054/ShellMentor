@@ -1,0 +1,151 @@
+slug: forensics-linux-server-triage
+module: forensics
+title: "SikaPay web01: triage of a hacked Linux server"
+level: intermediate
+lab: workbench
+minutes: 40
+order: 4
+summary: A mobile money agent portal was hacked. Work through a copy of the server's files to find the webshell, the attacker's IP, the cron persistence, the malware's command-and-control URL and the backdoor password.
+brief_md: |
+  ## Situation
+  **SikaPay** (fictional) runs a web portal where mobile money agents in Accra and Tamale top up their float. On the morning of 24 February 2026 the hosting provider reported that `sikapay-web01` was using 100% CPU all night. The on-call engineer pulled the server off the network and copied its important directories for you.
+
+  You are the incident responder. Management wants to know: how did they get in, what did they leave behind, and where does the malware call home?
+
+  ## Your evidence
+  - `~/missions/forensics-linux-server-triage/sikapay-web01/`: the server's file system (`etc`, `home`, `root`, `tmp`, `var`). Treat this folder as `/` of the server: `/var/log/nginx/access.log` on the server is `sikapay-web01/var/log/nginx/access.log` here.
+  - `README.txt`: notes from the engineer.
+
+  Nothing here runs. You are reading files, not a live system.
+
+  ## Tools you will use
+  - `tree -a` and `find sikapay-web01 -type f` to see everything, including hidden files and folders (names starting with `.`).
+  - `grep -rl` / `grep -rn` to search content, for example for dangerous PHP functions such as `system`, `eval`, `base64_decode`.
+  - `awk`, `cut`, `sort`, `uniq -c` to slice `access.log` (the first field is the client IP).
+  - `cat` on cron files: `etc/crontab`, `etc/cron.d/`, and per-user crontabs in `var/spool/cron/crontabs/`.
+  - `file` and `strings` to look inside a binary without running it.
+  - URL decoding and Base64: `python3 -c 'import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' '...'` and `base64 -d`.
+
+  ## Rules
+  Never run the binaries you find. Do not change the evidence; copy files to `/tmp` if you need to work on them.
+objectives:
+  - key: webshell_file
+    prompt: The attacker planted a PHP webshell in the web application folder. What is its file name?
+    answers: ["profile_8812.php"]
+    points: 10
+    hint: Profile pictures should be images. Search var/www for PHP code that runs system commands, or look for an upload that is not a picture.
+    teach: >-
+      A webshell is a small script an attacker uploads to a web server so they can run commands through a
+      web browser. Upload folders are a favourite hiding place, because the site already lets users put
+      files there. An analyst looks for files that do not belong (code where only pictures should be) and
+      searches file contents for PHP functions that run system commands.
+    steps:
+      - say: >-
+          List the upload folder of the web application. Profile pictures should all be images (.jpg, .png).
+        run: 'ls -la sikapay-web01/var/www/sikapay/public/uploads'
+      - say: >-
+          Search every file under var/www for PHP functions that run commands. grep -r searches all folders
+          inside, -l prints only the names of files that match, and -E lets you use | to mean "or". The
+          backslash before ( makes it a normal bracket.
+        run: 'grep -rlE ''system\(|eval\(|base64_decode\('' sikapay-web01/var/www'
+    look_for: >-
+      The file in the uploads folder that is not a picture and that the grep search printed. Type only the
+      file name (the last part of the path, with its extension), not the folders.
+  - key: attacker_ip
+    prompt: Which IP address used the webshell?
+    answers: ["203.0.113.77"]
+    points: 10
+    hint: grep the nginx access.log for the webshell's file name and look at the first field of each line.
+    teach: >-
+      Every request to a web server is written to its access log, one line per request. In the nginx
+      format the first field is the client IP address. If you find every request that touched the
+      webshell, the address in front of them is the person who used it.
+    steps:
+      - say: >-
+          Find the requests for the webshell in the access log. Use the file name you found in the last
+          question.
+        run: 'grep ''<WEBSHELL_NAME>'' sikapay-web01/var/log/nginx/access.log | head -5'
+      - say: >-
+          Print only the first field (the client IP) with awk, then count each address with sort | uniq -c.
+        run: 'grep ''<WEBSHELL_NAME>'' sikapay-web01/var/log/nginx/access.log | awk ''{print $1}'' | sort | uniq -c'
+    look_for: >-
+      The IP address after the count. It is the only address that called the webshell. Type just the IP
+      address.
+  - key: persistence_script
+    prompt: The attacker made sure their malware restarts every few minutes. What is the full server path of the script that the cron job runs?
+    answers: ["/var/tmp/.font-cache/fc-update.sh"]
+    points: 15
+    hint: The system crontab and cron.d look normal. Check the per-user crontabs, especially for the user the web server runs as.
+    teach: >-
+      Persistence means the attacker makes their malware start again by itself, for example after a reboot
+      or if someone kills it. cron is the Linux scheduler, so it is a classic place to hide this. Check
+      all the places cron reads: /etc/crontab, /etc/cron.d/, and the per-user crontabs in
+      /var/spool/cron/crontabs/. A webshell runs as the web server user (www-data), so any cron job the
+      attacker made through it lands in that user's crontab.
+    steps:
+      - say: >-
+          Look at the system crontab first. These lines are the normal Ubuntu jobs.
+        run: 'cat sikapay-web01/etc/crontab'
+      - say: >-
+          List the per-user crontabs. Each file is named after the user it belongs to.
+        run: 'ls -la sikapay-web01/var/spool/cron/crontabs'
+      - say: >-
+          Read the crontab of the web server user. */10 in the first column means "every 10 minutes".
+        run: 'cat sikapay-web01/var/spool/cron/crontabs/www-data'
+    look_for: >-
+      The job line in the www-data crontab. After /bin/sh comes the path of the script it runs; it ends in
+      .sh and sits in a hidden folder (a name starting with a dot). Type the full server path, starting
+      with /, exactly as it appears in the crontab.
+  - key: c2_url
+    prompt: That script starts a dropped binary. What command-and-control URL is hard-coded in the binary?
+    answers: ["http://cdn.kpanlogo-sync.example:8443/gate.php"]
+    points: 20
+    hint: Read the script to find which binary it starts, then run file and strings on it (do not run it). Look for http.
+    teach: >-
+      Malware usually "calls home" to a command-and-control (C2) server to get orders. The address is
+      often written inside the program as plain text. You must never run a suspicious binary, but you can
+      read it: file says what kind of file it is, and strings prints every run of readable characters
+      inside it, which often shows URLs, IP addresses and commands.
+    steps:
+      - say: >-
+          Read the persistence script you found in the last question. On your copy, put sikapay-web01 in front
+          of the server path (so /var/... becomes sikapay-web01/var/...). Look at the W= line: that is the
+          binary it starts.
+        run: 'cat sikapay-web01<SCRIPT_PATH>'
+      - say: >-
+          Check what kind of file that binary is, without running it. Again, put sikapay-web01 in front of the
+          path from the W= line.
+        run: 'file sikapay-web01<BINARY_PATH>'
+      - say: >-
+          Print the readable text inside the binary and keep only lines with http in them.
+        run: 'strings sikapay-web01<BINARY_PATH> | grep -i http'
+    look_for: >-
+      The line that starts with http:// (not the "POST %s HTTP/1.1" line). Type the full URL, including
+      http://, the port number after the colon and the path at the end.
+  - key: backdoor_password
+    prompt: Through the webshell, the attacker created a second account with UID 0 and set its password. Decode the webshell commands. What password was set?
+    answers: ["Upd@te2026"]
+    points: 25
+    hint: Each webshell request carries a command in the c= parameter, Base64-encoded and then URL-encoded (%3D is =, %2B is +, %2F is /). URL-decode first, then base64 -d. Look for chpasswd.
+    teach: >-
+      The attacker sent each command to the webshell in the c= part of the URL. To hide it, the command
+      was Base64-encoded, and then URL-encoded so it could travel in a link (= becomes %3D, + becomes %2B,
+      / becomes %2F). To read it you undo the steps in reverse order: URL-decode first, then
+      Base64-decode. A password set with chpasswd is written as user:password.
+    steps:
+      - say: >-
+          Print only the requested URL (field 7 of each log line) for the webshell requests that carry a
+          command. Use the webshell name you found earlier.
+        run: 'grep ''<WEBSHELL_NAME>?c='' sikapay-web01/var/log/nginx/access.log | awk ''{print $7}'''
+      - say: >-
+          Try decoding one by hand. Copy one value after c= and URL-decode it with Python, then pipe the
+          result to base64 -d (decode).
+        run: 'python3 -c ''import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1]))'' ''<C_VALUE>'' | base64 -d'
+      - say: >-
+          Now decode them all at once with a loop. grep -o prints only the matching part, cut -d= -f2- keeps
+          everything after the first = sign, and the for loop decodes each value. echo adds a line break after
+          each command.
+        run: 'for c in $(grep -o ''<WEBSHELL_NAME>?c=[^ ]*'' sikapay-web01/var/log/nginx/access.log | cut -d= -f2-); do python3 -c ''import sys,urllib.parse; print(urllib.parse.unquote(sys.argv[1]))'' "$c" | base64 -d; echo; done'
+    look_for: >-
+      The decoded command that ends with | chpasswd. It has the form 'user:password'. Type only the part
+      after the colon, exactly as written (capital letters and symbols matter).

@@ -1,0 +1,119 @@
+slug: grc-momo-risk-register
+module: grc
+title: "Mobile money agent network: score the risk register"
+level: intermediate
+lab: workbench
+minutes: 35
+order: 2
+summary: Turn a raw risk register for a mobile money agent network into scores with awk or python3, find the risks above the appetite line, and pick the control that treats the top risk.
+brief_md: |
+  ## Situation
+  **Pesa Ghana** (a fictional mobile money operator) runs agent networks in Accra, Kumasi and Tamale. Its board risk committee meets on Friday and the Bank of Ghana examiners will ask how the operator prioritises cyber and fraud risks. The risk register has likelihood and impact ratings but nobody has calculated the scores yet. That is your job.
+
+  ## Your evidence (in `~/missions/grc-momo-risk-register/`)
+  - `risk-register.csv`: one risk per line with `likelihood` and `impact` on a 1–5 scale and a `threat_category`.
+  - `control-catalogue.csv`: the controls the operator can fund, each tagged with the `threat_category` it treats.
+
+  ## Method
+  - **Risk score = likelihood × impact** (from 1 to 25).
+  - The board's **risk appetite**: any risk with a score of **15 or more** must have a treatment plan approved this quarter.
+  - The control that treats a risk is the one whose `threat_category` matches the risk's `threat_category`.
+
+  ## Tools you will use
+  - `awk -F,` to compute scores, for example `awk -F, 'NR>1 {print $6*$7, $1, $2}' risk-register.csv | sort -rn`.
+  - `sort`, `head`, `grep` and `wc -l`, or a short `python3` script with the `csv` module if you prefer.
+  - `less risk-register.csv` to view the table.
+
+  ## Rules
+  Use the formula above exactly. Do not change the ratings in the register.
+objectives:
+  - key: top_risk_id
+    prompt: Which risk ID has the highest score?
+    answers: ["R06"]
+    points: 10
+    hint: Print likelihood × impact with the risk ID for every row (skip the header with NR>1), then sort -rn and take the first line.
+    teach: >-
+      A risk register lists what could go wrong, how likely it is and how bad it would be. The standard way to
+      rank risks is risk score = likelihood x impact, each on a 1 to 5 scale. Scoring every risk the same way
+      lets the board compare very different risks (fraud, outages, data leaks) and spend money where it
+      matters most.
+    steps:
+      - say: Read the register as a table. Likelihood is column 6 and impact is column 7.
+        run: column -s, -t < risk-register.csv
+      - say: >-
+          Print score, risk ID and threat for every risk. NR>1 skips the header line; $6*$7 multiplies
+          likelihood by impact.
+        run: awk -F, 'NR>1 {print $6*$7, $1, $4}' risk-register.csv
+      - say: >-
+          Sort by score, biggest first: -n sorts as numbers, -r reverses. head -3 shows the top three.
+        run: awk -F, 'NR>1 {print $6*$7, $1, $4}' risk-register.csv | sort -rn | head -3
+    look_for: >-
+      The first line of the last output: the score, then the risk ID. Type the risk ID (in the form RNN).
+  - key: top_risk_score
+    prompt: What is that risk's score?
+    answers: ["25"]
+    points: 10
+    hint: Likelihood 5 × impact 5.
+    teach: >-
+      The score is what the board compares against its risk appetite (the level of risk it is willing to
+      accept). The top score on a 5 x 5 matrix means both "almost certain" and "severe".
+    steps:
+      - say: Print the scores again, biggest first.
+        run: awk -F, 'NR>1 {print $6*$7, $1, $4}' risk-register.csv | sort -rn
+      - say: 'Keep only the top line: head -1 prints the first line.'
+        run: awk -F, 'NR>1 {print $6*$7, $1, $4}' risk-register.csv | sort -rn | head -1
+    look_for: >-
+      The number at the start of the line. Type the number only.
+  - key: high_count
+    prompt: How many risks score 15 or more (above the board's appetite)?
+    answers: ["7"]
+    points: 15
+    hint: "awk -F, 'NR>1 && $6*$7 >= 15' risk-register.csv | wc -l. Check that you used >= and not >."
+    teach: >-
+      Risk appetite is the line the board draws: risks at or above it must be treated (reduced, transferred or
+      avoided), not just accepted. Here the line is a score of 15 or more. Be careful with the edge: "15 or
+      more" means >= 15, so a score of exactly 15 counts.
+    steps:
+      - say: >-
+          List the risks at or above the appetite. An awk pattern with no action prints the matching lines.
+        run: awk -F, 'NR>1 && $6*$7 >= 15 {print $6*$7, $1, $4}' risk-register.csv | sort -rn
+      - say: Count them.
+        run: awk -F, 'NR>1 && $6*$7 >= 15' risk-register.csv | wc -l
+    look_for: >-
+      The number printed by the last command. Type the number only.
+  - key: top_region
+    prompt: Which region has the highest total risk score (sum of the scores of its risks)?
+    answers: ["Accra"]
+    points: 15
+    hint: "Use an awk array: awk -F, 'NR>1 {t[$3] += $6*$7} END {for (r in t) print t[r], r}' risk-register.csv | sort -rn"
+    teach: >-
+      Adding up scores by region (or by asset or owner) shows where risk is concentrated, which helps decide
+      where to send budget and staff. In awk, an array can keep a running total per name: t[$3] += score adds
+      each risk's score to the total of its region.
+    steps:
+      - say: >-
+          Add each risk's score to its region's total (region is column 3). The END block runs after the last
+          line and prints every total.
+        run: awk -F, 'NR>1 {t[$3] += $6*$7} END {for (r in t) print t[r], r}' risk-register.csv
+      - say: Sort the totals, biggest first.
+        run: awk -F, 'NR>1 {t[$3] += $6*$7} END {for (r in t) print t[r], r}' risk-register.csv | sort -rn
+    look_for: >-
+      The first line of the last output: the biggest total, then the region name. Type the region name.
+  - key: treating_control
+    prompt: Which control ID from control-catalogue.csv treats the top risk?
+    answers: ["CTL-01"]
+    points: 15
+    hint: Read the threat_category of the top risk, then grep for that category in control-catalogue.csv.
+    teach: >-
+      Every risk above appetite needs a treatment: a control that lowers its likelihood or impact. Linking
+      risks to controls through a shared threat category shows which control to fund first. The highest risk
+      should get the first treatment plan.
+    steps:
+      - say: >-
+          Find the threat category (column 5) of the top risk. Use the risk ID from the first question.
+        run: grep '^<RISK_ID>,' risk-register.csv | cut -d, -f5
+      - say: >-
+          Find the control whose threat_category (column 3 of the catalogue) is exactly that category.
+        run: awk -F, '$3 == "<THREAT_CATEGORY>"' control-catalogue.csv
+    look_for: >-
+      The control ID in the first column of the line printed by the last command. Type it in the form CTL-NN.

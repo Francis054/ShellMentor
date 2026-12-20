@@ -1,0 +1,3 @@
+#!/bin/sh
+# Dev helper: ./dc <compose args>  e.g. ./dc up -d, ./dc logs -f web, ./dc exec web python manage.py shell
+cd "$(dirname "$0")/docker" && exec docker compose --env-file .env.dev -f docker-compose.yml -f docker-compose.dev.yml "$@"

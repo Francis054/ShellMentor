@@ -1,0 +1,129 @@
+slug: grc-access-review-leavers
+module: grc
+title: "Volta Savings and Loans: the leavers access review"
+level: beginner
+lab: workbench
+minutes: 25
+order: 3
+summary: Compare an HR leavers list with a directory accounts export using awk, find the accounts that should have been disabled, the privileged one, the one used after its owner left and the account nobody owns.
+brief_md: |
+  ## Situation
+  **Volta Savings and Loans** (a fictional savings and loans company in Ho) is preparing for its annual IT audit. The auditors will ask for evidence of a **user access review**: every account must belong to a current member of staff, and when someone leaves, their account must be disabled on their last working day. The IT team says this "always happens". The Head of Compliance wants you to check.
+
+  ## Your evidence (in `~/missions/grc-access-review-leavers/`)
+  - `ad-accounts.csv`: an export of every directory account: `username`, `employee_id`, `display_name`, `enabled` (`yes`/`no`), `groups` (separated by `;`), `created` and `last_logon` (dates are `YYYY-MM-DD`).
+  - `hr-staff.csv`: everyone HR says is currently employed.
+  - `hr-leavers.csv`: everyone who left in the last 18 months, with their `last_working_day`.
+
+  Accounts whose `employee_id` is `SERVICE` are approved service accounts and are out of scope.
+
+  ## Tools you will use
+  - `head`, `less` and `column -s, -t < file.csv` to read the files.
+  - `grep` and `wc -l` to count matching lines.
+  - `awk -F,` to join two files on a shared column. The classic pattern reads the first file into an array, then checks the second file against it:
+    `awk -F, 'NR==FNR {left[$1]=$4; next} ($2 in left)' hr-leavers.csv ad-accounts.csv`
+  - `sort` to put dates in order: `YYYY-MM-DD` dates sort correctly as plain text.
+
+  ## Rules
+  Review only. Do not edit the CSV files; the auditors will ask for the originals.
+objectives:
+  - key: leaver_enabled_count
+    prompt: How many accounts that belong to leavers are still enabled?
+    answers: ["6"]
+    points: 10
+    hint: Join hr-leavers.csv to ad-accounts.csv on the employee ID, then keep only the rows where the enabled column is yes. Some leavers' accounts were disabled correctly.
+    teach: >-
+      A user access review checks that every account belongs to someone who should still have it. The most
+      common finding is an orphaned account: the person left, but their account still works. That breaks the
+      joiner-mover-leaver process, and an old account with a known password is an easy way in. To find them
+      you join two lists on a shared key (the employee ID): the HR leavers list and the directory export, then
+      keep the accounts that are still enabled.
+    steps:
+      - say: >-
+          Read both files as tables. column -s, -t splits on commas (-s,) and lines up the columns (-t).
+        run: column -s, -t < hr-leavers.csv
+      - say: >-
+          Join the two files with awk. -F, splits on commas. While reading the first file (NR==FNR), store
+          each leaver's last working day under their employee ID and skip to the next line. For the second
+          file, print accounts whose employee ID (field 2) is in that list. (The first line printed is only
+          the header row: both headers say employee_id.)
+        run: awk -F, 'NR==FNR {lwd[$1]=$4; next} ($2 in lwd)' hr-leavers.csv ad-accounts.csv
+      - say: 'Add a second test: field 4 (enabled) must be yes. Then count the lines.'
+        run: awk -F, 'NR==FNR {lwd[$1]=$4; next} ($2 in lwd) && $4=="yes"' hr-leavers.csv ad-accounts.csv | wc -l
+    look_for: >-
+      The number printed by the last command. The step before shows all leaver accounts, including ones
+      correctly disabled (enabled = no) that are not counted. Type the number only.
+  - key: privileged_leaver
+    prompt: One of those enabled leaver accounts is still a member of Domain Admins. What is its username?
+    answers: ["kofi.mensah"]
+    points: 10
+    hint: Add a grep for the group name to the join from the first objective. Current staff can be admins too; only leavers count here.
+    teach: >-
+      Least privilege means each account has only the access its job needs. An enabled leaver account is bad;
+      an enabled leaver account with administrator rights is critical, because whoever uses it controls the
+      whole domain. Auditors rank findings like this first.
+    steps:
+      - say: Run the join from the previous question again (enabled leaver accounts only).
+        run: awk -F, 'NR==FNR {lwd[$1]=$4; next} ($2 in lwd) && $4=="yes"' hr-leavers.csv ad-accounts.csv
+      - say: >-
+          Keep only the lines that contain the Domain Admins group. Field 5 holds the groups, separated by ;.
+        run: awk -F, 'NR==FNR {lwd[$1]=$4; next} ($2 in lwd) && $4=="yes"' hr-leavers.csv ad-accounts.csv | grep 'Domain Admins'
+    look_for: >-
+      The first field (before the first comma) of the line printed by the last command: that is the username.
+      Type the username.
+  - key: oldest_orphan
+    prompt: Among the enabled leaver accounts, which one belongs to the person who left first (earliest last working day)? Give the username.
+    answers: ["efua.asante"]
+    points: 15
+    hint: Print the last working day next to each enabled leaver account and sort. The very first person on the leavers list had their account disabled, so skip them.
+    teach: >-
+      The longer an orphaned account stays open, the bigger the risk and the worse the control failure looks
+      in an audit. Putting the last working day next to each account and sorting shows which one has been open
+      the longest. Dates written YYYY-MM-DD sort correctly as plain text.
+    steps:
+      - say: >-
+          Print the last working day stored from the leavers file (lwd[$2]) next to each enabled leaver's
+          username (field 1).
+        run: awk -F, 'NR==FNR {lwd[$1]=$4; next} ($2 in lwd) && $4=="yes" {print lwd[$2], $1}' hr-leavers.csv ad-accounts.csv
+      - say: Sort the lines so the earliest date comes first.
+        run: awk -F, 'NR==FNR {lwd[$1]=$4; next} ($2 in lwd) && $4=="yes" {print lwd[$2], $1}' hr-leavers.csv ad-accounts.csv | sort
+    look_for: >-
+      The first line of the last output: the earliest date and, after it, the username. Type the username.
+  - key: used_after_leaving
+    prompt: Which leaver account was used to log on after its owner's last working day? Give the username.
+    answers: ["akosua.darko"]
+    points: 15
+    hint: "In the join, compare the account's last_logon (field 7) with the stored last working day. ISO dates compare correctly as strings: $7 > left[$2]."
+    teach: >-
+      An orphaned account that is merely open is a weakness. One that was used after its owner left is a
+      possible incident: someone (the ex-employee or an attacker) logged on when nobody should have. This
+      turns an audit finding into a matter for the incident response team. Compare each account's last_logon
+      with its owner's last working day.
+    steps:
+      - say: >-
+          Print username, last working day and last logon (field 7) for every enabled leaver account.
+        run: awk -F, 'NR==FNR {lwd[$1]=$4; next} ($2 in lwd) && $4=="yes" {print $1, lwd[$2], $7}' hr-leavers.csv ad-accounts.csv
+      - say: >-
+          Keep only accounts whose last logon is later than the last working day. ISO dates compare correctly
+          as text, so $7 > lwd[$2] works.
+        run: awk -F, 'NR==FNR {lwd[$1]=$4; next} ($2 in lwd) && $4=="yes" && $7 > lwd[$2] {print $1, lwd[$2], $7}' hr-leavers.csv ad-accounts.csv
+    look_for: >-
+      The username at the start of the line printed by the last command. Type the username.
+  - key: unknown_owner
+    prompt: One enabled account belongs to an employee ID that appears in neither HR file and is not a service account. What is its username?
+    answers: ["fiifi.tetteh"]
+    points: 15
+    hint: Load the employee IDs of both HR files into one awk array, then print enabled accounts whose ID is not in it and is not SERVICE.
+    teach: >-
+      Every account needs an owner. An account whose employee ID is in neither the current staff list nor the
+      leavers list has no known owner: it may be a forgotten test account, a contractor nobody recorded, or
+      one an attacker created. Service accounts are approved exceptions and are out of scope.
+    steps:
+      - say: >-
+          Load the employee IDs of both HR files into one awk array called known. FILENAME holds the name of
+          the file being read, so the first block runs only for the two HR files.
+        run: awk -F, 'FILENAME != "ad-accounts.csv" {known[$1]=1; next} $4=="yes" && !($2 in known)' hr-staff.csv hr-leavers.csv ad-accounts.csv
+      - say: Leave out the approved service accounts (employee ID SERVICE).
+        run: awk -F, 'FILENAME != "ad-accounts.csv" {known[$1]=1; next} $4=="yes" && !($2 in known) && $2 != "SERVICE"' hr-staff.csv hr-leavers.csv ad-accounts.csv
+    look_for: >-
+      The first field (before the first comma) of the line printed by the last command. Type the username.

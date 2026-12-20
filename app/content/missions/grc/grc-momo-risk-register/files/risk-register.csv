@@ -1,0 +1,21 @@
+risk_id,asset,region,threat,threat_category,likelihood,impact,risk_owner
+R01,Agent float wallets,Accra,SIM swap fraud against agent numbers,sim-swap,4,5,Head of Agent Network
+R02,Agent mobile app,Kumasi,Agents sharing PINs with assistants,credential-sharing,4,3,Agent Ops Lead
+R03,USSD gateway,Accra,Gateway outage from single power feed,availability,3,4,Head of IT Ops
+R04,Customer KYC records,Accra,Ghana Card images exposed on misconfigured storage,data-exposure,3,5,DPO
+R05,Agent float wallets,Tamale,Fake reversal scam calls to agents,social-engineering,5,3,Head of Agent Network
+R06,Back-office admin portal,Accra,Phished staff credentials used to approve float top-ups,credential-phishing,5,5,CISO
+R07,Agent mobile app,Tamale,Lost or stolen agent phones,device-loss,3,3,Agent Ops Lead
+R08,Reconciliation server,Kumasi,Ransomware on Windows reconciliation server,malware,3,5,Head of IT Ops
+R09,Customer KYC records,Kumasi,Paper KYC forms kept in unlocked cabinets,physical,3,3,Regional Manager Kumasi
+R10,USSD gateway,Kumasi,Third-party aggregator compromise,supplier,2,5,Procurement Lead
+R11,Agent float wallets,Kumasi,Collusion between agents and insiders,insider,2,4,Head of Fraud
+R12,SMS notification service,Accra,SMS spoofing of payment confirmations,spoofing,4,2,Head of Product
+R13,Back-office admin portal,Kumasi,Former staff accounts still active,access-review,4,4,CISO
+R14,Data warehouse,Accra,Analysts exporting full customer data to laptops,data-exposure,3,4,DPO
+R15,Agent mobile app,Accra,Outdated Android versions on agent phones,patching,4,3,Agent Ops Lead
+R16,Reconciliation server,Tamale,Backups never restored or tested,backup,2,4,Head of IT Ops
+R17,Agent float wallets,Tamale,Robbery at agent kiosks after cash-out,physical,3,4,Regional Manager Tamale
+R18,SMS notification service,Tamale,Telco route outage in the north,availability,2,3,Head of IT Ops
+R19,Customer KYC records,Tamale,Agents photographing Ghana Cards on personal phones,data-exposure,4,4,DPO
+R20,Back-office admin portal,Tamale,No logging of admin approvals,logging,3,3,CISO

@@ -1,0 +1,10 @@
+## audit rules for thl-bastion01
+-D
+-b 8192
+-w /etc/passwd -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/sudoers -p wa -k scope
+-w /etc/sudoers.d/ -p wa -k scope
+-a always,exit -F arch=b64 -S execve -F euid=0 -k rootcmd
+-e 2

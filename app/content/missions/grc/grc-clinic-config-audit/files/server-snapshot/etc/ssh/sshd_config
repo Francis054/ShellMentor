@@ -1,0 +1,30 @@
+# sshd_config copied from emr-srv01 (Asante Family Clinic, Kumasi) on 2026-10-12
+Include /etc/ssh/sshd_config.d/*.conf
+
+Port 22
+#AddressFamily any
+#ListenAddress 0.0.0.0
+
+# Authentication:
+#LoginGraceTime 2m
+#PermitRootLogin prohibit-password
+PermitRootLogin yes
+#StrictModes yes
+MaxAuthTries 10
+#MaxSessions 10
+
+PubkeyAuthentication yes
+#AuthorizedKeysFile .ssh/authorized_keys .ssh/authorized_keys2
+
+# To disable tunneled clear text passwords, change to no here!
+PasswordAuthentication yes
+PermitEmptyPasswords no
+
+KbdInteractiveAuthentication no
+UsePAM yes
+
+X11Forwarding yes
+PrintMotd no
+#ClientAliveInterval 0
+AcceptEnv LANG LC_*
+Subsystem sftp /usr/lib/openssh/sftp-server

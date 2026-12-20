@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# shellmentor — run the ShellMentor local edition. Installed by install.sh.
+set -euo pipefail
+SM_HOME="${SHELLMENTOR_HOME:-$HOME/.shellmentor}"
+SHELLMENTOR_URL="__SHELLMENTOR_URL__"
+ENVF="$SM_HOME/shellmentor.env"
+APP="$SM_HOME/app"
+[ -f "$ENVF" ] || { echo "ShellMentor is not installed in $SM_HOME (run the installer)." >&2; exit 1; }
+val() { sed -n "s/^$1=//p" "$ENVF" | tail -1; }
+PORT="$(val HTTPS_PORT)"
+URL="https://localhost:$PORT"
+DOCKER=(docker); [ "$(val SHELLMENTOR_SUDO)" = 1 ] && ! docker info >/dev/null 2>&1 && DOCKER=(sudo docker)
+compose() { "${DOCKER[@]}" compose -p "$(val COMPOSE_PROJECT_NAME)" --env-file "$ENVF" -f "$APP/docker/docker-compose.yml" -f "$APP/docker/docker-compose.local.yml" "$@"; }
+open_url() { if [ "$(uname -s)" = Darwin ]; then open "$1"; elif command -v xdg-open >/dev/null; then xdg-open "$1" >/dev/null 2>&1 || true; fi; echo "$1"; }
+labs() {  # this install's practice-lab containers and networks (made by the sandbox runner, not compose)
+  local ns; ns="$(val LAB_NAMESPACE)"
+  "${DOCKER[@]}" ps -aq --filter "label=$ns.lab" | xargs -r "${DOCKER[@]}" rm -f >/dev/null 2>&1 || true
+  "${DOCKER[@]}" network ls -q --filter "label=$ns.lab" | xargs -r "${DOCKER[@]}" network rm >/dev/null 2>&1 || true
+}
+
+case "${1:-help}" in
+  start)   compose up -d && echo "ShellMentor is starting at $URL" ;;
+  stop)    labs; compose stop && echo "ShellMentor stopped. Your progress is kept." ;;
+  restart) compose up -d --force-recreate && echo "Restarted: $URL" ;;
+  status)
+    compose ps --format 'table {{.Service}}\t{{.State}}\t{{.Status}}'
+    if curl -ksf -m 5 -o /dev/null "$URL/api/auth/csrf/"; then echo "ShellMentor is up at $URL"; else echo "ShellMentor is not answering at $URL"; fi ;;
+  open)    open_url "$URL" ;;
+  logs)    shift; compose logs --tail 200 -f "$@" ;;
+  unlock-code)
+    echo "Unlock code: $(val SETUP_UNLOCK_CODE)"
+    echo "Enter it at $URL/install (only needed until the first admin account exists)." ;;
+  ai)      # point ShellMentor at this computer's Ollama or LM Studio: shellmentor ai ollama qwen2.5:3b
+    shift; src="${1:-ollama}"; model="${2:-}"
+    compose exec -T web python manage.py local_ai "--$src" ${model:+--model "$model"} </dev/null ;;
+  trust-cert)
+    crt="$SM_HOME/certs/dev.crt"
+    case "$(uname -s)" in
+      Darwin) security add-trusted-cert -r trustRoot -k "$HOME/Library/Keychains/login.keychain-db" "$crt" && echo "Trusted in your login keychain (Safari, Chrome)." ;;
+      *)
+        command -v certutil >/dev/null || { echo "Needs certutil (Debian/Ubuntu: sudo apt install libnss3-tools)." >&2; exit 1; }
+        n=0
+        for db in "$HOME/.pki/nssdb" "$HOME"/.mozilla/firefox/*.default* "$HOME"/snap/firefox/common/.mozilla/firefox/*.default*; do
+          [ -d "$db" ] || continue
+          certutil -d "sql:$db" -D -n "ShellMentor localhost" >/dev/null 2>&1 || true
+          certutil -d "sql:$db" -A -t "C,," -n "ShellMentor localhost" -i "$crt" && n=$((n + 1))
+        done
+        [ "$n" -gt 0 ] && echo "Trusted in $n browser profile(s). Restart the browser." || echo "No Chrome or Firefox profile found." ;;
+    esac ;;
+  update)
+    case "$SHELLMENTOR_URL" in __*) echo "No update address known; download the installer again." >&2; exit 1 ;; esac
+    curl -fsSL "$SHELLMENTOR_URL/download/install.sh" | bash -s -- --yes --no-browser ;;
+  uninstall)
+    purge=0; [ "${2:-}" = "--purge" ] && purge=1
+    labs
+    if [ "$purge" = 1 ]; then
+      printf 'Delete ShellMentor AND all progress, accounts and settings in %s? [y/N] ' "$SM_HOME"; read -r a
+      [ "$a" = y ] || [ "$a" = Y ] || exit 1
+      compose down -v --rmi local; rm -rf "$SM_HOME"; rm -f "$0"
+      echo "ShellMentor removed. Docker, Ollama/LM Studio and your AI models were left installed."
+    else
+      compose down --rmi local
+      echo "ShellMentor removed; your progress is kept in Docker (run 'shellmentor uninstall --purge' to delete it too)."
+    fi ;;
+  version) cat "$APP/VERSION" 2>/dev/null || echo dev ;;
+  *)
+    cat <<EOF
+shellmentor — ShellMentor local edition ($URL)
+
+  start | stop | restart   run or stop ShellMentor (stop also ends running labs)
+  status                   what is running
+  open                     open ShellMentor in your browser
+  logs [service]           follow the logs (web, nginx, sandbox-runner, ...)
+  unlock-code              the one-time code for the first setup
+  ai ollama|lmstudio [model]  use this computer's AI (and model) for everyone
+  trust-cert               stop the browser's certificate warning
+  update                   get the newest ShellMentor (keeps your progress)
+  uninstall [--purge]      remove ShellMentor (--purge also deletes progress)
+  version
+EOF
+    ;;
+esac

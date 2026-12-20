@@ -1,0 +1,5 @@
+# EMR database backup - runs nightly
+# m h dom mon dow user command
+30 1 * * * postgres pg_dump emr | gzip > /var/backups/emr-$(date +\%F).sql.gz
+# copy to the doctor's laptop share (temporary, 2024)
+0 3 * * * root cp /var/backups/emr-*.sql.gz /mnt/dr-laptop-share/ 2>/dev/null

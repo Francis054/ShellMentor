@@ -1,0 +1,1028 @@
+# Command-line tools used in ShellMentor missions. Format: see README.md.
+# Examples use placeholders like <PORT>, <SESSION>, <INODE>: never mission answers.
+tools:
+- name: grep
+  aliases: [egrep, fgrep, grep -E]
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Searches text for lines that match a word or a pattern.
+  use: 'grep is the first tool an analyst reaches for in a log: it pulls out the lines that matter, such as failed
+    logins, one IP address or one error code. Combined with -o and a regular expression it extracts just the piece
+    you want (an IP, an email, a domain) so you can count it with sort and uniq.'
+  flags:
+    -i: Ignore upper and lower case.
+    -v: 'Invert: show the lines that do NOT match.'
+    -c: Print how many lines match instead of the lines.
+    -o: Print only the matching part of each line, one per line.
+    -E: 'Extended regular expressions: + ? | and () work without backslashes.'
+    -F: Treat the pattern as plain text, not a regular expression (good for dots in IPs and domains).
+    -r: Search every file in a folder and its subfolders.
+    -n: Show the line number of each match.
+    -l: List only the names of files that contain a match.
+    -A / -B / -C: Show N lines After, Before, or around each match (e.g. -A 3).
+  examples:
+  - run: grep 'Failed password' auth.log | head
+    does: Shows the first ten failed SSH logins.
+  - run: grep -oE 'from [0-9.]+' auth.log | sort | uniq -c | sort -rn | head
+    does: Counts which source IPs appear most often.
+  - run: grep -rn 'password' agent-portal/
+    does: Finds every line that mentions a password in a code folder, with file name and line number.
+- name: awk
+  aliases: [gawk]
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Splits each line into fields (columns) and lets you print, filter and add them up.
+  use: Logs and CSV files are tables, and awk is the quickest way to pick one column out of them, filter rows on
+    a value, or total a number column. Analysts use it to turn a raw log into exactly the column they need before
+    counting it.
+  flags:
+    '''{print $N}''': Print field number N ($1 is the first field, $0 the whole line, $NF the last).
+    -F: Set the field separator, e.g. -F, for CSV or -F'"' to split on quotes.
+    '''$3 == "x"''': Print only lines where field 3 equals x (a filter with no action prints the line).
+    '''NR > 1''': Skip the first line (NR is the line number), handy for CSV headers.
+    '''{s += $5} END {print s}''': Add up field 5 over all lines and print the total at the end.
+    -v: Pass a shell value into awk, e.g. -v ip=10.0.0.5 then use ip in the program.
+    '''{print NF}''': Print how many fields each line has (useful to find the right column number).
+  examples:
+  - run: awk '{print $1}' access.log | sort | uniq -c | sort -rn | head
+    does: Counts requests per client IP in a web server log.
+  - run: awk -F, 'NR > 1 {print $2, $4}' firewall.csv | head
+    does: Prints columns 2 and 4 of a CSV file, skipping the header.
+  - run: awk -F, '$7 == "allow" {s += $8} END {print s}' firewall.csv
+    does: Totals the bytes column for allowed connections.
+- name: sed
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: 'Edits text as it streams past: replaces words, deletes lines or prints a range of lines.'
+  use: sed is used to clean data before analysis, for example to refang or defang indicators, strip a prefix from
+    every line, or print only lines 100 to 120 of a big file. It does not change the file unless you ask it to with
+    -i.
+  flags:
+    '''s/old/new/''': Replace the first 'old' on each line with 'new'.
+    '''s/old/new/g''': Replace every 'old' on each line (g = global).
+    -n: Print nothing unless told to (use with p).
+    '''10,20p''': With -n, print only lines 10 to 20.
+    '''/pattern/d''': Delete the lines that match a pattern.
+    -E: Use extended regular expressions.
+    -i: Edit the file in place (only works on files you own, e.g. a copy in your home folder).
+  examples:
+  - run: sed 's/\[\.\]/./g' iocs.txt
+    does: Refangs indicators by turning [.] back into a dot.
+  - run: sed -n '1,5p' auth.log
+    does: Prints only the first five lines of a log.
+  - run: sed 's/hxxp/http/' urls.txt | sort -u
+    does: Turns defanged hxxp URLs back into http and removes duplicates.
+- name: cut
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Cuts one or more columns out of each line using a delimiter.
+  use: cut is a simpler, faster awk for files with a fixed separator such as CSV or colon-separated files like /etc/passwd.
+    Analysts use it to take one column (a username, an IP) and pass it to sort and uniq.
+  flags:
+    -d: 'The delimiter, e.g. -d, for CSV or -d: for /etc/passwd.'
+    -f: Which fields to keep, e.g. -f2 or -f1,3 or -f2-4.
+    -c: Keep characters by position, e.g. -c1-10.
+    --complement: Keep every field EXCEPT the ones listed.
+  examples:
+  - run: cut -d, -f2 hr-leavers.csv | sort
+    does: Prints the second column of a CSV, sorted.
+  - run: 'cut -d: -f1,7 /etc/passwd'
+    does: Lists each account with its login shell.
+  - run: cut -c1-15 auth.log | uniq -c
+    does: Groups log lines by their timestamp prefix.
+- name: sort
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: 'Puts lines in order: alphabetical, numeric, or by a chosen column.'
+  use: 'Sorting is half of every counting pipeline: sort | uniq -c | sort -rn is how analysts find the top talkers,
+    the most-attacked usernames or the rarest domains. It also lets you compare two lists with comm or diff.'
+  flags:
+    -n: Sort numerically (so 10 comes after 9).
+    -r: Reverse the order (largest first with -n).
+    -u: Remove duplicate lines while sorting.
+    -k: Sort by a column, e.g. -k2 or -k3,3n.
+    -t: Column separator for -k, e.g. -t, for CSV.
+    -h: Sort human sizes like 2K, 1M, 3G.
+  examples:
+  - run: sort -u users.txt
+    does: Lists unique usernames in alphabetical order.
+  - run: sort -t, -k9 -n -r firewall.csv | head
+    does: Shows the rows with the biggest value in column 9 first.
+  - run: grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' access.log | sort | uniq -c | sort -rn
+    does: Ranks IPs by how often they appear.
+- name: uniq
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Collapses repeated neighbouring lines, and can count them.
+  use: uniq only removes duplicates that are next to each other, so it is almost always used after sort. With -c
+    it gives the count for each value, which is how you spot brute force, beaconing or one noisy host.
+  flags:
+    -c: Prefix each line with how many times it occurred.
+    -d: Show only lines that are repeated.
+    -u: Show only lines that are NOT repeated (rare values).
+    -i: Ignore case when comparing.
+  examples:
+  - run: cut -d, -f2 firewall.csv | sort | uniq -c | sort -rn | head
+    does: Counts connections per source IP.
+  - run: sort users.txt | uniq -d
+    does: Shows usernames that appear more than once.
+  - run: awk '{print $NF}' dns.log | sort | uniq -c | sort -n | head
+    does: Shows the rarest values in the last column, a good place to hunt.
+- name: wc
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Counts lines, words and bytes.
+  use: 'wc -l answers ''how many?'' questions fast: how many failed logins, how many rows in a CSV, how many matches
+    a filter returned. Remember that a CSV header counts as a line.'
+  flags:
+    -l: Count lines.
+    -w: Count words.
+    -c: Count bytes.
+    -m: Count characters.
+  examples:
+  - run: wc -l auth.log
+    does: Shows how many lines the log has.
+  - run: grep 'Failed password' auth.log | wc -l
+    does: Counts failed SSH logins.
+  - run: tail -n +2 risk-register.csv | wc -l
+    does: Counts CSV rows without the header line.
+- name: head
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Shows the first lines of a file or of a command's output.
+  use: 'Always look before you search: head shows you the format of a log or CSV (its columns and separators) so
+    you can write the right grep or awk. At the end of a pipeline it keeps output short.'
+  flags:
+    -n: How many lines to show, e.g. -n 20 (default 10).
+    -c: Show the first N bytes instead of lines.
+    '-1': 'Short form: head -1 shows only the first line (a CSV header).'
+  examples:
+  - run: head -5 auth.log
+    does: Shows the first five log lines to learn the format.
+  - run: head -1 firewall.csv
+    does: Shows the CSV header with the column names.
+  - run: sort -rn counts.txt | head -3
+    does: Keeps only the top three results.
+- name: tail
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Shows the last lines of a file, or follows a file as it grows.
+  use: Analysts use tail to see the most recent events in a log, or tail -f to watch a log live during an incident.
+    tail -n +2 is a handy trick to skip a CSV header.
+  flags:
+    -n: How many lines to show, e.g. -n 20.
+    -n +2: Start from line 2 (skip the first line).
+    -f: 'Follow: keep printing new lines as they are written (Ctrl+C to stop).'
+    -c: Show the last N bytes.
+  examples:
+  - run: tail -20 auth.log
+    does: Shows the last twenty log lines.
+  - run: tail -n +2 vendors.csv | cut -d, -f1
+    does: Prints the first column of a CSV without its header.
+  - run: tail -f /tmp/scan.log
+    does: Watches a log file as a scan writes to it.
+- name: less
+  aliases: [more]
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Opens a file in a scrollable viewer.
+  use: less lets you read a long report, policy or log page by page and search inside it without flooding the terminal.
+    Press q to quit, / to search forward, n for the next match, G for the end and g for the start.
+  flags:
+    -N: Show line numbers.
+    -S: Do not wrap long lines (scroll sideways instead).
+    -i: Make searches ignore case.
+    +F: Follow the file like tail -f (Ctrl+C then q to leave).
+  examples:
+  - run: less -N cti-report.md
+    does: Reads a threat report with line numbers.
+  - run: grep -v '200' access.log | less -S
+    does: Pages through non-200 web requests without wrapping.
+  - run: jq . hv-bundle.json | less
+    does: Reads a big JSON file pretty-printed, page by page.
+- name: cat
+  aliases: [tac]
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Prints a file's contents, or joins several files together.
+  use: cat is for short files (a note, a config, a policy) and for feeding a file into a pipeline. For long files
+    use less or head instead. tac prints a file backwards, newest log lines first.
+  flags:
+    -n: Number every line.
+    -A: 'Show hidden characters: tabs as ^I, line ends as $ (finds stray spaces and Windows line endings).'
+    -s: Squeeze repeated blank lines into one.
+  examples:
+  - run: cat analyst-note.md
+    does: Prints a short note.
+  - run: cat -A config.env
+    does: Shows hidden tabs and line endings in a config file.
+  - run: cat hr-leavers.csv hr-staff.csv | wc -l
+    does: Joins two files and counts all the lines.
+- name: ls
+  aliases: [dir, ll]
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Lists the files in a folder.
+  use: ls is how you see what evidence or code you were given. With -la you also see hidden files (names starting
+    with a dot, like .git or .env), owners, permissions, sizes and modification times, which matter in forensics
+    and config audits.
+  flags:
+    -l: 'Long format: permissions, owner, size, date.'
+    -a: Include hidden files (starting with a dot).
+    -h: Human-readable sizes (K, M, G) with -l.
+    -t: Sort by modification time, newest first.
+    -r: Reverse the order.
+    -R: List subfolders too.
+    --full-time: Show full timestamps, useful for timelines.
+  examples:
+  - run: ls -la
+    does: Lists everything in the current folder, including hidden files.
+  - run: ls -lt --full-time server-snapshot/
+    does: Lists files newest first with exact times.
+  - run: ls -lhR samples/
+    does: Lists a folder and its subfolders with readable sizes.
+- name: cd
+  aliases: [pwd]
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Changes the current folder (pwd prints where you are).
+  use: Missions start in ~/missions/<slug>/. Use cd to move into evidence folders and cd - or cd ~ to come back.
+    If a command says No such file or directory, run pwd and ls to check where you are.
+  flags:
+    cd ~: Go to your home folder.
+    cd ..: Go up one folder.
+    cd -: Go back to the previous folder.
+    pwd: Print the full path of the current folder.
+  examples:
+  - run: cd ~/missions/soc-momo-ssh-bruteforce
+    does: Goes to a mission folder.
+  - run: cd .. && pwd
+    does: Goes up one level and shows where you are now.
+  - run: cd -
+    does: Jumps back to where you were.
+- name: find
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Searches a folder tree for files by name, type, size, time or owner.
+  use: 'Investigators use find to spot suspicious files: recently changed scripts, hidden folders, world-writable
+    files or anything with a given extension. With -exec or xargs it runs another command (hash, grep, file) on
+    every result.'
+  flags:
+    -name: Match the file name, e.g. -name '*.php' (-iname ignores case).
+    -type: f for files, d for folders.
+    -mtime: Modified N days ago, e.g. -mtime -2 for the last two days.
+    -newer: Changed more recently than a reference file.
+    -size: By size, e.g. -size +1M.
+    -perm: By permissions, e.g. -perm -o+w for world-writable.
+    -exec: 'Run a command on each result: -exec sha256sum {} \;'
+    -maxdepth: How deep to go into subfolders.
+  examples:
+  - run: find server-snapshot -type f -name '*.php'
+    does: Lists every PHP file in an evidence folder.
+  - run: find . -type d -name '.*'
+    does: Finds hidden folders, a common place to hide malware.
+  - run: find samples -type f -exec sha256sum {} \;
+    does: Hashes every file in a folder.
+- name: file
+  aliases: []
+  modules: [forensics, intel, soc, pentest]
+  what: Tells you what kind of data a file really contains, whatever its name says.
+  use: Attackers rename files (a .jpg that is really a ZIP or a script). file reads the magic bytes at the start
+    of the file and reports its true type, so it is one of the first commands in malware triage and forensics.
+  flags:
+    -b: 'Brief: print the type without the file name.'
+    -i: Print the MIME type, e.g. application/zip.
+    -z: Look inside compressed files.
+    -s: Read special files such as disk devices.
+  examples:
+  - run: file samples/*
+    does: Shows the real type of every sample.
+  - run: file -i invoice.pdf
+    does: Prints the MIME type of a suspicious attachment.
+  - run: file usb.img
+    does: Identifies a disk image and its file system.
+- name: strings
+  aliases: []
+  modules: [forensics, intel, soc, pentest]
+  what: Prints the readable text hidden inside a binary file.
+  use: Malware and disk images are mostly unreadable bytes, but URLs, domains, IPs, file paths and error messages
+    inside them are stored as text. strings pulls those out so you can grep them for indicators.
+  flags:
+    -n: Minimum string length, e.g. -n 8 to cut noise.
+    -a: Scan the whole file (default on most systems).
+    -e l: Find 16-bit little-endian strings (common in Windows programs).
+    -t x: Print the offset of each string in hex.
+  examples:
+  - run: strings -n 8 samples/sample_01.bin | head -40
+    does: Shows longer readable strings from a sample.
+  - run: strings samples/sample_02.bin | grep -iE 'http|\.example'
+    does: Looks for URLs and domains inside a sample.
+  - run: strings -t x usb.img | grep -i 'confidential'
+    does: Finds a word in a disk image and where it is.
+- name: xxd
+  aliases: [hexdump, od]
+  modules: [forensics, intel]
+  what: Shows a file as hexadecimal bytes next to their text, or turns hex back into a file.
+  use: A hex view lets you check magic bytes (file signatures), see data at an exact offset, or spot hidden content
+    in slack space. Forensic analysts use it to confirm what file carving tools found.
+  flags:
+    -l: Stop after N bytes.
+    -s: Start at an offset, e.g. -s 0x200.
+    -c: Bytes per line.
+    -r: 'Reverse: turn a hex dump back into binary.'
+    -p: Plain hex with no addresses or text column.
+  examples:
+  - run: xxd -l 64 suspicious.jpg
+    does: Shows the first 64 bytes, including the file signature.
+  - run: xxd -s 0x1000 -l 256 usb.img
+    does: Shows 256 bytes starting at offset 0x1000.
+  - run: echo '504b0304' | xxd -r -p | xxd
+    does: Turns hex text into bytes (here the ZIP signature).
+- name: base64
+  aliases: []
+  modules: [soc, pentest, forensics, intel, devsecops]
+  what: Encodes data as Base64 text, or decodes Base64 back to the original.
+  use: 'Attackers hide PowerShell commands, URLs and stolen data in Base64, and web apps put Base64 in cookies,
+    Basic Auth headers and JWTs. Decoding it is a daily SOC task. Remember Base64 is encoding, not encryption: anyone
+    can reverse it.'
+  flags:
+    -d: Decode Base64 back to the original.
+    -w 0: Do not wrap long output onto new lines when encoding.
+  examples:
+  - run: echo 'aGVsbG8gYWdlbnQ=' | base64 -d
+    does: Decodes a Base64 string.
+  - run: echo -n 'user:pass' | base64
+    does: Builds the value used in an HTTP Basic Auth header.
+  - run: grep -oE 'EncodedCommand [A-Za-z0-9+/=]+' sysmon.jsonl | head -1
+    does: Finds an encoded PowerShell command to decode next.
+- name: tr
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Translates, squeezes or deletes characters.
+  use: 'tr is small but handy: change case, swap separators, remove carriage returns from Windows files, or turn
+    a line into one word per line for counting.'
+  flags:
+    '''a-z'' ''A-Z''': Convert lower case to upper case.
+    -d: Delete characters, e.g. tr -d '\r' removes Windows line endings.
+    -s: Squeeze repeated characters, e.g. tr -s ' ' turns many spaces into one.
+    '''_-'' ''/+''': Swap characters, e.g. convert base64url to standard Base64.
+  examples:
+  - run: tr ',' '\n' < list.csv | sort -u
+    does: Puts each comma-separated value on its own line.
+  - run: tr -d '\r' < windows.csv > ~/clean.csv
+    does: Removes Windows line endings into a new file.
+  - run: echo 'Kwame.Mensah' | tr 'A-Z' 'a-z'
+    does: Lower-cases a username before comparing lists.
+- name: xargs
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Turns lines of input into arguments for another command.
+  use: 'xargs connects tools that print file names to tools that need file names: find | xargs grep, or a list of
+    hosts into a scanner. Use -I {} to place each item where you want it.'
+  flags:
+    -I {}: Replace {} in the command with each input line.
+    -n: Pass N items per command run.
+    '-0': Read NUL-separated input (pair with find -print0 for names with spaces).
+    -P: Run N commands in parallel.
+  examples:
+  - run: find . -name '*.py' | xargs grep -n 'subprocess'
+    does: Searches all Python files for subprocess calls.
+  - run: cat hosts.txt | xargs -I {} nmap -sT -p 80 {}
+    does: Runs a quick port check on each host in a list.
+  - run: find samples -type f -print0 | xargs -0 sha256sum
+    does: Hashes every sample, even ones with spaces in the name.
+- name: column
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Lines text up into neat columns.
+  use: CSV files are hard to read raw. column -t -s, turns them into an aligned table so you can actually see which
+    value is in which column.
+  flags:
+    -t: Make a table.
+    -s: Input separator, e.g. -s, for CSV.
+    -o: Output separator between columns.
+    -N: Give the columns names.
+  examples:
+  - run: column -t -s, risk-register.csv | less -S
+    does: Shows a CSV as an aligned table.
+  - run: head -5 firewall.csv | column -t -s,
+    does: Shows the first rows of a CSV, aligned.
+  - run: mount | column -t
+    does: Aligns any space-separated output.
+- name: diff
+  aliases: [comm, cmp]
+  modules: [grc, devsecops, forensics, soc]
+  what: Shows the differences between two files.
+  use: diff compares a configuration with its baseline, two versions of a file, or two lists (for example HR leavers
+    versus active accounts). comm compares two sorted lists and shows what is only in one, only in the other, or
+    in both.
+  flags:
+    -u: Unified format with + and - lines (like git).
+    -y: Side-by-side view.
+    -q: Only say whether the files differ.
+    -r: Compare whole folders.
+    -i: Ignore case.
+    -w: Ignore all whitespace.
+  examples:
+  - run: diff -u baseline.conf current.conf
+    does: Shows what changed in a config compared with its baseline.
+  - run: comm -12 <(sort leavers.txt) <(sort active.txt)
+    does: Lists names that are in both lists (leavers who still have accounts).
+  - run: diff -rq policies/ server-snapshot/etc/
+    does: Lists files that differ between two folders.
+- name: date
+  aliases: []
+  modules: [soc, forensics, intel]
+  what: Prints or converts dates and times.
+  use: 'Logs use many time formats: epoch seconds, UTC, local time. date converts between them so you can build
+    an accurate timeline across sources. Ghana is on GMT (UTC+0) all year, which makes local time and UTC the same.'
+  flags:
+    -u: Use UTC.
+    -d: Convert a given date, e.g. -d @1700000000 for epoch seconds.
+    +FORMAT: Choose the output format, e.g. +%F' '%T or +%s for epoch.
+    -I: ISO 8601 output, e.g. -Iseconds.
+  examples:
+  - run: date -u -d @1765000000
+    does: Converts an epoch timestamp to a readable UTC date.
+  - run: date -u -d '2026-12-03 14:00' +%s
+    does: Converts a date to epoch seconds.
+  - run: date -u -Iseconds
+    does: Prints the current UTC time in ISO format.
+- name: tree
+  aliases: []
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Draws a folder and its contents as a tree.
+  use: tree gives a quick map of an evidence folder, a code repository or a server snapshot, so you know where to
+    look first.
+  flags:
+    -a: Include hidden files.
+    -L: Limit depth, e.g. -L 2.
+    -h: Show sizes.
+    -D: Show modification dates.
+  examples:
+  - run: tree -L 2
+    does: Maps the mission folder two levels deep.
+  - run: tree -a agent-portal
+    does: Shows all files in a code folder, hidden ones too.
+  - run: tree -hD server-snapshot | less
+    does: Shows sizes and dates for a server snapshot.
+- name: jq
+  aliases: []
+  modules: [soc, intel, pentest, devsecops, grc]
+  what: Reads, filters and reshapes JSON data.
+  use: 'Security data is increasingly JSON: SIEM exports, Windows event logs as JSONL, threat feeds, STIX bundles
+    and API responses. jq lets you pick fields, filter objects and count values without writing a program.'
+  flags:
+    .: Pretty-print the whole document.
+    .field: 'Get one field, e.g. .EventID; nested: .user.name.'
+    .[]: Loop over an array (or each object's values).
+    select(cond): Keep only items where the condition is true, e.g. select(.EventID == 4625).
+    -r: 'Raw output: print strings without quotes.'
+    -c: 'Compact: one JSON object per line.'
+    -s: 'Slurp: read a JSONL file into one array (needed for length, group_by).'
+    keys / length: List an object's keys / count items.
+    '''[.a, .b] | @tsv''': Print several fields as tab-separated columns.
+  examples:
+  - run: head -1 security.jsonl | jq .
+    does: Pretty-prints the first event to learn its fields.
+  - run: jq -r 'select(.EventID == 4625) | .IpAddress' security.jsonl | sort | uniq -c | sort -rn
+    does: Counts failed Windows logons per source IP.
+  - run: jq '.objects[] | select(.type == "indicator") | .pattern' hv-bundle.json
+    does: Lists indicator patterns from a STIX bundle.
+- name: sqlite3
+  aliases: []
+  modules: [forensics, pentest, devsecops]
+  what: Opens and queries SQLite database files.
+  use: Browsers, phones and many apps store history, cookies and messages in SQLite files. Forensic analysts query
+    them with SQL to rebuild what a user visited or downloaded.
+  flags:
+    .tables: List the tables (typed inside sqlite3).
+    .schema: Show how tables are built (their columns).
+    .headers on: Show column names in results.
+    .mode column: Print results as an aligned table.
+    -readonly: Open the file read-only so evidence is not changed.
+    .quit: Leave sqlite3.
+  examples:
+  - run: sqlite3 -readonly History '.tables'
+    does: Lists the tables in a browser history database.
+  - run: sqlite3 -readonly History 'SELECT url, title FROM urls LIMIT 10;'
+    does: Shows ten visited URLs.
+  - run: sqlite3 -readonly -header -column History 'SELECT * FROM downloads LIMIT 5;'
+    does: Shows five download records as a table.
+- name: python3
+  aliases: [python, pip]
+  modules: [pentest, soc, forensics, devsecops, intel, grc]
+  what: Runs Python scripts, or one-line programs, to process data.
+  use: 'When grep and awk are not enough (decoding a JWT, parsing odd formats, maths over many fields), a few lines
+    of Python finish the job. In the workbench you cannot install new packages: there is no internet, so use the
+    standard library.'
+  flags:
+    -c: Run a short program given on the command line.
+    -m: Run a module, e.g. python3 -m json.tool file.json or python3 -m http.server.
+    -i: Stay in the interactive prompt after running a script.
+    -V: Print the Python version.
+  examples:
+  - run: python3 -m json.tool advisories.json | head -40
+    does: Pretty-prints a JSON file without jq.
+  - run: python3 -c 'import base64,sys; print(base64.urlsafe_b64decode(sys.argv[1] + "=="))' <JWT_PART>
+    does: Decodes one part of a JWT.
+  - run: python3 -c 'import hashlib; print(hashlib.sha256(open("usb.img","rb").read()).hexdigest())'
+    does: Hashes a file with Python.
+- name: curl
+  aliases: []
+  modules: [pentest, soc, intel, devsecops]
+  what: Sends web (HTTP) requests by hand and shows the reply.
+  use: 'Penetration testers use curl to talk to web apps and APIs directly: send a login, replay a request with
+    a stolen token, change an ID to test for IDOR, or read response headers. In the lab only the lab hosts (juiceshop,
+    dvwa) answer; the internet is not reachable.'
+  flags:
+    -i: Include the response headers (status code, cookies, server).
+    -I: Fetch headers only (a HEAD request).
+    -s: 'Silent: hide the progress meter (use with jq).'
+    -v: 'Verbose: show the full request and response.'
+    -X: HTTP method, e.g. -X POST or -X PUT.
+    -H: 'Add a header, e.g. -H ''Authorization: Bearer <TOKEN>''.'
+    -d: Send data in the body (makes it a POST).
+    -b: Send cookies, e.g. -b 'PHPSESSID=<SESSION>; security=low'.
+    -o: Save the body to a file.
+    -L: Follow redirects.
+    -k: Accept self-signed TLS certificates.
+  examples:
+  - run: curl -i http://dvwa/login.php
+    does: Shows a page with its status line and headers.
+  - run: curl -s http://juiceshop:<PORT>/api/Products | jq '.data[0]'
+    does: Calls a JSON API and prints the first product (use the port you found with nmap).
+  - run: 'curl -s -X POST -H ''Content-Type: application/json'' -d ''{"email":"<EMAIL>","password":"<PASSWORD>"}''
+      http://juiceshop:<PORT>/rest/user/login'
+    does: Sends a JSON login request.
+- name: wget
+  aliases: []
+  modules: [pentest]
+  what: Downloads a file from a web address (the workbench has the small BusyBox version).
+  use: wget saves files from web servers, for example a backup file a scan discovered. In the workbench it only
+    reaches lab hosts and has fewer options than full wget; curl -O is often the better choice.
+  flags:
+    -O: Save under this name, or -O - to print to the screen.
+    -q: Quiet.
+    -S: Show the server's response headers.
+    -U: Set the User-Agent.
+  examples:
+  - run: wget -q -O - http://dvwa/robots.txt
+    does: Prints robots.txt from the DVWA host.
+  - run: wget -q -O ~/page.html http://dvwa/
+    does: Saves a page into your home folder.
+  - run: wget -S -O /dev/null http://dvwa/ 2>&1 | head
+    does: Shows only the response headers.
+- name: nmap
+  aliases: []
+  modules: [pentest, soc]
+  what: Scans hosts to find which network ports are open and what services run on them.
+  use: 'Recon starts with nmap: it shows the attack surface (open ports, service names and versions) that the rest
+    of a test focuses on. Defenders run it too, to check their own exposure. Only scan systems you are authorised
+    to test.'
+  flags:
+    -sT: TCP connect scan (works without root, which is what the workbench needs).
+    -sV: Detect service names and versions.
+    -p: Ports to scan, e.g. -p 22,80 or -p- for all 65535.
+    -p-: Scan every TCP port, not just the top 1000.
+    -Pn: Skip the 'is it up?' ping and scan anyway.
+    -sC: Run the default safe scripts (titles, headers, etc.).
+    --top-ports: Scan the N most common ports.
+    -oN: Save normal output to a file, e.g. -oN ~/scan.txt.
+    --open: Show only open ports.
+    -T4: Faster timing.
+  examples:
+  - run: nmap -sT -sV juiceshop
+    does: Finds open ports and versions on the Juice Shop host.
+  - run: nmap -sT -p- --open -T4 dvwa
+    does: Checks all 65535 TCP ports on DVWA and lists only open ones.
+  - run: nmap -sT -sC -sV -p 80 -oN ~/dvwa-80.txt dvwa
+    does: Fingerprints one web port and saves the result.
+- name: gobuster
+  aliases: [dirb, dirbuster, ffuf]
+  modules: [pentest]
+  what: Guesses hidden web paths (folders, files, backups) from a wordlist.
+  use: 'Web apps often have pages that are not linked anywhere: admin panels, backups, FTP folders, old APIs. gobuster
+    requests each word from a list and reports which ones exist. (ffuf and dirb are not installed in the workbench;
+    gobuster does the same job.)'
+  flags:
+    dir: Mode for finding paths on a website.
+    -u: The target URL.
+    -w: Wordlist, e.g. /opt/wordlists/common-dirs.txt.
+    -x: Also try extensions, e.g. -x php,txt,bak.
+    -t: Number of parallel threads.
+    -s / -b: Status codes to show / to hide (e.g. -b 404,403).
+    -q: 'Quiet: only results.'
+    -o: Save results to a file.
+    -c: Send a cookie, e.g. for a logged-in session.
+  examples:
+  - run: gobuster dir -u http://dvwa -w /opt/wordlists/common-dirs.txt -q
+    does: Looks for hidden paths on DVWA.
+  - run: gobuster dir -u http://juiceshop:<PORT> -w /opt/wordlists/common-dirs.txt -b 404,500
+    does: Searches Juice Shop, hiding 404 and 500 replies.
+  - run: gobuster dir -u http://dvwa -w /opt/wordlists/common-dirs.txt -x php,txt,bak -o ~/gb.txt
+    does: Also tries file extensions and saves the result.
+- name: nikto
+  aliases: []
+  modules: [pentest, soc]
+  what: Scans a web server for well-known misconfigurations and dangerous files.
+  use: 'nikto checks thousands of known problems quickly: outdated servers, default files, missing security headers,
+    directory listing. It is very noisy, so defenders often see its traffic in web logs; that makes it a good example
+    of scanner activity in SOC training.'
+  flags:
+    -h: Target host or URL.
+    -p: Port.
+    -Tuning: Choose test types, e.g. -Tuning 123.
+    -o: Write a report file.
+    -Format: 'Report format: txt, csv, htm, json.'
+    -ssl: Force HTTPS.
+  examples:
+  - run: nikto -h http://dvwa
+    does: Scans the DVWA web server.
+  - run: nikto -h http://dvwa -o ~/nikto.txt -Format txt
+    does: Saves the scan to a text file.
+  - run: nikto -h juiceshop -p <PORT>
+    does: Scans the Juice Shop port you found with nmap.
+- name: nuclei
+  aliases: []
+  modules: [pentest, devsecops, intel]
+  what: Runs ready-made vulnerability checks (YAML templates) against targets.
+  use: nuclei turns public knowledge of CVEs and misconfigurations into fast, repeatable checks. Testers and DevSecOps
+    teams run it to find known issues; the templates live in /opt/nuclei-templates in the workbench.
+  flags:
+    -u: Target URL.
+    -l: File with a list of targets.
+    -t: Template file or folder to run, e.g. -t /opt/nuclei-templates/http/exposures.
+    -tags: Run templates with these tags, e.g. -tags exposure,config.
+    -s: Only these severities, e.g. -s high,critical.
+    -id: Run one template by its id.
+    -silent: Only print findings.
+    -o: Save findings to a file.
+    -rl: Requests per second limit.
+  examples:
+  - run: nuclei -u http://dvwa -t /opt/nuclei-templates/http/exposures -silent
+    does: Checks DVWA for exposed files and settings.
+  - run: nuclei -u http://juiceshop:<PORT> -tags exposure -s medium,high,critical
+    does: Runs exposure checks of medium severity or worse.
+  - run: ls /opt/nuclei-templates/http/
+    does: Shows the template categories available.
+- name: sqlmap
+  aliases: []
+  modules: [pentest]
+  what: Finds and exploits SQL injection in web parameters automatically.
+  use: Once a tester suspects SQL injection, sqlmap confirms it and can list databases, tables and rows to prove
+    impact. Pages behind a login need the session cookie, or sqlmap only tests the login redirect.
+  flags:
+    -u: Target URL with the parameter, in quotes.
+    --cookie: Session cookie, e.g. --cookie='PHPSESSID=<SESSION>; security=low'.
+    --batch: Accept default answers (no questions).
+    -p: Test only this parameter.
+    --dbs: List databases.
+    --current-db: Show the database the app uses.
+    -D / -T / --tables / --columns: Pick a database or table, list tables or columns.
+    --dump: Print the rows of the chosen table.
+    --level / --risk: Test more places (1-5) and riskier payloads (1-3).
+    --data: POST body to test.
+  examples:
+  - run: sqlmap -u 'http://dvwa/vulnerabilities/sqli/?id=1&Submit=Submit' --cookie='PHPSESSID=<SESSION>; security=low'
+      --batch
+    does: Tests DVWA's SQLi page using your logged-in session.
+  - run: sqlmap -u 'http://dvwa/vulnerabilities/sqli/?id=1&Submit=Submit' --cookie='PHPSESSID=<SESSION>; security=low'
+      --batch --current-db
+    does: Shows which database the page uses.
+  - run: sqlmap -u 'http://juiceshop:<PORT>/rest/products/search?q=a' --batch --level 3 --risk 2
+    does: Tests a Juice Shop search parameter more deeply.
+- name: hydra
+  aliases: []
+  modules: [pentest]
+  what: Tries many usernames and passwords against a login service (online password guessing).
+  use: hydra tests whether accounts use weak passwords on SSH, FTP or web logins. It shows why lockout, rate limiting
+    and MFA matter. Only use it against lab systems you are allowed to attack.
+  flags:
+    -l / -L: One username / a file of usernames.
+    -p / -P: One password / a file of passwords, e.g. /opt/wordlists/passwords.txt.
+    -t: Parallel tasks (lower it if the target struggles).
+    -f: Stop when the first valid pair is found.
+    -V: Show every attempt.
+    -s: Port, if not the default.
+    http-get-form / http-post-form: 'Web form module: ''path:fields with ^USER^ and ^PASS^:F=failure text''.'
+    -o: Save found credentials to a file.
+  examples:
+  - run: 'hydra -l <USER> -P /opt/wordlists/passwords.txt dvwa http-get-form ''/vulnerabilities/brute/:username=^USER^&password=^PASS^&Login=Login:F=incorrect:H=Cookie:
+      PHPSESSID=<SESSION>; security=low'''
+    does: Guesses passwords on DVWA's brute-force page.
+  - run: hydra -L /opt/wordlists/users.txt -P /opt/wordlists/passwords.txt -f ssh://<HOST>
+    does: Tries a user and password list against SSH and stops at the first hit.
+  - run: hydra -l <USER> -P /opt/wordlists/passwords.txt -t 4 -V ftp://<HOST>
+    does: Guesses one user's FTP password slowly, showing each attempt.
+- name: john
+  aliases: [john the ripper, hashcat]
+  modules: [pentest, forensics]
+  what: Cracks password hashes offline by trying wordlist and rule-based guesses.
+  use: 'When a breach leaks password hashes, john shows how many of them are weak enough to crack. It works offline,
+    so there is no lockout: this is why strong, salted, slow hashes matter. (hashcat, the GPU cracker, is not installed
+    in the workbench.)'
+  flags:
+    --wordlist: Wordlist of guesses, e.g. --wordlist=/opt/wordlists/passwords.txt.
+    --format: Hash type, e.g. --format=bcrypt or --format=Raw-SHA256.
+    --list=formats: List every hash type john knows.
+    --show: Show passwords already cracked for a hash file.
+    --rules: Apply mangling rules (Password1, p@ssword...).
+    --pot: Use a different pot file (where cracked results are stored).
+  examples:
+  - run: john --wordlist=/opt/wordlists/passwords.txt --format=<FORMAT> hashes.txt
+    does: Cracks hashes of one type with a wordlist.
+  - run: john --show --format=<FORMAT> hashes.txt
+    does: Prints the passwords already cracked.
+  - run: john --list=formats | tr ',' '\n' | grep -i sha
+    does: Finds the exact name of a SHA-based format.
+- name: dig
+  aliases: [nslookup, host]
+  modules: [intel, soc, pentest]
+  what: 'Asks DNS servers about a domain: its IP addresses, mail servers and other records.'
+  use: Threat intel analysts use DNS to pivot from a domain to its IPs and related infrastructure. The workbench
+    has no internet, so dig only works for lab names; real lookups happen in your mission data instead.
+  flags:
+    +short: Print only the answer.
+    -x: 'Reverse lookup: IP to name.'
+    A / MX / TXT / NS: Record type to ask for.
+    '@server': Ask a specific DNS server.
+  examples:
+  - run: dig +short dvwa
+    does: Shows the lab IP address of the dvwa host.
+  - run: dig -x <IP> +short
+    does: Looks up the name for an IP.
+  - run: dig TXT <DOMAIN> @<DNS_SERVER>
+    does: Asks one server for a domain's TXT records.
+- name: openssl
+  aliases: []
+  modules: [pentest, devsecops, forensics, grc]
+  what: A toolkit for certificates, encryption and hashing.
+  use: Security teams use openssl to inspect TLS certificates (who issued them, when they expire), compute hashes,
+    and encrypt or decode test data. Auditors use it to check that services use modern TLS.
+  flags:
+    x509 -in cert.pem -noout -text: Print the details of a certificate file.
+    s_client -connect host:443: Open a TLS connection and show the server's certificate.
+    dgst -sha256: Hash a file.
+    rand -hex 16: Make 16 random bytes as hex (a good secret).
+    enc -d -base64: Decode Base64.
+    passwd -6: Make a SHA-512 crypt password hash.
+  examples:
+  - run: openssl x509 -in server.crt -noout -subject -issuer -dates
+    does: Shows who a certificate is for, who issued it and when it expires.
+  - run: openssl dgst -sha256 usb.img
+    does: Hashes an evidence file.
+  - run: openssl rand -hex 32
+    does: Generates a strong random secret for an app.
+- name: tshark
+  aliases: [wireshark]
+  modules: [forensics, soc]
+  what: Reads network packet captures (pcap files) on the command line, like Wireshark without the window.
+  use: Analysts open a pcap with tshark to see which hosts talked, what DNS names were asked, and what was sent
+    over HTTP. Display filters (-Y) and field output (-T fields -e) turn millions of packets into a short answer.
+  flags:
+    -r: Read a capture file.
+    -Y: Display filter, e.g. -Y dns or -Y 'http.request'.
+    -T fields: Print only chosen fields (use with -e).
+    -e: A field to print, e.g. -e ip.src -e dns.qry.name.
+    -q -z: Statistics, e.g. -q -z conv,ip or -q -z io,phs.
+    -c: Stop after N packets.
+    -n: Do not resolve names.
+    -V: Show full packet details.
+  examples:
+  - run: tshark -r capture.pcap -c 20
+    does: Shows the first 20 packets.
+  - run: tshark -r capture.pcap -Y dns.flags.response==0 -T fields -e ip.src -e dns.qry.name | sort | uniq -c |
+      sort -rn | head
+    does: Counts DNS questions per host and name.
+  - run: tshark -r capture.pcap -q -z conv,ip
+    does: Lists conversations between IP addresses.
+- name: tcpdump
+  aliases: []
+  modules: [forensics, soc]
+  what: Captures or reads network packets with a simple filter language.
+  use: tcpdump is the classic packet tool on servers. In the workbench you cannot capture live (no root), but you
+    can read pcap files with -r and filter them quickly.
+  flags:
+    -r: Read a capture file.
+    -n: Do not resolve names or ports.
+    -c: Stop after N packets.
+    -A: Print packet contents as text.
+    -X: Print contents as hex and text.
+    port / host / udp: Filters, e.g. 'udp port 53' or 'host 10.0.0.5'.
+  examples:
+  - run: tcpdump -nr capture.pcap -c 10
+    does: Shows ten packets without name lookups.
+  - run: tcpdump -nr capture.pcap 'udp port 53' | head
+    does: Shows DNS packets.
+  - run: tcpdump -nr capture.pcap -A 'tcp port 80' | less
+    does: Shows HTTP traffic as readable text.
+- name: mmls
+  aliases: []
+  modules: [forensics]
+  what: Shows the partition table of a disk image (The Sleuth Kit).
+  use: 'A disk image can hold several partitions. mmls lists them with their start sector, which you pass to fls
+    and icat with -o. If mmls finds no table, the image may be a single file system: run fls on it directly.'
+  flags:
+    -B: Show partition sizes in bytes.
+    -t: Force a partition type, e.g. -t dos or -t gpt.
+    -a: Show only allocated partitions.
+  examples:
+  - run: mmls usb.img
+    does: Lists partitions and their start sectors.
+  - run: mmls -B usb.img
+    does: Lists partitions with sizes.
+  - run: fsstat usb.img | head -20
+    does: Describes the file system (type, volume label) when there is no partition table.
+- name: fls
+  aliases: []
+  modules: [forensics]
+  what: Lists files and folders inside a disk image, including deleted ones (The Sleuth Kit).
+  use: fls shows the file system without mounting it, so evidence stays untouched. Deleted entries are marked with
+    *; each line shows the inode (metadata address) that icat needs to recover the file.
+  flags:
+    -r: List all subfolders.
+    -d: Show only deleted entries.
+    -p: Print full paths.
+    -o: Partition start sector from mmls.
+    -m /: Output in body format for a timeline (with mactime).
+    -l: Long format with times and sizes.
+  examples:
+  - run: fls -r usb.img
+    does: Lists every file in the image.
+  - run: fls -rd -p usb.img
+    does: Lists only deleted files, with full paths.
+  - run: fls -r -o <START_SECTOR> disk.img
+    does: Lists files in a partition that starts at the given sector.
+- name: icat
+  aliases: [istat]
+  modules: [forensics]
+  what: Copies a file out of a disk image by its inode number, even if it was deleted (The Sleuth Kit).
+  use: 'After fls shows a deleted file and its inode, icat recovers its content. istat shows that inode''s metadata:
+    size, times, and which disk blocks it used.'
+  flags:
+    -o: Partition start sector from mmls.
+    -r: Try to recover deleted file content.
+    -s: Include slack space.
+  examples:
+  - run: icat usb.img <INODE> > ~/recovered.txt
+    does: Recovers a file into your home folder.
+  - run: icat -r usb.img <INODE> | file -
+    does: Recovers a deleted file and checks its type.
+  - run: istat usb.img <INODE>
+    does: Shows the times and size of that file.
+- name: sha256sum
+  aliases: [md5sum, sha1sum, shasum]
+  modules: [forensics, intel, devsecops, soc]
+  what: 'Computes a file''s hash: a fingerprint that changes if a single bit changes.'
+  use: Forensic examiners hash evidence when they collect it and again later to prove nothing changed. Intel teams
+    share malware hashes as IOCs and search for them. SHA-256 is the standard; MD5 and SHA-1 are only kept for old
+    tools.
+  flags:
+    -c: Check files against a list of saved hashes.
+    -b: Read in binary mode (same result on Linux).
+    --tag: BSD-style output that names the algorithm.
+  examples:
+  - run: sha256sum usb.img
+    does: Prints the SHA-256 hash of an image.
+  - run: sha256sum samples/* | grep -i '<HASH_PREFIX>'
+    does: Finds which sample has a known hash.
+  - run: sha256sum -c evidence.sha256
+    does: Verifies files against saved hashes.
+- name: exiftool
+  aliases: []
+  modules: [forensics, intel]
+  what: Reads and shows metadata stored inside photos, documents and other files.
+  use: Photos can carry the camera model, the date taken, the software used and GPS coordinates. Investigators use
+    this to check whether a picture is what someone claims, or to find where and when it was taken.
+  flags:
+    -a: Show duplicate tags too.
+    -G: Show which group each tag belongs to (EXIF, XMP, GPS...).
+    -s: Short tag names.
+    -n: Numbers instead of friendly text (e.g. decimal GPS).
+    -gps:all: Only GPS tags.
+    -T / -csv: Table or CSV output for many files.
+    -r: Process folders recursively.
+  examples:
+  - run: exiftool photo.jpg
+    does: Shows all metadata of a photo.
+  - run: exiftool -Model -DateTimeOriginal -GPSPosition -n photos/
+    does: Shows camera, time and position for every photo in a folder.
+  - run: exiftool -csv -r photos/ > ~/meta.csv
+    does: Saves metadata of all photos to a CSV for sorting.
+- name: yara
+  aliases: []
+  modules: [intel, forensics, soc]
+  what: Scans files with rules that describe malware by its strings and byte patterns.
+  use: Threat intel teams write YARA rules from a report (unique strings, domains, file markers) and scan samples
+    or whole folders to find matches. A match is a lead to investigate, not proof by itself.
+  flags:
+    -r: Scan folders recursively.
+    -s: Print the strings that matched.
+    -m: Print each rule's metadata.
+    -c: Only count matches.
+    -n: Show rules that did NOT match.
+    -w: Hide warnings.
+  examples:
+  - run: yara -r rule.yar samples/
+    does: Scans every sample with a rule file.
+  - run: yara -s rule.yar samples/sample_03.bin
+    does: Shows which strings matched in one sample.
+  - run: yara -m -r ~/my_rules.yar samples/
+    does: Scans with your own rule and shows its metadata.
+- name: gitleaks
+  aliases: []
+  modules: [devsecops]
+  what: Finds secrets (API keys, passwords, tokens) in code and in git history.
+  use: Secrets deleted from code stay in git history forever. gitleaks scans every commit, so DevSecOps teams run
+    it in CI and on old repos. A custom .toml config adds rules for your own token formats (for example a mobile
+    money API key).
+  flags:
+    git: Scan a git repository's history.
+    dir: Scan a folder or file as it is now (no history).
+    -v: Show each finding in detail.
+    --no-banner: Hide the logo.
+    -c / --config: Use your own rules file (.toml).
+    -r / -f: Write a report / choose its format (json, csv, sarif).
+    --redact: Hide the secret values in the output.
+    --log-opts: Pass git log options, e.g. --log-opts='--all'.
+  examples:
+  - run: gitleaks git -v --no-banner .
+    does: Scans the current repository's whole history.
+  - run: gitleaks dir -v --no-banner deploy/
+    does: Scans the files in a folder as they are now.
+  - run: gitleaks git -c ~/custom.toml -r ~/report.json -f json --no-banner .
+    does: Scans with custom rules and saves a JSON report.
+- name: bandit
+  aliases: []
+  modules: [devsecops]
+  what: 'Static analysis (SAST) for Python code: finds risky patterns like SQL built from strings or shell=True.'
+  use: Developers and AppSec teams run bandit in CI to catch insecure Python before it ships. Each finding has a
+    test ID (like B105 for hard-coded passwords), a severity, a confidence and the file and line.
+  flags:
+    -r: Scan a folder recursively.
+    -l / -ll / -lll: Show low+ / medium+ / high severity only.
+    -i / -ii: Minimum confidence, the same way.
+    -f: 'Output format: txt, json, csv, html.'
+    -t / -s: Run only / skip these test IDs.
+    -x: Exclude paths (e.g. tests).
+    -n: Lines of code to show around each finding.
+  examples:
+  - run: bandit -r agent-portal
+    does: Scans a Python project.
+  - run: bandit -r agent-portal -ll
+    does: Shows only medium and high severity issues.
+  - run: bandit -r agent-portal -f json | jq '.results[] | {test_id, filename, line_number}'
+    does: Lists findings as compact JSON.
+- name: git
+  aliases: [git log, git show, git grep]
+  modules: [devsecops, forensics]
+  what: 'Version control: also a record of who changed what, and when.'
+  use: 'Security reviewers read git history to find secrets that were committed and later ''removed'', to see who
+    changed a config, and to time an incident. Removing a secret in a new commit does not remove it from history:
+    it must be rotated.'
+  flags:
+    log --oneline: One line per commit.
+    log -p: Show each commit's changes.
+    log --all: Include every branch.
+    log -S 'text': Find commits that added or removed some text.
+    show <COMMIT>: Show one commit and its changes.
+    grep 'text' $(git rev-list --all): Search every version of every file.
+    log --format='%h %an %ae %s': 'Custom output: hash, author, email, message.'
+  examples:
+  - run: git log --oneline --all
+    does: Lists every commit on every branch.
+  - run: git log -p -S 'API_KEY' --all
+    does: Finds commits that added or removed an API key.
+  - run: git show <COMMIT> --stat
+    does: Shows which files one commit changed.
+- name: lynis
+  aliases: []
+  modules: [grc, devsecops]
+  what: Audits a Linux system's security settings against a hardening checklist.
+  use: Auditors and system administrators run lynis to get a list of warnings and suggestions (password policy,
+    SSH settings, file permissions). As a non-root user it can only run part of its checks.
+  flags:
+    audit system: Run the system audit.
+    --quick: Do not pause between sections.
+    --pentest: Run as a non-privileged scan.
+    show tests: List the available tests.
+  examples:
+  - run: lynis audit system --quick --pentest
+    does: Runs the checks a normal user can run.
+  - run: lynis show tests | grep SSH
+    does: Lists the SSH-related tests.
+  - run: lynis audit system --quick --pentest 2>/dev/null | grep -i warning
+    does: Shows only the warnings.
+- name: unzip
+  aliases: [zip, tar]
+  modules: [forensics, intel, devsecops]
+  what: Lists or extracts files from ZIP archives (tar does the same for .tar.gz).
+  use: Evidence and malware often come zipped. List the contents first with -l, and extract into your home folder
+    or /tmp, because mission folders are read-only.
+  flags:
+    -l: List contents without extracting.
+    -d: Folder to extract into, e.g. -d ~/out.
+    -p: Extract to the screen.
+    -P: Password (malware zips often use 'infected').
+  examples:
+  - run: unzip -l carved.zip
+    does: Lists what is inside a ZIP.
+  - run: unzip -d ~/out carved.zip
+    does: Extracts into ~/out.
+  - run: tar -tzf backup.tar.gz | head
+    does: Lists the start of a tar.gz archive.

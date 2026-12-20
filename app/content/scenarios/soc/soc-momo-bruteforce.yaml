@@ -1,0 +1,125 @@
+slug: soc-momo-bruteforce
+title: "Night shift at KwikPay GH: VPN brute force and friends"
+summary: Triage four overnight alerts at a mobile-money fintech in Accra. Some are attacks and some are noise. Decide which, how bad, and what to do next.
+difficulty: beginner
+order: 1
+brief_md: |
+  ## Situation
+  You are the Tier 1 SOC analyst on the night shift (22:00–06:00 GMT) for **KwikPay GH**, a mobile-money fintech in Airport City, Accra. KwikPay connects merchants to telco MoMo wallets and settles payments daily.
+
+  Four alerts have arrived in the SIEM queue. For each one:
+
+  1. Decide the **verdict**: true positive, false positive or benign true positive.
+  2. Set the **severity**.
+  3. Map it to a **MITRE ATT&CK technique**, or "None" if nothing malicious happened.
+  4. Choose the **next action**.
+  5. Explain your **reasoning** in two or three sentences, quoting the log evidence.
+
+  ## What you know about the environment
+  - Staff connect remotely through a **Fortinet SSL VPN** (`vpn-gw01`). MFA is enforced for most staff, but a few legacy accounts are still exempt (a known audit finding).
+  - The **merchant API** (`api.kwikpay.example.com.gh`) is monitored every minute by an internal health-check service at `192.0.2.10`.
+  - Internal network: `10.20.0.0/16`. All log times are GMT (UTC+0).
+  - Change calendar for tonight: **CHG-4471**, "Rotate service-account passwords for merchant API monitoring", 00:30–01:00. **CHG-4475**, "Nightly archive job: compress and encrypt settlement reports on fs-settle01", runs daily at 03:00.
+  - Known staff: Ama Owusu (settlement analyst, works days only, based in Accra), Kwesi Boateng (IT), Esi Mensah (customer support).
+
+  Escalation path: the IR on-call lead (Tier 2) can be paged for anything high or critical.
+
+tasks:
+  - key: a1
+    title: "Alert 1 — Multiple failed logins on VPN"
+    prompt: Triage this alert. Is it an attack? What kind? What should you do first?
+    data:
+      alert:
+        time: "2026-03-14 02:13:07"
+        title: "VPN: more than 20 authentication failures from a single source in 5 minutes"
+        source: "Fortinet VPN"
+        raw_log: |
+          date=2026-03-14 time=02:13:07 devname="vpn-gw01" logid="0101039426" type="event" subtype="vpn" level="alert" action="ssl-login-fail" remip=203.0.113.45 user="k.boateng" reason="sslvpn_login_permission_denied" msg="SSL user failed to logged in"
+          date=2026-03-14 time=02:13:08 devname="vpn-gw01" logid="0101039426" type="event" subtype="vpn" level="alert" action="ssl-login-fail" remip=203.0.113.45 user="e.mensah" reason="sslvpn_login_permission_denied" msg="SSL user failed to logged in"
+          date=2026-03-14 time=02:13:09 devname="vpn-gw01" logid="0101039426" type="event" subtype="vpn" level="alert" action="ssl-login-fail" remip=203.0.113.45 user="admin" reason="sslvpn_login_unknown_user" msg="SSL user failed to logged in"
+          date=2026-03-14 time=02:13:10 devname="vpn-gw01" logid="0101039426" type="event" subtype="vpn" level="alert" action="ssl-login-fail" remip=203.0.113.45 user="finance" reason="sslvpn_login_unknown_user" msg="SSL user failed to logged in"
+          ... 408 similar events from 203.0.113.45 between 02:13:07 and 02:29:55 across 57 distinct usernames, 1-3 attempts per username ...
+        context: "203.0.113.45 is not a known KwikPay, partner or staff address. GeoIP shows a hosting provider outside Ghana. No successful login from this IP appears in this alert window."
+    fields:
+      - {name: verdict, label: Verdict, type: choice, options: ["true positive", "false positive", "benign true positive"]}
+      - {name: severity, label: Severity, type: choice, options: [low, medium, high, critical]}
+      - {name: technique, label: MITRE ATT&CK technique, type: choice, options: ["T1110 Brute Force", "T1078 Valid Accounts", "T1566 Phishing", "T1059 Command and Scripting Interpreter", "T1486 Data Encrypted for Impact", "None"]}
+      - {name: action, label: Next action, type: choice, options: ["Close as false positive", "Block source IP and monitor", "Disable account and escalate to IR", "Isolate host and escalate to IR"]}
+      - {name: rationale, label: Your reasoning, type: text}
+    expected: {verdict: "true positive", severity: [medium, high], technique: "T1110 Brute Force", action: "Block source IP and monitor"}
+    points: {verdict: 2, severity: 1, technique: 2, action: 2, rationale: 2}
+    rubric: "A good rationale mentions (1) one unknown external IP trying many different usernames with only one to three attempts each, which is password spraying (T1110.003), (2) that no success was seen in this window, so blocking the IP and watching for any successful login from it, or for lockouts, is proportionate, and (3) checking whether any targeted account is MFA-exempt. Mentioning the guessed generic names (admin, finance) as a sign of automation is a plus."
+
+  - key: a2
+    title: "Alert 2 — Failed logins against the merchant API"
+    prompt: Triage this alert. Look carefully at the source and the change calendar.
+    data:
+      alert:
+        time: "2026-03-14 00:41:12"
+        title: "API: brute-force pattern, 60+ HTTP 401 responses from one client in 1 hour"
+        source: "Nginx access log (api.kwikpay.example.com.gh)"
+        raw_log: |
+          192.0.2.10 - svc-monitor [14/Mar/2026:00:31:00 +0000] "POST /v2/auth/token HTTP/1.1" 401 61 "-" "kwikpay-healthcheck/2.3"
+          192.0.2.10 - svc-monitor [14/Mar/2026:00:32:00 +0000] "POST /v2/auth/token HTTP/1.1" 401 61 "-" "kwikpay-healthcheck/2.3"
+          192.0.2.10 - svc-monitor [14/Mar/2026:00:33:00 +0000] "POST /v2/auth/token HTTP/1.1" 401 61 "-" "kwikpay-healthcheck/2.3"
+          ... one request every 60 seconds, all 401, same user agent ...
+          192.0.2.10 - svc-monitor [14/Mar/2026:00:41:00 +0000] "POST /v2/auth/token HTTP/1.1" 401 61 "-" "kwikpay-healthcheck/2.3"
+        context: "192.0.2.10 is KwikPay's internal monitoring server. Before 00:30, the same requests returned 200. CHG-4471 rotated the svc-monitor password at 00:30. The monitoring config was not updated."
+    fields:
+      - {name: verdict, label: Verdict, type: choice, options: ["true positive", "false positive", "benign true positive"]}
+      - {name: severity, label: Severity, type: choice, options: [low, medium, high, critical]}
+      - {name: technique, label: MITRE ATT&CK technique, type: choice, options: ["T1110 Brute Force", "T1078 Valid Accounts", "T1566 Phishing", "T1059 Command and Scripting Interpreter", "T1486 Data Encrypted for Impact", "None"]}
+      - {name: action, label: Next action, type: choice, options: ["Close as false positive", "Block source IP and monitor", "Disable account and escalate to IR", "Isolate host and escalate to IR"]}
+      - {name: rationale, label: Your reasoning, type: text}
+    expected: {verdict: ["benign true positive", "false positive"], severity: low, technique: "None", action: "Close as false positive"}
+    points: {verdict: 2, severity: 1, technique: 2, action: 2, rationale: 2}
+    rubric: "A good rationale mentions (1) the internal, known monitoring source and the health-check user agent, (2) the perfectly regular 60-second interval and a single account, which looks like a machine rather than guessing, (3) that the failures began right after the CHG-4471 password rotation, which explains them, and (4) a follow-up: notify the monitoring owner to update the credential, and suggest tuning the rule or allow-listing the source. Blocking the IP would break monitoring."
+
+  - key: a3
+    title: "Alert 3 — VPN login from a new country after failures"
+    prompt: Triage this alert. Compare it with Alert 1.
+    data:
+      alert:
+        time: "2026-03-14 02:31:44"
+        title: "VPN: successful login following multiple failures from the same source"
+        source: "Fortinet VPN + Windows Security (via SIEM)"
+        raw_log: |
+          date=2026-03-14 time=02:29:51 devname="vpn-gw01" action="ssl-login-fail" remip=198.51.100.77 user="a.owusu" reason="sslvpn_login_permission_denied"
+          date=2026-03-14 time=02:31:44 devname="vpn-gw01" action="tunnel-up" remip=198.51.100.77 user="a.owusu" tunnelip=10.20.250.14 msg="SSL tunnel established" mfa="exempt"
+          2026-03-14T02:33:10Z SETTLE-APP01 EventID=4624 LogonType=10 TargetUserName=a.owusu IpAddress=10.20.250.14
+          2026-03-14T02:35:02Z SETTLE-APP01 EventID=4688 NewProcessName=C:\Windows\System32\cmd.exe CommandLine="cmd.exe /c net group \"Domain Admins\" /domain"
+        context: "198.51.100.77 belongs to the same hosting provider range seen in Alert 1. Ama Owusu (a.owusu) is a settlement analyst who works days in Accra. Her account is one of the MFA-exempt legacy accounts. HR shows she is not travelling. SETTLE-APP01 runs the merchant settlement portal."
+    fields:
+      - {name: verdict, label: Verdict, type: choice, options: ["true positive", "false positive", "benign true positive"]}
+      - {name: severity, label: Severity, type: choice, options: [low, medium, high, critical]}
+      - {name: technique, label: MITRE ATT&CK technique, type: choice, options: ["T1110 Brute Force", "T1078 Valid Accounts", "T1566 Phishing", "T1059 Command and Scripting Interpreter", "T1486 Data Encrypted for Impact", "None"]}
+      - {name: action, label: Next action, type: choice, options: ["Close as false positive", "Block source IP and monitor", "Disable account and escalate to IR", "Isolate host and escalate to IR"]}
+      - {name: rationale, label: Your reasoning, type: text}
+    expected: {verdict: "true positive", severity: [critical, high], technique: "T1078 Valid Accounts", action: ["Disable account and escalate to IR", "Isolate host and escalate to IR"]}
+    points: {verdict: 2, severity: 1, technique: 2, action: 2, rationale: 2}
+    rubric: "A good rationale mentions (1) a successful login with a real user's credentials from attacker-linked infrastructure, at 02:31, by a day worker who is not travelling, on an MFA-exempt account, which is T1078 Valid Accounts, probably obtained through the spray in Alert 1, (2) the follow-on RDP to the settlement server and Domain Admins discovery, which show hands-on-keyboard activity, (3) disabling the account, killing the VPN session and escalating to the IR lead immediately because the settlement system is a crown jewel, and (4) recommending removal of MFA exemptions. Isolating SETTLE-APP01 is also defensible but should be coordinated with IR because of its business impact."
+
+  - key: a4
+    title: "Alert 4 — Possible ransomware: mass file modification"
+    prompt: Triage this alert. Check the process, the schedule and the change calendar before you hit the panic button.
+    data:
+      alert:
+        time: "2026-03-14 03:02:18"
+        title: "EDR: possible ransomware behaviour, 1,200+ files renamed with new extension in 2 minutes"
+        source: "EDR (fs-settle01)"
+        raw_log: |
+          2026-03-14T03:00:01Z fs-settle01 process_start image="C:\Program Files\KwikArchive\karchive.exe" parent="C:\Windows\System32\svchost.exe" cmdline="karchive.exe --job nightly-settlement --compress --encrypt" user="NT AUTHORITY\SYSTEM" signer="KwikPay GH Ltd (valid)" sha256=4d0c...a91e
+          2026-03-14T03:00:03Z fs-settle01 file_rename path="D:\Settlement\2026-03-13\merchant_0001.csv" new="D:\Archive\2026-03-13\merchant_0001.csv.gz.enc"
+          2026-03-14T03:00:03Z fs-settle01 file_rename path="D:\Settlement\2026-03-13\merchant_0002.csv" new="D:\Archive\2026-03-13\merchant_0002.csv.gz.enc"
+          ... 1,214 similar renames, all under D:\Settlement\2026-03-13\ ...
+          2026-03-14T03:02:11Z fs-settle01 process_exit image="karchive.exe" exit_code=0
+        context: "Scheduled task 'KwikArchive Nightly' has run at 03:00 every day for 14 months (CHG-4475). Yesterday's folder only was touched. No ransom note, no shadow-copy deletion, no unusual network connections. The same alert fired on 3 March and was closed as a false positive, but the rule was never tuned."
+    fields:
+      - {name: verdict, label: Verdict, type: choice, options: ["true positive", "false positive", "benign true positive"]}
+      - {name: severity, label: Severity, type: choice, options: [low, medium, high, critical]}
+      - {name: technique, label: MITRE ATT&CK technique, type: choice, options: ["T1110 Brute Force", "T1078 Valid Accounts", "T1566 Phishing", "T1059 Command and Scripting Interpreter", "T1486 Data Encrypted for Impact", "None"]}
+      - {name: action, label: Next action, type: choice, options: ["Close as false positive", "Block source IP and monitor", "Disable account and escalate to IR", "Isolate host and escalate to IR"]}
+      - {name: rationale, label: Your reasoning, type: text}
+    expected: {verdict: ["false positive", "benign true positive"], severity: low, technique: ["None", "T1486 Data Encrypted for Impact"], action: "Close as false positive"}
+    points: {verdict: 2, severity: 1, technique: 2, action: 2, rationale: 2}
+    rubric: "A good rationale mentions (1) that the process is the signed, scheduled archive tool running as SYSTEM at its usual time under CHG-4475, (2) that only yesterday's settlement folder was touched, the job exited cleanly, and the files went to an archive path with a predictable .gz.enc extension, (3) that there are no ransomware indicators (no ransom note, no vssadmin shadow-copy deletion, no lateral movement), and (4) a recommendation to tune the rule, for example by excluding this signed binary and path, so it stops wasting analyst time. Given Alert 3, a strong answer also notes double-checking that the binary's hash matches the known-good version, because an attacker is active in the network tonight."

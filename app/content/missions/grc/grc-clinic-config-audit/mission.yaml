@@ -1,0 +1,122 @@
+slug: grc-clinic-config-audit
+module: grc
+title: "Asante Family Clinic: a configuration audit for Act 843"
+level: beginner
+lab: workbench
+minutes: 25
+order: 1
+summary: A Kumasi clinic is preparing for a data protection review. Read a snapshot of its records server's configuration with grep and awk, find the weak settings and map a policy gap to an ISO/IEC 27001:2022 control.
+brief_md: |
+  ## Situation
+  **Asante Family Clinic** (fictional, Kumasi) keeps electronic medical records (EMR) on one Linux server, `emr-srv01`. Health data is special personal data under the **Data Protection Act, 2012 (Act 843)**, and the clinic wants to show the Data Protection Commission that it applies appropriate security measures. The practice manager asked your firm for a quick configuration audit. The clinic's IT officer copied the relevant files for you.
+
+  ## Your evidence (in `~/missions/grc-clinic-config-audit/`)
+  - `server-snapshot/etc/`: `ssh/sshd_config`, `login.defs`, `passwd`, `shadow` (fake hashes) and `cron.d/emr-backup`.
+  - `policies/data-retention.md`: the clinic's draft data handling note.
+  - `controls.csv`: the ISO/IEC 27001:2022 Annex A controls your firm maps findings to.
+
+  ## Tools you will use
+  - `grep -v '^#'` to hide comments and `grep -i` to search case-insensitively.
+  - `awk -F:` to read the colon-separated `passwd` and `shadow` files. In `passwd`, field 3 is the UID. In `shadow`, field 2 is the password hash; an **empty** field means the account has no password.
+  - `less controls.csv` (or `sed "s/,/ | /g" controls.csv`) to read the control list.
+
+  You may also run `lynis audit system` to see how an automated tool audits a live machine, but answer from the snapshot files, not from lynis.
+
+  ## Rules
+  Audit only. Note what you find; do not "fix" the copied files.
+objectives:
+  - key: permit_root_login
+    prompt: What value does the active (uncommented) PermitRootLogin line in sshd_config have?
+    answers: ["yes"]
+    points: 10
+    hint: There are two PermitRootLogin lines. Lines starting with # are comments and are ignored by sshd.
+    teach: >-
+      A configuration audit compares how a system is really set up with a secure baseline. Config files are
+      full of commented-out lines (starting with #) that show defaults or old settings; the program ignores
+      them, and so must the auditor. Allowing root to log in over SSH is a classic finding: root is the same
+      name on every server, so attackers can guess its password directly, and logins cannot be traced to a
+      person.
+    steps:
+      - say: >-
+          Find every line that mentions the setting. -n shows the line numbers. Lines starting with # are
+          comments.
+        run: grep -n 'PermitRootLogin' server-snapshot/etc/ssh/sshd_config
+      - say: >-
+          Keep only the active line. ^ means the start of the line, so '^PermitRootLogin' skips the commented
+          one.
+        run: grep '^PermitRootLogin' server-snapshot/etc/ssh/sshd_config
+    look_for: >-
+      The word after PermitRootLogin on the active line. Type that value only.
+  - key: pass_max_days
+    prompt: What is PASS_MAX_DAYS set to in login.defs?
+    answers: ["99999"]
+    points: 10
+    hint: grep for the setting, ignoring the comment lines that only explain it. 99999 days is about 273 years.
+    teach: >-
+      PASS_MAX_DAYS in login.defs is how many days a password may be used before it must be changed. Password
+      age is part of a password policy (ISO 27001 control on authentication information). The setting itself
+      also appears in comments that explain it, so filter to the line that starts with the setting name.
+    steps:
+      - say: Show every mention, with line numbers. The first ones are explanation comments.
+        run: grep -n 'PASS_MAX_DAYS' server-snapshot/etc/login.defs
+      - say: >-
+          Print the value of the active line only. awk splits on spaces and tabs; when field 1 is exactly the
+          setting name, print field 2.
+        run: awk '$1=="PASS_MAX_DAYS" {print $2}' server-snapshot/etc/login.defs
+    look_for: >-
+      The number printed by the last command. Type the number only.
+  - key: uid0_account
+    prompt: Besides root, which account has UID 0 (full root privileges)?
+    answers: ["sysmaint"]
+    points: 15
+    hint: "awk -F: '$3 == 0 {print $1}' on the passwd file."
+    teach: >-
+      On Linux, power comes from the user ID (UID), not the name: any account with UID 0 is root. A second UID
+      0 account is a hidden root account, which breaks least privilege and accountability: actions show up as
+      root, not as a person. In /etc/passwd the fields are separated by colons and field 3 is the UID.
+    steps:
+      - say: Look at the passwd file. Each line is name:x:UID:GID:description:home:shell.
+        run: cat server-snapshot/etc/passwd
+      - say: >-
+          Print the name (field 1) of every account whose UID (field 3) is 0. -F: makes awk split on colons.
+        run: 'awk -F: ''$3 == 0 {print $1}'' server-snapshot/etc/passwd'
+    look_for: >-
+      The account name printed by the last command that is not root. Type that name.
+  - key: empty_password_account
+    prompt: Which account has an empty password field in shadow?
+    answers: ["reception"]
+    points: 15
+    hint: "Field 2 of shadow is the hash. Look for lines where it is empty: awk -F: '$2 == \"\" {print $1}'."
+    teach: >-
+      The shadow file holds password hashes. Field 2 is the hash: a long $6$... string is a real password, !
+      or * means password login is locked, and an empty field means the account has no password at all. Anyone
+      can log in to it. A shared account with no password also breaks accountability, because nobody knows who
+      used it.
+    steps:
+      - say: >-
+          Show the name and hash field of every account. cut -d: -f1,2 keeps fields 1 and 2 of colon-separated
+          lines.
+        run: 'cut -d: -f1,2 server-snapshot/etc/shadow'
+      - say: Print only accounts whose field 2 is empty ("" is an empty text).
+        run: 'awk -F: ''$2 == "" {print $1}'' server-snapshot/etc/shadow'
+    look_for: >-
+      The account name printed by the last command. Type that name.
+  - key: retention_control
+    prompt: The data handling note admits there is no retention schedule. Which control ID in controls.csv requires defining retention periods for records?
+    answers: ["A.5.33", "5.33"]
+    points: 15
+    hint: grep -i retention controls.csv. Note that information deletion (A.8.10) is about deleting data once it is no longer needed; it does not set the periods.
+    teach: >-
+      Auditors map each finding to a control in a framework, so the client knows which requirement it breaks.
+      ISO/IEC 27001:2022 Annex A has a control for protecting records, which includes deciding how long each
+      kind of record is kept (a retention schedule). Under Ghana's Data Protection Act, personal data should
+      not be kept longer than needed. Deleting data is a separate control; it carries out the schedule but
+      does not set it.
+    steps:
+      - say: Read what the clinic's note admits.
+        run: grep -n -i 'retention' policies/data-retention.md
+      - say: Search the control list for retention, ignoring case with -i.
+        run: grep -i 'retention' controls.csv
+    look_for: >-
+      The control ID in the first column of the line printed by the last command (the one that mentions
+      defining retention periods). Type the ID as written there.

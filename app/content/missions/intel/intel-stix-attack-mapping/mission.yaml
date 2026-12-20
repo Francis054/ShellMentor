@@ -1,0 +1,127 @@
+slug: intel-stix-attack-mapping
+module: intel
+title: "Harmattan Viper: from a flash report to ATT&CK and STIX"
+level: intermediate
+lab: workbench
+minutes: 35
+order: 2
+summary: Read a threat report about a group attacking Ghanaian mobile money operators, map its behaviours to MITRE ATT&CK technique IDs, and query the attached STIX 2.1 bundle with jq to count indicators and follow relationships.
+brief_md: |
+  ## Situation
+  A sector sharing group has sent your bank a flash report about **Harmattan Viper** (a fictional group), together with a STIX 2.1 bundle of indicators. Your CISO wants two things before the afternoon meeting: the attack mapped to MITRE ATT&CK so the SOC can check detection coverage, and a quick summary of what the STIX bundle contains.
+
+  ## Your evidence (in `~/missions/intel-stix-attack-mapping/`)
+  - `cti-report.md`: the flash report. Read it with `less`.
+  - `hv-bundle.json`: a STIX 2.1 bundle. It holds an `objects` array. Each object has a `type` (`indicator`, `malware`, `intrusion-set`, `relationship`, ...) and an `id`. Relationship objects link a `source_ref` to a `target_ref` with a `relationship_type` such as `uses` or `indicates`.
+  - `attack-techniques.csv`: the ATT&CK techniques your SOC tracks. Use **these IDs** in your answers.
+
+  ## Tools you will use
+  - `jq`, for example:
+    - `jq '[.objects[] | select(.type=="indicator")] | length' hv-bundle.json`
+    - `jq -r '.objects[] | select(.type=="malware") | "\(.id) \(.name)"' hv-bundle.json`
+  - `grep` and `less attack-techniques.csv` to read the technique list.
+
+  ## Rules
+  Map each behaviour to the **most specific** technique in the CSV that fits what the report actually describes. Read carefully: some techniques in the list are close but wrong.
+objectives:
+  - key: indicator_count
+    prompt: How many indicator objects are in the STIX bundle?
+    answers: ["9"]
+    points: 10
+    hint: Select objects whose type is "indicator" and count them with length.
+    teach: >-
+      STIX 2.1 is the standard format for sharing threat intelligence between organisations. A bundle is a
+      JSON file with an objects array; every object has a type (indicator, malware, intrusion-set,
+      relationship and so on) and a unique id. Indicators are the patterns a SOC can detect, such as a domain
+      or a file hash. Counting objects by type is the first thing to do with any new bundle.
+    steps:
+      - say: >-
+          See which types of object the bundle holds and how many of each. jq -r prints plain text without
+          quotes; sort | uniq -c counts each type.
+        run: jq -r '.objects[].type' hv-bundle.json | sort | uniq -c
+      - say: >-
+          Count only the indicators with jq itself: select keeps the objects whose type is indicator, the [ ]
+          collects them into an array and length counts them.
+        run: jq '[.objects[] | select(.type=="indicator")] | length' hv-bundle.json
+    look_for: >-
+      The number printed by the last command (it matches the indicator line of the first step). Type the
+      number only.
+  - key: malware_name
+    prompt: Follow the "uses" relationship from the Harmattan Viper intrusion set. Which malware family does the group use?
+    answers: ["KoraLoader"]
+    points: 15
+    hint: Find the id of the intrusion-set named Harmattan Viper, then the relationship whose source_ref is that id and relationship_type is "uses". Its target_ref is a malware id. Another group in the bundle uses different malware.
+    teach: >-
+      STIX does not put links inside objects. Instead a separate relationship object says "source uses target"
+      or "indicator indicates malware", with source_ref and target_ref holding the ids. To answer "which
+      malware does this group use" you follow the chain: find the group's id, find the uses relationship that
+      starts at that id, then look up the object at its target_ref.
+    steps:
+      - say: >-
+          Find the id of each intrusion set (threat group). \(.id) puts the value of .id into the text.
+        run: jq -r '.objects[] | select(.type=="intrusion-set") | "\(.id) \(.name)"' hv-bundle.json
+      - say: >-
+          Find the uses relationship whose source_ref is the Harmattan Viper id from step 1. It points to a
+          malware id.
+        run: jq -r '.objects[] | select(.type=="relationship" and .relationship_type=="uses" and .source_ref=="<INTRUSION_SET_ID>") | .target_ref' hv-bundle.json
+      - say: Look up the malware object with that id (the target_ref from step 2) and print its name.
+        run: jq -r '.objects[] | select(.id=="<MALWARE_ID>") | .name' hv-bundle.json
+    look_for: >-
+      The name printed by the last command. Make sure you used the id of Harmattan Viper, not the other group
+      in the bundle. Type the malware name exactly.
+  - key: kora_indicator_count
+    prompt: How many indicators are linked to that malware by an "indicates" relationship?
+    answers: ["7"]
+    points: 20
+    hint: Count relationship objects with relationship_type "indicates" whose target_ref is the malware's id.
+    teach: >-
+      An indicates relationship says "this indicator is evidence of this malware" (or of this group). The
+      number of indicators tied to the malware tells the SOC how many detection rules to load for it. Some
+      indicators in the bundle point at the group instead of the malware, so you must match on the target_ref,
+      not just count all indicates relationships.
+    steps:
+      - say: >-
+          List every indicates relationship with its target. Some point at a malware id, some at an
+          intrusion-set id.
+        run: jq -r '.objects[] | select(.relationship_type=="indicates") | .target_ref' hv-bundle.json | sort | uniq -c
+      - say: Count only those whose target_ref is the malware id you found in the previous question.
+        run: jq '[.objects[] | select(.type=="relationship" and .relationship_type=="indicates" and .target_ref=="<MALWARE_ID>")] | length' hv-bundle.json
+    look_for: >-
+      The number printed by the last command. Type the number only.
+  - key: initial_access_technique
+    prompt: Which ATT&CK technique ID describes the initial access in the report?
+    answers: ["T1566.001"]
+    points: 15
+    hint: Was the payload delivered as a link or as a file attached to the email? Pick the matching sub-technique from attack-techniques.csv.
+    teach: >-
+      MITRE ATT&CK gives every attacker behaviour an ID, so different teams describe the same thing the same
+      way. Initial access by phishing has sub-techniques: a malicious file attached to the e-mail is different
+      from a link in the e-mail, and both are different from phishing through a chat or social media service.
+      Read what the report says the e-mail carried, then pick the matching ID from your SOC's list.
+    steps:
+      - say: Read the initial access step of the report. -A4 prints the 4 lines after the match too.
+        run: grep -A4 'Initial access' cti-report.md
+      - say: List the initial-access techniques your SOC tracks. The second column is the tactic.
+        run: grep 'initial-access' attack-techniques.csv
+    look_for: >-
+      The report says how the payload arrived (as a link or as a file). In the second output, take the
+      technique ID in the first column of the line whose name matches that. Type the ID, for example in the
+      form T1234.001.
+  - key: exfil_technique
+    prompt: Which ATT&CK technique ID describes how the data was exfiltrated?
+    answers: ["T1041"]
+    points: 15
+    hint: Re-read step 6. Was a cloud service or a different protocol used, or the same channel as command and control?
+    teach: >-
+      Exfiltration is how stolen data leaves the network. ATT&CK splits it by the route: the same channel
+      already used for command and control, a different protocol, or a web or cloud storage service. The route
+      matters for defence: data leaving over the existing C2 channel is stopped by blocking that C2 server,
+      while cloud uploads need different controls.
+    steps:
+      - say: Read the exfiltration step of the report.
+        run: grep -A3 'Exfiltration' cti-report.md
+      - say: List the exfiltration techniques your SOC tracks.
+        run: grep 'exfiltration' attack-techniques.csv
+    look_for: >-
+      Match the report's description (which channel was used, and whether cloud storage or another protocol
+      was seen) to one line of the second output. Type the technique ID from the first column.

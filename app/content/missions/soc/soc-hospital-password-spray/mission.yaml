@@ -1,0 +1,137 @@
+slug: soc-hospital-password-spray
+module: soc
+title: "Night alarm at St. Akua Memorial: one password, many doors"
+level: intermediate
+lab: workbench
+minutes: 35
+order: 4
+summary: A hospital's Windows Security events show failed logons from two places overnight. Use jq to tell brute force from password spraying, find the account that fell, and follow the attacker through account creation to a credential dump.
+brief_md: |
+  ## Situation
+  **St. Akua Memorial Hospital** (fictional, Kumasi) runs its patient records on a Windows domain (`AKUAMH`). Staff work from home through a remote desktop server, `AMH-RDS01`, reachable via the VPN gateway pool. On the morning of 8 December 2026 the SIEM fired two alerts: "many failed logons" and "new privileged account". The day-shift lead asks you to work out what really happened before the ward systems get busy.
+
+  ## Your evidence (in `~/missions/soc-hospital-password-spray/`)
+  - `security.jsonl`: Windows Security log events from the domain controller, the RDS server and workstations, exported as one JSON object per line. Event IDs you will meet:
+
+  | EventID | Meaning |
+  |---|---|
+  | 4624 | successful logon (`LogonType` 10 = remote desktop) |
+  | 4625 | failed logon (`SubStatus` 0xC000006A = wrong password, 0xC0000064 = no such user) |
+  | 4672 | special privileges assigned to a new logon |
+  | 4688 | new process created (`NewProcessName`, `CommandLine`) |
+  | 4720 | user account created |
+  | 4728 / 4732 | member added to a global / local security group |
+
+  For logons the account is `TargetUserName` and the source is `IpAddress`. For actions (4688, 4720, 4732) the account that did it is `SubjectUserName`.
+
+  ## Tools you will use
+  `jq` is your main tool, for example:
+  `jq -r 'select(.EventID==4625) | [.IpAddress, .TargetUserName] | @tsv' security.jsonl`
+  then `sort`, `uniq -c`, `sort -rn`, `wc -l`.
+
+  ## Rules
+  Read-only evidence: do not edit `security.jsonl`. The hospital's IT admin `it.kwarteng` also created an account that day as part of normal work; make sure you follow the attacker, not the admin.
+objectives:
+  - key: spray_ip
+    prompt: Two sources caused bursts of failed logons. One hammered a single account (brute force); the other tried a few passwords against many different accounts (password spraying). Which IP address did the password spraying?
+    answers: ["198.51.100.140"]
+    points: 10
+    hint: Counting 4625 events per IP is not enough. Count how many DIFFERENT TargetUserName values each IP failed on (sort -u the IP+user pairs first).
+    teach: >-
+      Brute force and password spraying both leave many failed logons (EventID 4625), so a plain count of
+      failures per IP cannot tell them apart. The difference is the shape: brute force tries many passwords
+      on one account, while spraying tries one or two common passwords on many accounts, to stay under the
+      lockout limit. So for each source IP, count how many DIFFERENT account names it failed on.
+    steps:
+      - say: >-
+          Look at the failed logons first. jq -r prints raw text, select() keeps only events with EventID 4625,
+          and @tsv prints the chosen fields separated by tabs.
+        run: "jq -r 'select(.EventID==4625) | [.IpAddress, .TargetUserName] | @tsv' security.jsonl | head"
+      - say: >-
+          Count failures per IP. This shows who failed the most, but not whether they tried one account or many.
+        run: "jq -r 'select(.EventID==4625) | .IpAddress' security.jsonl | sort | uniq -c | sort -rn | head -5"
+      - say: >-
+          Now remove repeated IP+account pairs with sort -u (unique), keep only the IP column with cut -f1,
+          and count again. Each IP is now counted once per different account it tried.
+        run: "jq -r 'select(.EventID==4625) | [.IpAddress, .TargetUserName] | @tsv' security.jsonl | sort -u | cut -f1 | sort | uniq -c | sort -rn | head -5"
+    look_for: >-
+      The first line of the last list: the IP that failed on by far the most different accounts. The IP at the
+      top of the plain failure count in step 2 is the brute forcer, not the sprayer. Type just the IP address.
+  - key: sprayed_accounts
+    prompt: How many distinct account names did the spraying IP try (failed logons only)?
+    answers: ["35"]
+    points: 15
+    hint: Select EventID 4625 from that IP, print TargetUserName, then sort -u | wc -l.
+    teach: >-
+      The number of accounts targeted tells the hospital how wide the attack was and how many staff should
+      change their password. Count each account name once, even if the attacker tried it twice.
+    steps:
+      - say: >-
+          List the account names the spraying IP failed on. Put the IP you found in the last question in place
+          of <SPRAY_IP>; "and" in select() means both conditions must be true.
+        run: "jq -r 'select(.EventID==4625 and .IpAddress==\"<SPRAY_IP>\") | .TargetUserName' security.jsonl | sort -u | head"
+      - say: Keep each name once with sort -u, then count the lines with wc -l.
+        run: "jq -r 'select(.EventID==4625 and .IpAddress==\"<SPRAY_IP>\") | .TargetUserName' security.jsonl | sort -u | wc -l"
+    look_for: The single number printed by the last command. Type the number only.
+  - key: compromised_account
+    prompt: The spray worked once. Which account logged on successfully from the spraying IP?
+    answers: ["e.owusu", "AKUAMH\\e.owusu"]
+    points: 15
+    hint: Look for EventID 4624 with the same IpAddress.
+    teach: >-
+      A spray succeeds when one person used the weak password the attacker guessed. A failed logon is 4625;
+      a successful one is 4624. A 4624 from the same outside IP is the moment the attacker got in, and
+      TargetUserName names the account they now control.
+    steps:
+      - say: >-
+          See which accounts logged on successfully at all. Most will be normal staff from inside addresses.
+        run: "jq -r 'select(.EventID==4624) | [.IpAddress, .TargetUserName] | @tsv' security.jsonl | sort | uniq -c | sort -rn | head"
+      - say: List every successful logon (4624) from the spraying IP, with its time and account.
+        run: "jq -r 'select(.EventID==4624 and .IpAddress==\"<SPRAY_IP>\") | [.TimeCreated, .TargetUserName, .LogonType] | @tsv' security.jsonl"
+    look_for: >-
+      The account name (middle column) on the EARLIEST line. Any later logon from the same IP uses an account
+      the attacker made afterwards, so it is not the one the spray cracked. Type the account name, for example
+      first-initial.surname.
+  - key: new_account
+    prompt: Using the compromised account, the attacker created a new account and put it in a powerful group. What is the new account's name?
+    answers: ["svc_sqlbackup"]
+    points: 20
+    hint: Find EventID 4720 events and check SubjectUserName to see who created each account. EventID 4732 shows which group it joined.
+    teach: >-
+      Attackers often create their own account so they keep access even if the stolen password is changed.
+      EventID 4720 records an account being created: SubjectUserName is who created it and TargetUserName is the
+      new account. EventID 4732 shows it being added to a group. The IT admin also created an account that
+      day, so check who did the creating.
+    steps:
+      - say: List every account creation with its time, who created it and the new account name.
+        run: "jq -r 'select(.EventID==4720) | [.TimeCreated, .SubjectUserName, .TargetUserName] | @tsv' security.jsonl"
+      - say: >-
+          Check the group changes too. "or" in select() keeps events that match either ID. A new account
+          added to Administrators is a big red flag.
+        run: "jq -r 'select(.EventID==4732 or .EventID==4728) | [.TimeCreated, .SubjectUserName, .MemberName, .TargetUserName] | @tsv' security.jsonl"
+    look_for: >-
+      The line in step 1 where the creator (middle column) is the compromised account you found, not the IT
+      admin. The new account name is the last column. Step 2 confirms it was put in a powerful group. Type the
+      account name only.
+  - key: dump_tool
+    prompt: Logged on as the new account, the attacker dumped the memory of the LSASS process to steal more passwords. What is the file name of the program they used?
+    answers: ["pd64.exe"]
+    points: 20
+    hint: List the 4688 events whose SubjectUserName is the new account and read the command lines. Look for a dump option (-ma) aimed at the LSASS process ID found with tasklist.
+    teach: >-
+      LSASS is the Windows process that holds logged-on users' passwords and hashes in memory. Attackers dump
+      its memory to a file and crack it later. EventID 4688 records every new process with its full path
+      (NewProcessName) and CommandLine, so listing what the attacker's new account ran tells the story:
+      first they find the LSASS process ID, then they dump it.
+    steps:
+      - say: >-
+          List every process started by the attacker's new account, in time order. Put the account name you
+          found in the last question in place of <NEW_ACCOUNT>.
+        run: "jq -r 'select(.EventID==4688 and .SubjectUserName==\"<NEW_ACCOUNT>\") | [.TimeCreated, .NewProcessName, .CommandLine] | @tsv' security.jsonl"
+      - say: >-
+          Keep only the command that makes a full memory dump. The -ma option means "write a full memory dump";
+          jq's test() checks whether the text contains it.
+        run: "jq -r 'select(.EventID==4688 and .SubjectUserName==\"<NEW_ACCOUNT>\" and (.CommandLine|test(\"-ma \"))) | .NewProcessName' security.jsonl"
+    look_for: >-
+      The path printed by step 2. The answer is only the file name at the end, after the last backslash,
+      ending in .exe. Type just that file name.

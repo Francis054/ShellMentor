@@ -1,0 +1,105 @@
+slug: soc-momo-ssh-bruteforce
+module: soc
+title: "Night shift at KwikPay: who broke in?"
+level: beginner
+lab: workbench
+minutes: 25
+order: 1
+summary: A mobile money agent gateway logged a burst of SSH failures overnight. Read the auth.log with grep, awk, sort and uniq to find the attacker, the account they broke into and what they did next.
+brief_md: |
+  ## Situation
+  You are on the night shift at the SOC of **KwikPay** (a fictional mobile money (MoMo) operator in Accra). At 06:00 the server team reports that the agent gateway `kp-agent-gw01` "felt slow overnight". They have copied its SSH log for you.
+
+  ## Your evidence
+  - `~/missions/soc-momo-ssh-bruteforce/auth.log`: one night of `sshd` and `sudo` logs (times are GMT).
+
+  Staff connect from the office range `10.20.0.0/16` with SSH keys. Anything else deserves a look.
+
+  ## Tools you will use
+  `grep`, `awk`, `cut`, `sort`, `uniq -c`, `wc -l` and `less`. Useful patterns: `Failed password`, `Accepted`, `sudo`.
+
+  ## Rules
+  This is read-only evidence: do not edit `auth.log`. Answer from the log, not from guesses.
+objectives:
+  - key: attacker_ip
+    prompt: Which IP address ran the brute-force attack?
+    answers: ["203.0.113.45"]
+    points: 10
+    hint: "Pull out the IP address that follows \"from\" in every Failed password line, then count with sort | uniq -c | sort -rn."
+    teach: >-
+      A brute-force attack is one machine guessing passwords again and again, so it leaves a long run of
+      "Failed password" lines from the same source address. Analysts do not read every line: they pull out
+      the field they care about (the source IP), count how often each value appears, and look at the top of
+      the list. Normal staff mistype a password once or twice; an attacker fails hundreds of times.
+    steps:
+      - say: First look at what a failed login line looks like. The IP address comes right after the word "from".
+        run: grep 'Failed password' auth.log | head -5
+      - say: >-
+          Keep only the "from <IP>" part of each line with grep -o (print only the match) and -E (extended
+          pattern). Then sort the IPs, count each one with uniq -c, and sort the counts from biggest to smallest with sort -rn.
+        run: grep 'Failed password' auth.log | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn | head
+    look_for: >-
+      The first line of the counted list: the IP address with by far the biggest number in front of it. Type
+      just the IP address.
+  - key: failed_count
+    prompt: How many "Failed password" lines came from that IP address?
+    answers: ["147"]
+    points: 10
+    hint: Combine two greps (Failed password and the IP), then count lines with wc -l.
+    teach: >-
+      Counting matters in a report: "over a hundred failures in twenty minutes" tells management this was automated, not a
+      tired employee. To count lines that match two conditions, filter twice in a row: each grep keeps only the
+      lines that match, and the next grep works on what is left.
+    steps:
+      - say: Keep the failed logins, then keep only those from the attacker's IP (the one you found in the last question).
+        run: grep 'Failed password' auth.log | grep 'from <ATTACKER_IP> ' | head -3
+      - say: Now count those lines instead of printing them. grep -c prints the number of matching lines.
+        run: grep 'Failed password' auth.log | grep -c 'from <ATTACKER_IP> '
+    look_for: The single number printed by the last command. Type the number only.
+  - key: compromised_user
+    prompt: Which account did the attacker log in to successfully?
+    answers: ["agentops"]
+    points: 15
+    hint: Look for "Accepted password" (not "Accepted publickey") lines from the attacker's IP address.
+    teach: >-
+      A brute force only matters if it worked. sshd writes "Accepted" when a login succeeds, followed by the
+      method: "password" or "publickey". Staff here use keys, so an "Accepted password" from an outside IP
+      is the moment the attacker got in. The account name comes after the word "for".
+    steps:
+      - say: List every successful login and see which methods and addresses appear.
+        run: grep 'Accepted' auth.log
+      - say: Narrow it to successful logins from the attacker's IP.
+        run: grep 'Accepted' auth.log | grep '<ATTACKER_IP>'
+    look_for: The word right after "Accepted password for" on that line. That is the account name.
+  - key: success_time
+    prompt: At what time (HH:MM:SS) did that successful login happen?
+    answers: ["02:45:42", "Nov 14 02:45:42"]
+    points: 10
+    hint: The time is the third field of the Accepted line.
+    teach: >-
+      Timelines are the backbone of incident response: when did they get in, and what happened next? Each log
+      line starts with the date and time. awk splits a line into fields on spaces, so the month is field 1,
+      the day field 2 and the time field 3.
+    steps:
+      - say: Find the attacker's successful login line again.
+        run: grep 'Accepted password' auth.log | grep '<ATTACKER_IP>'
+      - say: Print only the third field (the time) with awk.
+        run: "grep 'Accepted password' auth.log | grep '<ATTACKER_IP>' | awk '{print $3}'"
+    look_for: The time printed, in the form HH:MM:SS. Type it exactly like that.
+  - key: file_read
+    prompt: After logging in, the attacker used sudo to read one file. What is its full path?
+    answers: ["/etc/kwikpay/float.conf"]
+    points: 15
+    hint: sudo writes lines containing COMMAND=. Find the one for the compromised account.
+    teach: >-
+      After breaking in, attackers try to see or take something valuable. sudo logs every command it runs as
+      root, with the user who ran it and "COMMAND=" followed by the full command. Reading those lines for the
+      compromised account shows exactly what they did.
+    steps:
+      - say: List every command run through sudo.
+        run: grep 'COMMAND=' auth.log
+      - say: Keep only the commands run by the account the attacker broke into.
+        run: grep 'COMMAND=' auth.log | grep '<USERNAME>'
+    look_for: >-
+      The part after "COMMAND=". The program is cat, and the file it read is the full path after it,
+      starting with /. Type the full path.

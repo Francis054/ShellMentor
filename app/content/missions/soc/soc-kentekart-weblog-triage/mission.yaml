@@ -1,0 +1,125 @@
+slug: soc-kentekart-weblog-triage
+module: soc
+title: "Black Friday at KenteKart: who is poking the shop?"
+level: beginner
+lab: workbench
+minutes: 25
+order: 3
+summary: An online shop's web server log is full of noise on its busiest day. Use grep, awk, sort and uniq to spot the vulnerability scanner, the broken promo link and the visitor who tried SQL injection.
+brief_md: |
+  ## Situation
+  It is Black Friday at **KenteKart** (a fictional Ghanaian online shop selling kente, shea butter and crafts, `shop.kentekart.example`). Sales are booming, but the web team says the site "throws lots of errors" and a developer saw strange product URLs in the log. The SOC lead hands you six hours of the web server access log and asks for a quick triage.
+
+  ## Your evidence (in `~/missions/soc-kentekart-weblog-triage/`)
+  - `access.log`: Apache/Nginx "combined" format, one request per line:
+    `client_ip - - [time] "METHOD /path HTTP/1.1" status bytes "referer" "user-agent"`
+
+  With `awk` (default space separator), the client IP is field `$1`, the path is `$7`, the status code is `$9` and the response size is `$10`. The user agent is easier to pull out with `awk -F'"' '{print $6}'`.
+
+  `10.10.0.5` is KenteKart's own uptime monitor; ignore it.
+
+  ## Tools you will use
+  `grep`, `awk`, `sort`, `uniq -c`, `sort -rn`, `head`, `wc -l`, `less`. To read URL-encoded text (`%20` is a space, `%27` is a quote), `python3 -c 'import urllib.parse,sys; print(urllib.parse.unquote(sys.argv[1]))' 'text'` helps.
+
+  ## Rules
+  Read-only evidence: do not edit `access.log`. Every answer comes from the log.
+objectives:
+  - key: scanner_ip
+    prompt: One IP address ran an automated vulnerability scanner and produced far more "404 Not Found" responses than anyone else. Which IP?
+    answers: ["198.51.100.73"]
+    points: 10
+    hint: "Keep only lines where field 9 is 404, print field 1, then count with sort | uniq -c | sort -rn."
+    teach: >-
+      A vulnerability scanner asks for hundreds of well-known risky paths (old admin pages, backup files,
+      config files) to see which ones exist. Most of them do not, so the server answers "404 Not Found" again
+      and again. Real shoppers only hit a 404 now and then. Counting 404 responses per client IP makes the
+      scanner stand out at the top of the list.
+    steps:
+      - say: >-
+          Look at a few lines first. awk splits each line on spaces: field 1 ($1) is the client IP and field 9
+          ($9) is the status code.
+        run: "awk '{print $1, $9, $7}' access.log | head"
+      - say: >-
+          Keep only lines where field 9 is 404 and print the IP. Then sort, count each IP with uniq -c, and put
+          the biggest counts first with sort -rn (numeric, reverse).
+        run: "awk '$9==404 {print $1}' access.log | sort | uniq -c | sort -rn | head -5"
+    look_for: >-
+      The first line of the counted list: the IP with by far the largest number of 404s. Type just the IP
+      address.
+  - key: scanner_tool
+    prompt: Which scanning tool was it? Give the tool name from its user agent.
+    answers: ["nikto", "nikto/2.5.0"]
+    points: 10
+    hint: Look at the user-agent string (the 6th field when you split on double quotes) of a few requests from that IP.
+    teach: >-
+      Every request carries a user-agent string that says which program sent it. Browsers say "Mozilla ...
+      Chrome" or "Safari". Many attack tools leave their own name and version in it, unless the attacker
+      changes it. The user agent is the last quoted part of each line.
+    steps:
+      - say: >-
+          Show a few full requests from the scanner. Put the IP you found in the last question in place of
+          <SCANNER_IP>; the ^ means "line starts with" and the space after the IP stops a longer IP matching.
+        run: "grep '^<SCANNER_IP> ' access.log | head -3"
+      - say: >-
+          Print only the user agent. awk -F'"' splits the line on double quotes instead of spaces, which makes
+          the user agent field 6. sort | uniq -c | head groups the repeats.
+        run: "grep '^<SCANNER_IP> ' access.log | awk -F'\"' '{print $6}' | sort | uniq -c | head -5"
+    look_for: >-
+      Inside the brackets in the user agent there is a tool name followed by a slash and a version number.
+      Type the tool name (lower case is fine).
+  - key: top_404_path
+    prompt: Ignoring who asked, which path got the most "404 Not Found" responses? (The web team needs to fix that broken link.)
+    answers: ["/images/promo/black-friday-banner.jpg"]
+    points: 15
+    hint: Same counting trick as before, but print field 7 (the path) instead of the IP. The scanner tried each path only once.
+    teach: >-
+      Not every 404 is an attack. A broken link on a busy page makes many normal shoppers hit a 404 for the
+      same file, and that hurts sales. The scanner asks for each path only once, so counting 404s per path
+      (not per IP) brings the broken link to the top.
+    steps:
+      - say: Keep only 404 lines and print field 7, the path that was asked for.
+        run: "awk '$9==404 {print $7}' access.log | head"
+      - say: Count how often each path got a 404, biggest first.
+        run: "awk '$9==404 {print $7}' access.log | sort | uniq -c | sort -rn | head -5"
+    look_for: >-
+      The path on the first line of the counted list, the one with the largest number. Type the full path,
+      starting with /.
+  - key: sqli_ip
+    prompt: Which IP address sent SQL injection attempts to the product page?
+    answers: ["203.0.113.88"]
+    points: 15
+    hint: "SQL injection leaves SQL words and quotes in the URL: search case-insensitively for UNION, SELECT or %27 (an encoded single quote)."
+    teach: >-
+      SQL injection puts database commands into a web form or URL, hoping the site pastes them into its own
+      query. In a log it shows up as SQL words (UNION, SELECT, ORDER BY) and quotes in the URL. Quotes are
+      often URL-encoded: %27 is a single quote and %20 is a space. Search for those and see who sent them.
+    steps:
+      - say: >-
+          Search case-insensitively (-i) for any of the words with -E (extended pattern, where | means "or").
+        run: "grep -iE 'union|select|%27' access.log | head"
+      - say: Print only the client IP of those lines and count them.
+        run: "grep -iE 'union|select|%27' access.log | awk '{print $1}' | sort | uniq -c | sort -rn"
+    look_for: The IP address on the first line of the count, the one that sent the SQL-looking requests. Type just the IP.
+  - key: dumped_table
+    prompt: One injection that uses UNION SELECT came back with HTTP 200 and a much bigger response than the others. Which database table did it read from?
+    answers: ["kk_admin_users"]
+    points: 20
+    hint: List that IP's requests with their status and size (fields 9 and 10). Decode the URL of the big 200 response and read the word after FROM.
+    teach: >-
+      Most injection attempts fail (status 500, a tiny error page). The dangerous one is the request that
+      returned 200 OK with a much larger response: the database answered and sent data back. In a UNION SELECT,
+      the table being read is the word right after FROM. The URL is encoded, so decode it to read it easily.
+    steps:
+      - say: >-
+          List the attacker's requests with status (field 9), size in bytes (field 10) and path (field 7). Put
+          the IP from the last question in place of <SQLI_IP>.
+        run: "grep '^<SQLI_IP> ' access.log | awk '{print $9, $10, $7}'"
+      - say: >-
+          Keep only UNION requests that got 200, and sort them by size with sort -n (numbers, smallest first),
+          so the biggest is last.
+        run: "grep '^<SQLI_IP> ' access.log | grep UNION | awk '$9==200 {print $10, $7}' | sort -n"
+      - say: >-
+          Take the biggest one with tail -1 and decode it. The small python3 program turns %20 back into spaces
+          (urllib.parse.unquote).
+        run: "grep '^<SQLI_IP> ' access.log | grep UNION | awk '$9==200 {print $10, $7}' | sort -n | tail -1 | python3 -c 'import sys,urllib.parse; print(urllib.parse.unquote(sys.stdin.read()))'"
+    look_for: The word right after FROM in the decoded line, before the two dashes (--). That is the table name. Type it exactly.

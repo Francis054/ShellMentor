@@ -1,0 +1,100 @@
+slug: grc-accra-clinic-risk
+title: "Risk assessment for an Accra private clinic"
+summary: Assess four information risks at a private clinic in East Legon, which has patient records, a booking web app and MoMo payments. Score them on a 5×5 matrix, choose a treatment and an owner, and propose a control.
+difficulty: beginner
+order: 1
+brief_md: |
+  ## Situation
+  **Adom Family Clinic** (fictional) is a private clinic in East Legon, Accra, with 40 staff. The Medical Director has asked you, a junior GRC consultant, to help build the clinic's first **risk register**. The clinic is registered with the Data Protection Commission as a data controller under the **Data Protection Act 2012 (Act 843)**. It holds health data, which is special personal data and needs extra care.
+
+  ## Key assets
+  - **EMR server**: an on-premises Windows server in a back office, holding about 18,000 patient records (diagnoses, lab results, phone numbers, Ghana Card numbers).
+  - **Booking web app**: patients book appointments online. A new version (v2) went live in January. The old v1 site is still online at a separate address "just in case".
+  - **Payments**: patients pay consultation fees by mobile money (MoMo) and card.
+  - **Guest Wi-Fi** in the waiting room.
+
+  ## Scoring scales (agreed with the Medical Director)
+  - **Likelihood**: 1 rare (not expected within 5 years), 2 unlikely, 3 possible (within 1–2 years), 4 likely (expected this year), 5 almost certain.
+  - **Impact**: 1 negligible, 2 minor, 3 moderate (a day of disruption, limited data exposure), 4 major (several days of disruption or sensitive data exposed, regulator interest), 5 severe (clinic cannot operate, large-scale health-data breach or patient harm).
+  - **Risk appetite**: the clinic accepts risks scoring **4 or less** without further treatment. Anything higher must be treated.
+
+  For each risk, give the likelihood, impact, treatment and risk owner, and describe the main control you would apply. Scores within one point of the model answer earn partial credit. Justify your thinking in the control field.
+
+tasks:
+  - key: r1
+    title: "Risk 1 — Ransomware on the EMR server"
+    prompt: Assess this risk.
+    data:
+      context: |
+        Asset: EMR server with about 18,000 patient records.
+        Threat: criminal ransomware groups, which commonly target healthcare because downtime is so costly.
+        Vulnerabilities: reception and nursing staff have never had phishing training; everyone shares one Windows login on the reception PC; the EMR server is backed up nightly to a USB drive that stays plugged into the server; the server runs an operating system version that still receives updates, but patches are applied "when IT has time" (last done five months ago).
+        Business note: if the EMR is down, doctors cannot see histories or lab results, and the clinic would have to turn patients away.
+    fields:
+      - {name: likelihood, label: Likelihood (1-5), type: number}
+      - {name: impact, label: Impact (1-5), type: number}
+      - {name: treatment, label: Treatment, type: choice, options: [avoid, mitigate, transfer, accept]}
+      - {name: owner, label: Risk owner, type: choice, options: ["Medical Director", "Practice Manager", "IT Manager", "Finance Manager", "Data Protection Supervisor"]}
+      - {name: control, label: "What control would you apply?", type: text}
+    expected: {likelihood: 4, impact: 5, treatment: mitigate, owner: "Medical Director"}
+    points: {likelihood: 1, impact: 1, treatment: 2, owner: 1, control: 3}
+    rubric: "A strong answer proposes layered mitigation: (1) offline or immutable backups that are disconnected from the server (the always-attached USB drive will be encrypted too), with regular restore tests, (2) a regular patching cadence, (3) unique named accounts instead of a shared login, with MFA for remote access, (4) phishing awareness training, and (5) EDR or anti-malware and an incident response plan. It explains that the Medical Director owns the risk because it threatens the whole clinic's operation and the duties under Act 843, while the IT Manager delivers the controls. A score of 20 (critical) is far above the appetite of 4."
+
+  - key: r2
+    title: "Risk 2 — The forgotten v1 booking site"
+    prompt: Assess this risk.
+    data:
+      context: |
+        Asset: the old v1 booking web app, still online at a separate address. It contains 3 years of past bookings (names, phone numbers, reason for visit).
+        Threat: opportunistic attackers scanning the internet for vulnerable web applications.
+        Vulnerabilities: v1 runs a content management system with three plugins that have not been updated since 2023, one of which has a publicly known, actively exploited SQL injection vulnerability. Nobody monitors v1's logs.
+        Business note: all bookings now go through v2. Staff confirm that nobody has used v1 since February. Its data has already been migrated to v2.
+    fields:
+      - {name: likelihood, label: Likelihood (1-5), type: number}
+      - {name: impact, label: Impact (1-5), type: number}
+      - {name: treatment, label: Treatment, type: choice, options: [avoid, mitigate, transfer, accept]}
+      - {name: owner, label: Risk owner, type: choice, options: ["Medical Director", "Practice Manager", "IT Manager", "Finance Manager", "Data Protection Supervisor"]}
+      - {name: control, label: "What control would you apply?", type: text}
+    expected: {likelihood: 5, impact: 4, treatment: avoid, owner: ["Practice Manager", "IT Manager"]}
+    points: {likelihood: 1, impact: 1, treatment: 2, owner: 1, control: 3}
+    rubric: "A strong answer recognises that v1 has no business purpose, so the best treatment is to avoid the risk by decommissioning it: take the site offline, securely delete or archive its database in line with the clinic's retention policy and Act 843, remove its DNS records and hosting, and confirm the data is in v2. Patching (mitigate) is a weaker choice for a system nobody needs. A strong answer also suggests keeping an inventory of internet-facing assets so that forgotten sites are caught, and checking v1's logs for signs of past compromise before deleting it, because a breach of booking data with visit reasons may need handling under Act 843."
+
+  - key: r3
+    title: "Risk 3 — Building an in-house MoMo payment integration"
+    prompt: Assess this risk and choose the treatment for the decision in front of the clinic.
+    data:
+      context: |
+        Asset: patient payments (MoMo and card) for consultations.
+        Proposal: the clinic's freelance developer wants to build a direct MoMo and card integration into the booking app. It would store wallet numbers, card details and the payment API keys on the clinic's web server.
+        Threats: payment fraud, theft of API keys, card-data theft.
+        Vulnerabilities: the clinic has no in-house security expertise, no PCI DSS experience, and one freelance developer.
+        Alternative: a licensed payment service provider (PSP) offers a hosted checkout page. Card and wallet details never touch the clinic's servers, and the PSP's contract makes it responsible for securing the payment flow and handling chargebacks and fraud disputes. The fee is about the same as the developer's maintenance cost.
+    fields:
+      - {name: likelihood, label: Likelihood (1-5), type: number}
+      - {name: impact, label: Impact (1-5), type: number}
+      - {name: treatment, label: Treatment, type: choice, options: [avoid, mitigate, transfer, accept]}
+      - {name: owner, label: Risk owner, type: choice, options: ["Medical Director", "Practice Manager", "IT Manager", "Finance Manager", "Data Protection Supervisor"]}
+      - {name: control, label: "What control would you apply?", type: text}
+    expected: {likelihood: 3, impact: 4, treatment: transfer, owner: "Finance Manager"}
+    points: {likelihood: 1, impact: 1, treatment: 2, owner: 1, control: 3}
+    rubric: "A strong answer chooses transfer: use the licensed PSP's hosted checkout, so that card and wallet data and most of the payment security burden sit with a specialist under contract. It notes that accountability is not transferred, so the clinic must still do due diligence on the PSP (licensing by the Bank of Ghana, security certifications such as PCI DSS, contract terms and incident notification), protect its own PSP account with MFA, and reconcile payments. It explains why the Finance Manager owns the risk, because they own payments and the PSP contract. Rating the inherent risk of the in-house option at about 3 × 4 = 12 is reasonable."
+
+  - key: r4
+    title: "Risk 4 — Misuse of the waiting-room guest Wi-Fi"
+    prompt: Assess this risk. Is it worth spending more on?
+    data:
+      context: |
+        Asset: guest Wi-Fi in the waiting room.
+        Threat: patients or visitors misusing the connection (heavy streaming, visiting inappropriate sites).
+        Existing controls: the guest Wi-Fi runs on a separate internet line from a different ISP, with no connection to the clinic network or EMR; there is a captive portal with acceptable-use terms; the bandwidth is capped; and the password changes monthly.
+        Proposed extra control: a per-user registration system with ID verification and full browsing logs, quoted at a cost similar to a nurse's annual salary.
+        Business note: worst case, the guest line slows down or the ISP sends a warning letter. No clinic or patient data is reachable from it.
+    fields:
+      - {name: likelihood, label: Likelihood (1-5), type: number}
+      - {name: impact, label: Impact (1-5), type: number}
+      - {name: treatment, label: Treatment, type: choice, options: [avoid, mitigate, transfer, accept]}
+      - {name: owner, label: Risk owner, type: choice, options: ["Medical Director", "Practice Manager", "IT Manager", "Finance Manager", "Data Protection Supervisor"]}
+      - {name: control, label: "What control would you apply?", type: text}
+    expected: {likelihood: 3, impact: 1, treatment: accept, owner: "Practice Manager"}
+    points: {likelihood: 1, impact: 1, treatment: 2, owner: 1, control: 3}
+    rubric: "A strong answer accepts the risk: the residual score of about 3 is within the appetite of 4, the existing controls (separate line, captive portal, bandwidth cap, password rotation) are proportionate, and the proposed registration system would cost far more than the harm it prevents. It also notes that collecting ID and full browsing logs would create new personal data to protect under Act 843, which adds risk. The acceptance must be formally signed by the Practice Manager, who runs the waiting-room facilities, recorded in the register and reviewed, for example annually or if the network design changes. A good answer says that keeping the guest network separate from the clinic network is the key control to maintain."

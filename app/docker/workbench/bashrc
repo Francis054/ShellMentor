@@ -1,0 +1,13 @@
+# ShellMentor workbench
+export PS1='\[\e[1;32m\]learner@workbench\[\e[0m\]:\[\e[1;33m\]\w\[\e[0m\]\$ '
+export HISTFILE=~/.bash_history HISTSIZE=5000 HISTTIMEFORMAT='%F %T '
+export PATH=$PATH:/usr/local/bin
+alias ll='ls -alF' la='ls -A' l='ls -CF' grep='grep --color=auto'
+[ -f /usr/share/bash-completion/bash_completion ] && . /usr/share/bash-completion/bash_completion
+if [ -z "$DHGH_GREETED" ]; then
+  export DHGH_GREETED=1
+  printf '\n\e[1;33m  ShellMentor · practice workbench\e[0m\n'
+  printf '  Isolated lab network · no internet · your mission files: \e[1m~/missions\e[0m\n'
+  [ -n "$DHGH_TARGETS" ] && printf '  Targets: \e[1;32m%s\e[0m\n' "$DHGH_TARGETS"
+  printf '  Wordlists: /opt/wordlists · Nuclei templates: /opt/nuclei-templates\n\n'
+fi

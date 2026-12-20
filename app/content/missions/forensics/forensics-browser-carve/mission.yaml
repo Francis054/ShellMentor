@@ -1,0 +1,162 @@
+slug: forensics-browser-carve
+module: forensics
+title: "Volta Cocoa Exporters: the phishing link and the deleted download"
+level: advanced
+lab: workbench
+minutes: 50
+order: 5
+summary: An accountant clicked a fake bank link. Query the Chrome History database with sqlite3, convert WebKit timestamps, then carve the deleted ZIP download out of unallocated disk space and prove it is the same file with SHA-256.
+brief_md: |
+  ## Situation
+  **Volta Cocoa Exporters** (fictional) in Ho ships cocoa beans through Tema port. On 4 March 2026 its accountant, Mawuli Agbeko, received an email "from Akoma Bank" about a remittance. He clicked, signed in, typed an OTP and downloaded a file. Later that day GHS 48,750 left the company account. Mawuli deleted the download when he became suspicious.
+
+  The company's real bank website is `www.akomabank.example`. The IT contractor imaged Mawuli's laptop and extracted two items for you.
+
+  ## Your evidence
+  - `~/missions/forensics-browser-carve/History`: Mawuli's Google Chrome history database (SQLite). Important tables: `urls` (one row per address), `visits` (one row per visit, `visits.url` points to `urls.id`), `downloads` and `downloads_url_chains`.
+  - `~/missions/forensics-browser-carve/unalloc.bin`: 512 KiB of **unallocated space** from the laptop's disk, where deleted files may still lie.
+
+  Chrome stores times as **WebKit timestamps**: microseconds since 1601-01-01 00:00:00 UTC. Ghana uses GMT (UTC+0), so UTC is also local time. In SQLite you can convert with `datetime(visit_time/1000000 - 11644473600, 'unixepoch')`.
+
+  ## Tools you will use
+  - `sqlite3 History` then `.tables`, `.schema downloads`, and `SELECT ...` queries. A join: `SELECT v.visit_time, u.url FROM visits v JOIN urls u ON u.id = v.url ORDER BY v.visit_time;`. `hex(hash)` shows a BLOB as hex.
+  - `grep -obUaP 'PK\x03\x04' unalloc.bin` prints the byte offset of every ZIP local file header. The end of a ZIP is its "end of central directory" record (`PK\x05\x06`), 22 bytes long when there is no comment.
+  - `dd if=unalloc.bin of=/tmp/x.zip bs=1 skip=<offset> count=<length>` or a few lines of `python3` to cut bytes out; `xxd -s <offset> -l 64 unalloc.bin` to look at them.
+  - `sha256sum`, `unzip -l`, `unzip -p`.
+
+  ## Rules
+  Do not change `History` or `unalloc.bin` (sqlite3 can write: only run SELECT queries, or work on a copy in `/tmp`). Write carved files to `/tmp`. Never run anything you carve.
+objectives:
+  - key: phishing_domain
+    prompt: Mawuli typed his bank credentials into a lookalike of www.akomabank.example. What is the lookalike's host name?
+    answers: ["akomabank-secure-login.example"]
+    points: 10
+    hint: List every URL in the urls table. Look for a host that contains the bank's name but is not www.akomabank.example (and note it is plain http).
+    teach: >-
+      Chrome keeps its history in a small SQLite database. The urls table has one row for every address
+      the browser has opened. Phishing sites copy the bank's look and often put the bank's name inside a
+      different host name, so you compare every host with the real one, www.akomabank.example. A look-
+      alike that uses plain http (no padlock) is another warning sign.
+    steps:
+      - say: >-
+          List the tables in the database. sqlite3 opens a SQLite file; -readonly makes sure you cannot change
+          the evidence by mistake. The text in quotes is the command to run.
+        run: 'sqlite3 -readonly History ''.tables'''
+      - say: >-
+          Print every address in the urls table with a SELECT query.
+        run: 'sqlite3 -readonly History ''SELECT id, url FROM urls;'''
+      - say: >-
+          Keep only the host name. cut -d/ -f3 splits each URL on the / character and keeps the third piece
+          (http: is the first, the empty part between // is the second). sort -u sorts and removes repeats.
+        run: 'sqlite3 -readonly History ''SELECT url FROM urls;'' | cut -d/ -f3 | sort -u'
+    look_for: >-
+      The host in the list that contains the bank's name but is not exactly www.akomabank.example. Type
+      the full host name, without http:// and without any path.
+  - key: first_visit_utc
+    prompt: When (UTC) did Mawuli FIRST visit the lookalike site? Format YYYY-MM-DD HH:MM:SS.
+    answer_regex: '^2026-03-04[ t]08:17:52(\.\d+)?( ?(utc|z|\+00:00))?$'
+    points: 15
+    hint: urls.last_visit_time is the LAST visit. Join visits to urls, filter on the host, take the smallest visit_time and convert it from WebKit time.
+    teach: >-
+      urls.last_visit_time only keeps the most recent visit to each address. Every single visit is a row
+      in the visits table, and visits.url points to urls.id. Joining the two tables gives a full timeline.
+      Chrome stores time as WebKit time (microseconds since 1601), so you divide by 1,000,000, subtract
+      11644473600 seconds to move to the Unix epoch (1970), and let SQLite's datetime() print it.
+    steps:
+      - say: >-
+          Join visits to urls and show every visit to the look-alike host, oldest first. Replace <PHISH_HOST>
+          with the host you found in the last question. LIKE '%...%' matches any URL that contains the host.
+          The time is still raw WebKit microseconds.
+        run: 'sqlite3 -readonly History "SELECT v.visit_time, u.url FROM visits v JOIN urls u ON u.id = v.url WHERE u.url LIKE ''%<PHISH_HOST>%'' ORDER BY v.visit_time;"'
+      - say: >-
+          Convert the times to readable UTC with datetime(... , 'unixepoch'). The first row is the first
+          visit.
+        run: 'sqlite3 -readonly History "SELECT datetime(v.visit_time/1000000 - 11644473600, ''unixepoch''), u.url FROM visits v JOIN urls u ON u.id = v.url WHERE u.url LIKE ''%<PHISH_HOST>%'' ORDER BY v.visit_time;"'
+      - say: >-
+          To be sure, ask SQLite for only the smallest (earliest) visit time with min().
+        run: 'sqlite3 -readonly History "SELECT datetime(min(v.visit_time)/1000000 - 11644473600, ''unixepoch'') FROM visits v JOIN urls u ON u.id = v.url WHERE u.url LIKE ''%<PHISH_HOST>%'';"'
+    look_for: >-
+      The date and time printed by the last command (the same as the first row of step 2). It is already
+      in the form YYYY-MM-DD HH:MM:SS and already UTC: type it as printed.
+  - key: download_name
+    prompt: What is the file name (not the full path) of the file downloaded from the lookalike site?
+    answers: ["Remittance_Advice_0304.zip"]
+    points: 15
+    hint: The downloads table has target_path; downloads_url_chains has the URL each download came from (same id).
+    teach: >-
+      Chrome records each download in two tables. downloads holds the file's saved path, size and SHA-256
+      hash. downloads_url_chains holds the web address it came from (and any redirects). Both use the same
+      id, so you find the id of the download from the bad site and then read its path.
+    steps:
+      - say: >-
+          See where every download came from. The first column is the download id.
+        run: 'sqlite3 -readonly History ''SELECT id, url FROM downloads_url_chains;'''
+      - say: >-
+          Read the saved path of the download that came from the look-alike host. Replace <DOWNLOAD_ID> with
+          its id from step 1.
+        run: 'sqlite3 -readonly History ''SELECT id, target_path FROM downloads WHERE id = <DOWNLOAD_ID>;'''
+    look_for: >-
+      The target_path is a full Windows path. The file name is the last part, after the final backslash
+      (\). Type only that file name, with its extension.
+  - key: zip_offset
+    prompt: The deleted download is still in unalloc.bin. At which byte offset (decimal) does the ZIP whose SHA-256 matches the hash recorded by Chrome start?
+    answers: ["203335", "0x31a47", "0x031a47", "0x00031a47"]
+    points: 25
+    hint: There is more than one PK\x03\x04 in the blob. For each candidate, cut from its start to the end of the next PK\x05\x06 record (+22 bytes), hash it and compare with hex(hash) from the downloads table. A ZIP with no end record is only a fragment.
+    teach: >-
+      Deleting a file usually only removes its name; the bytes stay on disk until something overwrites
+      them. File carving finds those bytes by their signatures. A ZIP starts with a local file header
+      PK\x03\x04 and ends with an end-of-central-directory record PK\x05\x06 that is 22 bytes long. A ZIP
+      with several files has several PK\x03\x04 headers, and old half-overwritten ZIPs leave headers too.
+      The hash Chrome saved proves which carved piece is the real download.
+    steps:
+      - say: >-
+          Get the size and SHA-256 hash Chrome recorded for the bad download (use the same <DOWNLOAD_ID> as
+          before). hex() shows the binary hash as text and lower() makes it lowercase like sha256sum prints.
+        run: 'sqlite3 -readonly History ''SELECT total_bytes, lower(hex(hash)) FROM downloads WHERE id = <DOWNLOAD_ID>;'''
+      - say: >-
+          Find every ZIP start. grep -o prints only the match, -b adds its byte offset, -a treats the binary
+          file as text, -U keeps the bytes as they are, and -P lets you write bytes as \x03.
+        run: 'grep -obUaP ''PK\x03\x04'' unalloc.bin'
+      - say: >-
+          Find the ZIP end records the same way. A real ZIP ends 22 bytes after its PK\x05\x06 offset. A start
+          with no end record after it is only a fragment.
+        run: 'grep -obUaP ''PK\x05\x06'' unalloc.bin'
+      - say: >-
+          Hash every candidate. The for loop takes each start offset; dd copies bytes from it (bs=1 means one
+          byte at a time, skip= is where to start, count= how many) up to the end record, and sha256sum hashes
+          them. Replace <END_OFFSET> with the PK\x05\x06 offset from step 3.
+        run: 'for off in $(grep -obUaP ''PK\x03\x04'' unalloc.bin | cut -d: -f1); do echo "$off $(dd if=unalloc.bin bs=1 skip=$off count=$((<END_OFFSET> + 22 - off)) 2>/dev/null | sha256sum)"; done'
+    look_for: >-
+      Each line of the last command is an offset followed by a hash. Find the line whose hash is exactly
+      the hash from step 1. The number at the start of that line is the answer: type it in decimal, as
+      printed. (Its length, end + 22 minus the offset, should also equal total_bytes.)
+  - key: payload_flag
+    prompt: Open the carved ZIP (do not run anything inside). The script inside has a build comment with a flag. What is it?
+    answers: ["DHGH{c4rv3d_fr0m_unall0c4t3d}"]
+    points: 25
+    hint: The files inside are compressed, so grep on unalloc.bin finds nothing. unzip -l lists the members; unzip -p prints one to the screen.
+    teach: >-
+      Now that you know where the ZIP starts and how long it is, cut it out into a separate file and open
+      it safely. ZIP members are compressed, so searching unalloc.bin for text finds nothing: you must
+      unpack them. unzip -p prints a member to the screen without saving or running it, which is the safe
+      way to read malware.
+    steps:
+      - say: >-
+          Cut the ZIP out into /tmp. Replace <ZIP_OFFSET> with the offset from the last question and <SIZE>
+          with total_bytes from the downloads table. status=none hides dd's progress text.
+        run: 'dd if=unalloc.bin of=/tmp/carved.zip bs=1 skip=<ZIP_OFFSET> count=<SIZE> status=none'
+      - say: >-
+          Prove it is the same file Chrome downloaded: the hash must match the one in the downloads table.
+        run: 'sha256sum /tmp/carved.zip'
+      - say: >-
+          List the files inside the ZIP without extracting them. One of them is a script (look at the last
+          extension: .js is JavaScript, even if the name also says .pdf).
+        run: 'unzip -l /tmp/carved.zip'
+      - say: >-
+          Print the first lines of the script to the screen. Replace <SCRIPT_NAME> with its name from the
+          list. Do not extract or run it.
+        run: 'unzip -p /tmp/carved.zip ''<SCRIPT_NAME>'' | head -5'
+    look_for: >-
+      The comment line that starts with // build: near the top of the script. The flag is the text after
+      it, starting with DHGH{ and ending with }. Type it exactly, braces included.

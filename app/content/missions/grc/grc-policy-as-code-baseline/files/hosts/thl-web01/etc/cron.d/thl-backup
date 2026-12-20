@@ -1,0 +1,2 @@
+# nightly backup to the DR site
+30 1 * * * root /usr/local/bin/thl-backup --target dr-nas.thl.example

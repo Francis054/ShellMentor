@@ -1,0 +1,201 @@
+Nov 14 00:17:00 kp-agent-gw01 sshd[20451]: Failed password for invalid user test from 198.51.100.23 port 52902 ssh2
+Nov 14 00:17:09 kp-agent-gw01 sshd[20461]: Failed password for invalid user test from 198.51.100.23 port 62577 ssh2
+Nov 14 00:17:18 kp-agent-gw01 sshd[20473]: Failed password for invalid user test from 198.51.100.23 port 49423 ssh2
+Nov 14 00:18:00 kp-agent-gw01 sshd[20474]: Connection closed by invalid user test 198.51.100.23 port 40314 [preauth]
+Nov 14 00:32:33 kp-agent-gw01 sshd[20027]: Accepted publickey for deploy from 10.20.8.5 port 40646 ssh2: ED25519 SHA256:Zm9vYmFyRmFrZUtleUZvclRyYWluaW5nT25seQ
+Nov 14 00:32:34 kp-agent-gw01 sshd[20063]: pam_unix(sshd:session): session opened for user deploy(uid=1003) by (uid=0)
+Nov 14 00:52:33 kp-agent-gw01 sshd[20085]: pam_unix(sshd:session): session closed for user deploy
+Nov 14 01:12:04 kp-agent-gw01 sshd[20508]: Failed password for ops.efua from 10.20.4.22 port 51898 ssh2
+Nov 14 01:29:18 kp-agent-gw01 sshd[20110]: Accepted publickey for ops.kwabena from 10.20.4.15 port 49878 ssh2: ED25519 SHA256:Zm9vYmFyRmFrZUtleUZvclRyYWluaW5nT25seQ
+Nov 14 01:29:19 kp-agent-gw01 sshd[20119]: pam_unix(sshd:session): session opened for user ops.kwabena(uid=1001) by (uid=0)
+Nov 14 01:36:18 kp-agent-gw01 sshd[20133]: pam_unix(sshd:session): session closed for user ops.kwabena
+Nov 14 02:31:05 kp-agent-gw01 sshd[20521]: Failed password for invalid user admin from 203.0.113.45 port 60780 ssh2
+Nov 14 02:31:12 kp-agent-gw01 sshd[20532]: Failed password for root from 203.0.113.45 port 46909 ssh2
+Nov 14 02:31:18 kp-agent-gw01 sshd[20565]: Failed password for invalid user oracle from 203.0.113.45 port 50931 ssh2
+Nov 14 02:31:24 kp-agent-gw01 sshd[20570]: Failed password for invalid user test from 203.0.113.45 port 47943 ssh2
+Nov 14 02:31:28 kp-agent-gw01 sshd[20573]: Failed password for invalid user support from 203.0.113.45 port 63211 ssh2
+Nov 14 02:31:35 kp-agent-gw01 sshd[20587]: Failed password for agentops from 203.0.113.45 port 44363 ssh2
+Nov 14 02:31:36 kp-agent-gw01 sshd[20591]: Disconnecting authenticating user agentops 203.0.113.45 port 45878: Too many authentication failures [preauth]
+Nov 14 02:31:39 kp-agent-gw01 sshd[20616]: Failed password for invalid user ubuntu from 203.0.113.45 port 42263 ssh2
+Nov 14 02:31:43 kp-agent-gw01 sshd[20653]: Failed password for invalid user momo from 203.0.113.45 port 40915 ssh2
+Nov 14 02:31:47 kp-agent-gw01 sshd[20683]: Failed password for invalid user kwikpay from 203.0.113.45 port 57770 ssh2
+Nov 14 02:31:52 kp-agent-gw01 sshd[20703]: Failed password for invalid user guest from 203.0.113.45 port 45545 ssh2
+Nov 14 02:32:00 kp-agent-gw01 sshd[20720]: Failed password for invalid user admin from 203.0.113.45 port 57232 ssh2
+Nov 14 02:32:04 kp-agent-gw01 sshd[20723]: Failed password for root from 203.0.113.45 port 46302 ssh2
+Nov 14 02:32:05 kp-agent-gw01 sshd[20757]: Disconnecting authenticating user root 203.0.113.45 port 42263: Too many authentication failures [preauth]
+Nov 14 02:32:11 kp-agent-gw01 sshd[20763]: Failed password for invalid user oracle from 203.0.113.45 port 47688 ssh2
+Nov 14 02:32:15 kp-agent-gw01 sshd[20789]: Failed password for invalid user test from 203.0.113.45 port 41481 ssh2
+Nov 14 02:32:21 kp-agent-gw01 sshd[20817]: Failed password for invalid user support from 203.0.113.45 port 55774 ssh2
+Nov 14 02:32:25 kp-agent-gw01 sshd[20836]: Failed password for agentops from 203.0.113.45 port 63427 ssh2
+Nov 14 02:32:29 kp-agent-gw01 sshd[20839]: Failed password for invalid user ubuntu from 203.0.113.45 port 61969 ssh2
+Nov 14 02:32:37 kp-agent-gw01 sshd[20847]: Failed password for invalid user momo from 203.0.113.45 port 49767 ssh2
+Nov 14 02:32:38 kp-agent-gw01 sshd[20881]: Disconnecting invalid user momo 203.0.113.45 port 60336: Too many authentication failures [preauth]
+Nov 14 02:32:41 kp-agent-gw01 sshd[20883]: Failed password for invalid user kwikpay from 203.0.113.45 port 56274 ssh2
+Nov 14 02:32:49 kp-agent-gw01 sshd[20895]: Failed password for invalid user guest from 203.0.113.45 port 63817 ssh2
+Nov 14 02:32:54 kp-agent-gw01 sshd[20922]: Failed password for invalid user admin from 203.0.113.45 port 57065 ssh2
+Nov 14 02:33:01 kp-agent-gw01 sshd[20927]: Failed password for root from 203.0.113.45 port 42985 ssh2
+Nov 14 02:33:09 kp-agent-gw01 sshd[20958]: Failed password for invalid user oracle from 203.0.113.45 port 45748 ssh2
+Nov 14 02:33:15 kp-agent-gw01 sshd[20972]: Failed password for invalid user test from 203.0.113.45 port 41604 ssh2
+Nov 14 02:33:16 kp-agent-gw01 sshd[20987]: Disconnecting invalid user test 203.0.113.45 port 46757: Too many authentication failures [preauth]
+Nov 14 02:33:21 kp-agent-gw01 sshd[21000]: Failed password for invalid user support from 203.0.113.45 port 47657 ssh2
+Nov 14 02:33:29 kp-agent-gw01 sshd[21031]: Failed password for agentops from 203.0.113.45 port 49751 ssh2
+Nov 14 02:33:34 kp-agent-gw01 sshd[21060]: Failed password for invalid user ubuntu from 203.0.113.45 port 64804 ssh2
+Nov 14 02:33:42 kp-agent-gw01 sshd[21082]: Failed password for invalid user momo from 203.0.113.45 port 40177 ssh2
+Nov 14 02:33:46 kp-agent-gw01 sshd[21093]: Failed password for invalid user kwikpay from 203.0.113.45 port 57832 ssh2
+Nov 14 02:33:51 kp-agent-gw01 sshd[21131]: Failed password for invalid user guest from 203.0.113.45 port 42248 ssh2
+Nov 14 02:33:52 kp-agent-gw01 sshd[21140]: Disconnecting invalid user guest 203.0.113.45 port 49217: Too many authentication failures [preauth]
+Nov 14 02:33:55 kp-agent-gw01 sshd[21168]: Failed password for invalid user admin from 203.0.113.45 port 47260 ssh2
+Nov 14 02:34:03 kp-agent-gw01 sshd[21192]: Failed password for root from 203.0.113.45 port 59474 ssh2
+Nov 14 02:34:09 kp-agent-gw01 sshd[21216]: Failed password for invalid user oracle from 203.0.113.45 port 55356 ssh2
+Nov 14 02:34:15 kp-agent-gw01 sshd[21236]: Failed password for invalid user test from 203.0.113.45 port 61772 ssh2
+Nov 14 02:34:19 kp-agent-gw01 sshd[21270]: Failed password for invalid user support from 203.0.113.45 port 63650 ssh2
+Nov 14 02:34:27 kp-agent-gw01 sshd[21285]: Failed password for agentops from 203.0.113.45 port 43830 ssh2
+Nov 14 02:34:28 kp-agent-gw01 sshd[21306]: Disconnecting authenticating user agentops 203.0.113.45 port 62871: Too many authentication failures [preauth]
+Nov 14 02:34:35 kp-agent-gw01 sshd[21332]: Failed password for invalid user ubuntu from 203.0.113.45 port 41168 ssh2
+Nov 14 02:34:40 kp-agent-gw01 sshd[21352]: Failed password for invalid user momo from 203.0.113.45 port 62744 ssh2
+Nov 14 02:34:48 kp-agent-gw01 sshd[21370]: Failed password for invalid user kwikpay from 203.0.113.45 port 62601 ssh2
+Nov 14 02:34:53 kp-agent-gw01 sshd[21375]: Failed password for invalid user guest from 203.0.113.45 port 55612 ssh2
+Nov 14 02:35:00 kp-agent-gw01 sshd[21383]: Failed password for invalid user admin from 203.0.113.45 port 46925 ssh2
+Nov 14 02:35:08 kp-agent-gw01 sshd[21423]: Failed password for root from 203.0.113.45 port 52270 ssh2
+Nov 14 02:35:09 kp-agent-gw01 sshd[21439]: Disconnecting authenticating user root 203.0.113.45 port 53781: Too many authentication failures [preauth]
+Nov 14 02:35:12 kp-agent-gw01 sshd[21464]: Failed password for invalid user oracle from 203.0.113.45 port 47914 ssh2
+Nov 14 02:35:19 kp-agent-gw01 sshd[21473]: Failed password for invalid user test from 203.0.113.45 port 53608 ssh2
+Nov 14 02:35:24 kp-agent-gw01 sshd[21479]: Failed password for invalid user support from 203.0.113.45 port 48652 ssh2
+Nov 14 02:35:31 kp-agent-gw01 sshd[21493]: Failed password for agentops from 203.0.113.45 port 49923 ssh2
+Nov 14 02:35:39 kp-agent-gw01 sshd[21515]: Failed password for invalid user ubuntu from 203.0.113.45 port 56938 ssh2
+Nov 14 02:35:44 kp-agent-gw01 sshd[21519]: Failed password for invalid user momo from 203.0.113.45 port 49715 ssh2
+Nov 14 02:35:45 kp-agent-gw01 sshd[21520]: Disconnecting invalid user momo 203.0.113.45 port 44058: Too many authentication failures [preauth]
+Nov 14 02:35:49 kp-agent-gw01 sshd[21525]: Failed password for invalid user kwikpay from 203.0.113.45 port 53187 ssh2
+Nov 14 02:35:53 kp-agent-gw01 sshd[21539]: Failed password for invalid user guest from 203.0.113.45 port 59669 ssh2
+Nov 14 02:36:00 kp-agent-gw01 sshd[21563]: Failed password for invalid user admin from 203.0.113.45 port 59342 ssh2
+Nov 14 02:36:06 kp-agent-gw01 sshd[21579]: Failed password for root from 203.0.113.45 port 62120 ssh2
+Nov 14 02:36:14 kp-agent-gw01 sshd[21602]: Failed password for invalid user oracle from 203.0.113.45 port 40680 ssh2
+Nov 14 02:36:22 kp-agent-gw01 sshd[21613]: Failed password for invalid user test from 203.0.113.45 port 55297 ssh2
+Nov 14 02:36:23 kp-agent-gw01 sshd[21652]: Disconnecting invalid user test 203.0.113.45 port 43971: Too many authentication failures [preauth]
+Nov 14 02:36:29 kp-agent-gw01 sshd[21687]: Failed password for invalid user support from 203.0.113.45 port 51073 ssh2
+Nov 14 02:36:36 kp-agent-gw01 sshd[21698]: Failed password for agentops from 203.0.113.45 port 47906 ssh2
+Nov 14 02:36:41 kp-agent-gw01 sshd[21706]: Failed password for invalid user ubuntu from 203.0.113.45 port 51299 ssh2
+Nov 14 02:36:45 kp-agent-gw01 sshd[21734]: Failed password for invalid user momo from 203.0.113.45 port 64213 ssh2
+Nov 14 02:36:50 kp-agent-gw01 sshd[21757]: Failed password for invalid user kwikpay from 203.0.113.45 port 47762 ssh2
+Nov 14 02:36:57 kp-agent-gw01 sshd[21771]: Failed password for invalid user guest from 203.0.113.45 port 64355 ssh2
+Nov 14 02:36:58 kp-agent-gw01 sshd[21801]: Disconnecting invalid user guest 203.0.113.45 port 46862: Too many authentication failures [preauth]
+Nov 14 02:37:03 kp-agent-gw01 sshd[21806]: Failed password for invalid user admin from 203.0.113.45 port 49792 ssh2
+Nov 14 02:37:07 kp-agent-gw01 sshd[21826]: Failed password for root from 203.0.113.45 port 58958 ssh2
+Nov 14 02:37:12 kp-agent-gw01 sshd[21830]: Failed password for invalid user oracle from 203.0.113.45 port 49411 ssh2
+Nov 14 02:37:20 kp-agent-gw01 sshd[21837]: Failed password for invalid user test from 203.0.113.45 port 53559 ssh2
+Nov 14 02:37:25 kp-agent-gw01 sshd[21840]: Failed password for invalid user support from 203.0.113.45 port 45731 ssh2
+Nov 14 02:37:30 kp-agent-gw01 sshd[21850]: Failed password for agentops from 203.0.113.45 port 64378 ssh2
+Nov 14 02:37:31 kp-agent-gw01 sshd[21881]: Disconnecting authenticating user agentops 203.0.113.45 port 47542: Too many authentication failures [preauth]
+Nov 14 02:37:38 kp-agent-gw01 sshd[21915]: Failed password for invalid user ubuntu from 203.0.113.45 port 49448 ssh2
+Nov 14 02:37:43 kp-agent-gw01 sshd[21921]: Failed password for invalid user momo from 203.0.113.45 port 58134 ssh2
+Nov 14 02:37:47 kp-agent-gw01 sshd[21927]: Failed password for invalid user kwikpay from 203.0.113.45 port 50579 ssh2
+Nov 14 02:37:51 kp-agent-gw01 sshd[21951]: Failed password for invalid user guest from 203.0.113.45 port 58862 ssh2
+Nov 14 02:37:56 kp-agent-gw01 sshd[21958]: Failed password for invalid user admin from 203.0.113.45 port 47515 ssh2
+Nov 14 02:38:04 kp-agent-gw01 sshd[21986]: Failed password for root from 203.0.113.45 port 53829 ssh2
+Nov 14 02:38:05 kp-agent-gw01 sshd[22008]: Disconnecting authenticating user root 203.0.113.45 port 40353: Too many authentication failures [preauth]
+Nov 14 02:38:10 kp-agent-gw01 sshd[22034]: Failed password for invalid user oracle from 203.0.113.45 port 52192 ssh2
+Nov 14 02:38:14 kp-agent-gw01 sshd[22064]: Failed password for invalid user test from 203.0.113.45 port 50985 ssh2
+Nov 14 02:38:19 kp-agent-gw01 sshd[22067]: Failed password for invalid user support from 203.0.113.45 port 52293 ssh2
+Nov 14 02:38:26 kp-agent-gw01 sshd[22080]: Failed password for agentops from 203.0.113.45 port 57479 ssh2
+Nov 14 02:38:31 kp-agent-gw01 sshd[22095]: Failed password for invalid user ubuntu from 203.0.113.45 port 46055 ssh2
+Nov 14 02:38:37 kp-agent-gw01 sshd[22133]: Failed password for invalid user momo from 203.0.113.45 port 51147 ssh2
+Nov 14 02:38:38 kp-agent-gw01 sshd[22145]: Disconnecting invalid user momo 203.0.113.45 port 49419: Too many authentication failures [preauth]
+Nov 14 02:38:43 kp-agent-gw01 sshd[22150]: Failed password for invalid user kwikpay from 203.0.113.45 port 52428 ssh2
+Nov 14 02:38:48 kp-agent-gw01 sshd[22175]: Failed password for invalid user guest from 203.0.113.45 port 49589 ssh2
+Nov 14 02:38:53 kp-agent-gw01 sshd[22210]: Failed password for invalid user admin from 203.0.113.45 port 48215 ssh2
+Nov 14 02:38:59 kp-agent-gw01 sshd[22227]: Failed password for root from 203.0.113.45 port 48301 ssh2
+Nov 14 02:39:07 kp-agent-gw01 sshd[22243]: Failed password for invalid user oracle from 203.0.113.45 port 44098 ssh2
+Nov 14 02:39:14 kp-agent-gw01 sshd[22283]: Failed password for invalid user test from 203.0.113.45 port 41442 ssh2
+Nov 14 02:39:15 kp-agent-gw01 sshd[22320]: Disconnecting invalid user test 203.0.113.45 port 42200: Too many authentication failures [preauth]
+Nov 14 02:39:21 kp-agent-gw01 sshd[22357]: Failed password for invalid user support from 203.0.113.45 port 52605 ssh2
+Nov 14 02:39:25 kp-agent-gw01 sshd[22395]: Failed password for agentops from 203.0.113.45 port 40511 ssh2
+Nov 14 02:39:32 kp-agent-gw01 sshd[22408]: Failed password for invalid user ubuntu from 203.0.113.45 port 63293 ssh2
+Nov 14 02:39:37 kp-agent-gw01 sshd[22445]: Failed password for invalid user momo from 203.0.113.45 port 64709 ssh2
+Nov 14 02:39:43 kp-agent-gw01 sshd[22463]: Failed password for invalid user kwikpay from 203.0.113.45 port 57271 ssh2
+Nov 14 02:39:48 kp-agent-gw01 sshd[22468]: Failed password for invalid user guest from 203.0.113.45 port 48965 ssh2
+Nov 14 02:39:49 kp-agent-gw01 sshd[22471]: Disconnecting invalid user guest 203.0.113.45 port 60548: Too many authentication failures [preauth]
+Nov 14 02:39:52 kp-agent-gw01 sshd[22495]: Failed password for invalid user admin from 203.0.113.45 port 55937 ssh2
+Nov 14 02:39:56 kp-agent-gw01 sshd[22511]: Failed password for root from 203.0.113.45 port 52018 ssh2
+Nov 14 02:40:04 kp-agent-gw01 sshd[22529]: Failed password for invalid user oracle from 203.0.113.45 port 51365 ssh2
+Nov 14 02:40:10 kp-agent-gw01 sshd[22559]: Failed password for invalid user test from 203.0.113.45 port 48247 ssh2
+Nov 14 02:40:14 kp-agent-gw01 sshd[22594]: Failed password for invalid user support from 203.0.113.45 port 55090 ssh2
+Nov 14 02:40:18 kp-agent-gw01 sshd[22625]: Failed password for agentops from 203.0.113.45 port 40512 ssh2
+Nov 14 02:40:19 kp-agent-gw01 sshd[22664]: Disconnecting authenticating user agentops 203.0.113.45 port 58461: Too many authentication failures [preauth]
+Nov 14 02:40:25 kp-agent-gw01 sshd[22680]: Failed password for invalid user ubuntu from 203.0.113.45 port 47326 ssh2
+Nov 14 02:40:31 kp-agent-gw01 sshd[22698]: Failed password for invalid user momo from 203.0.113.45 port 45169 ssh2
+Nov 14 02:40:35 kp-agent-gw01 sshd[22715]: Failed password for invalid user kwikpay from 203.0.113.45 port 54122 ssh2
+Nov 14 02:40:42 kp-agent-gw01 sshd[22752]: Failed password for invalid user guest from 203.0.113.45 port 61229 ssh2
+Nov 14 02:40:50 kp-agent-gw01 sshd[22753]: Failed password for invalid user admin from 203.0.113.45 port 55668 ssh2
+Nov 14 02:40:54 kp-agent-gw01 sshd[22765]: Failed password for root from 203.0.113.45 port 44680 ssh2
+Nov 14 02:40:55 kp-agent-gw01 sshd[22772]: Disconnecting authenticating user root 203.0.113.45 port 57554: Too many authentication failures [preauth]
+Nov 14 02:41:01 kp-agent-gw01 sshd[22802]: Failed password for invalid user oracle from 203.0.113.45 port 61010 ssh2
+Nov 14 02:41:05 kp-agent-gw01 sshd[22813]: Failed password for invalid user test from 203.0.113.45 port 44287 ssh2
+Nov 14 02:41:10 kp-agent-gw01 sshd[22819]: Failed password for invalid user support from 203.0.113.45 port 52929 ssh2
+Nov 14 02:41:17 kp-agent-gw01 sshd[22830]: Failed password for agentops from 203.0.113.45 port 49788 ssh2
+Nov 14 02:41:25 kp-agent-gw01 sshd[22853]: Failed password for invalid user ubuntu from 203.0.113.45 port 48177 ssh2
+Nov 14 02:41:32 kp-agent-gw01 sshd[22854]: Failed password for invalid user momo from 203.0.113.45 port 57948 ssh2
+Nov 14 02:41:33 kp-agent-gw01 sshd[22856]: Disconnecting invalid user momo 203.0.113.45 port 55026: Too many authentication failures [preauth]
+Nov 14 02:41:38 kp-agent-gw01 sshd[22880]: Failed password for invalid user kwikpay from 203.0.113.45 port 56297 ssh2
+Nov 14 02:41:42 kp-agent-gw01 sshd[22905]: Failed password for invalid user guest from 203.0.113.45 port 57528 ssh2
+Nov 14 02:41:47 kp-agent-gw01 sshd[22943]: Failed password for invalid user admin from 203.0.113.45 port 43457 ssh2
+Nov 14 02:41:54 kp-agent-gw01 sshd[22952]: Failed password for root from 203.0.113.45 port 45988 ssh2
+Nov 14 02:42:01 kp-agent-gw01 sshd[22982]: Failed password for invalid user oracle from 203.0.113.45 port 54983 ssh2
+Nov 14 02:42:08 kp-agent-gw01 sshd[23015]: Failed password for invalid user test from 203.0.113.45 port 57729 ssh2
+Nov 14 02:42:09 kp-agent-gw01 sshd[23027]: Disconnecting invalid user test 203.0.113.45 port 57943: Too many authentication failures [preauth]
+Nov 14 02:42:14 kp-agent-gw01 sshd[23040]: Failed password for invalid user support from 203.0.113.45 port 44888 ssh2
+Nov 14 02:42:22 kp-agent-gw01 sshd[23045]: Failed password for agentops from 203.0.113.45 port 50152 ssh2
+Nov 14 02:42:26 kp-agent-gw01 sshd[23048]: Failed password for invalid user ubuntu from 203.0.113.45 port 47417 ssh2
+Nov 14 02:42:31 kp-agent-gw01 sshd[23087]: Failed password for invalid user momo from 203.0.113.45 port 49794 ssh2
+Nov 14 02:42:35 kp-agent-gw01 sshd[23099]: Failed password for invalid user kwikpay from 203.0.113.45 port 49684 ssh2
+Nov 14 02:42:43 kp-agent-gw01 sshd[23131]: Failed password for invalid user guest from 203.0.113.45 port 41572 ssh2
+Nov 14 02:42:44 kp-agent-gw01 sshd[23145]: Disconnecting invalid user guest 203.0.113.45 port 53836: Too many authentication failures [preauth]
+Nov 14 02:42:50 kp-agent-gw01 sshd[23167]: Failed password for invalid user admin from 203.0.113.45 port 43910 ssh2
+Nov 14 02:42:58 kp-agent-gw01 sshd[23197]: Failed password for root from 203.0.113.45 port 41417 ssh2
+Nov 14 02:43:04 kp-agent-gw01 sshd[23223]: Failed password for invalid user oracle from 203.0.113.45 port 57490 ssh2
+Nov 14 02:43:09 kp-agent-gw01 sshd[23235]: Failed password for invalid user test from 203.0.113.45 port 63167 ssh2
+Nov 14 02:43:15 kp-agent-gw01 sshd[23240]: Failed password for invalid user support from 203.0.113.45 port 41140 ssh2
+Nov 14 02:43:19 kp-agent-gw01 sshd[23269]: Failed password for agentops from 203.0.113.45 port 57201 ssh2
+Nov 14 02:43:20 kp-agent-gw01 sshd[23309]: Disconnecting authenticating user agentops 203.0.113.45 port 45789: Too many authentication failures [preauth]
+Nov 14 02:43:23 kp-agent-gw01 sshd[23323]: Failed password for invalid user ubuntu from 203.0.113.45 port 53204 ssh2
+Nov 14 02:43:30 kp-agent-gw01 sshd[23325]: Failed password for invalid user momo from 203.0.113.45 port 64868 ssh2
+Nov 14 02:43:36 kp-agent-gw01 sshd[23345]: Failed password for invalid user kwikpay from 203.0.113.45 port 44835 ssh2
+Nov 14 02:43:43 kp-agent-gw01 sshd[23361]: Failed password for invalid user guest from 203.0.113.45 port 57867 ssh2
+Nov 14 02:43:50 kp-agent-gw01 sshd[23373]: Failed password for invalid user admin from 203.0.113.45 port 46510 ssh2
+Nov 14 02:43:57 kp-agent-gw01 sshd[23408]: Failed password for root from 203.0.113.45 port 57082 ssh2
+Nov 14 02:43:58 kp-agent-gw01 sshd[23422]: Disconnecting authenticating user root 203.0.113.45 port 60399: Too many authentication failures [preauth]
+Nov 14 02:44:05 kp-agent-gw01 sshd[23423]: Failed password for invalid user oracle from 203.0.113.45 port 63474 ssh2
+Nov 14 02:44:13 kp-agent-gw01 sshd[23440]: Failed password for invalid user test from 203.0.113.45 port 60133 ssh2
+Nov 14 02:44:17 kp-agent-gw01 sshd[23443]: Failed password for invalid user support from 203.0.113.45 port 40633 ssh2
+Nov 14 02:44:24 kp-agent-gw01 sshd[23455]: Failed password for agentops from 203.0.113.45 port 56602 ssh2
+Nov 14 02:44:28 kp-agent-gw01 sshd[23493]: Failed password for invalid user ubuntu from 203.0.113.45 port 62384 ssh2
+Nov 14 02:44:36 kp-agent-gw01 sshd[23505]: Failed password for invalid user momo from 203.0.113.45 port 45487 ssh2
+Nov 14 02:44:37 kp-agent-gw01 sshd[23515]: Disconnecting invalid user momo 203.0.113.45 port 46270: Too many authentication failures [preauth]
+Nov 14 02:44:41 kp-agent-gw01 sshd[23517]: Failed password for invalid user kwikpay from 203.0.113.45 port 59177 ssh2
+Nov 14 02:44:47 kp-agent-gw01 sshd[23540]: Failed password for invalid user guest from 203.0.113.45 port 61721 ssh2
+Nov 14 02:44:55 kp-agent-gw01 sshd[23543]: Failed password for invalid user admin from 203.0.113.45 port 54431 ssh2
+Nov 14 02:45:02 kp-agent-gw01 sshd[23551]: Failed password for root from 203.0.113.45 port 50403 ssh2
+Nov 14 02:45:10 kp-agent-gw01 sshd[23562]: Failed password for invalid user oracle from 203.0.113.45 port 58228 ssh2
+Nov 14 02:45:15 kp-agent-gw01 sshd[23593]: Failed password for invalid user test from 203.0.113.45 port 63460 ssh2
+Nov 14 02:45:16 kp-agent-gw01 sshd[23615]: Disconnecting invalid user test 203.0.113.45 port 41010: Too many authentication failures [preauth]
+Nov 14 02:45:23 kp-agent-gw01 sshd[23642]: Failed password for invalid user support from 203.0.113.45 port 44304 ssh2
+Nov 14 02:45:30 kp-agent-gw01 sshd[23676]: Failed password for agentops from 203.0.113.45 port 43654 ssh2
+Nov 14 02:45:34 kp-agent-gw01 sshd[23702]: Failed password for invalid user ubuntu from 203.0.113.45 port 45470 ssh2
+Nov 14 02:45:42 kp-agent-gw01 sshd[23707]: Accepted password for agentops from 203.0.113.45 port 41816 ssh2
+Nov 14 02:45:43 kp-agent-gw01 sshd[23736]: pam_unix(sshd:session): session opened for user agentops(uid=1007) by (uid=0)
+Nov 14 02:46:22 kp-agent-gw01 sudo[23755]: agentops : TTY=pts/1 ; PWD=/home/agentops ; USER=root ; COMMAND=/usr/bin/cat /etc/kwikpay/float.conf
+Nov 14 02:54:42 kp-agent-gw01 sshd[23767]: pam_unix(sshd:session): session closed for user agentops
+Nov 14 03:31:12 kp-agent-gw01 sshd[20140]: Accepted publickey for ops.kwabena from 10.20.4.15 port 47941 ssh2: ED25519 SHA256:Zm9vYmFyRmFrZUtleUZvclRyYWluaW5nT25seQ
+Nov 14 03:31:13 kp-agent-gw01 sshd[20162]: pam_unix(sshd:session): session opened for user ops.kwabena(uid=1001) by (uid=0)
+Nov 14 03:47:12 kp-agent-gw01 sshd[20193]: pam_unix(sshd:session): session closed for user ops.kwabena
+Nov 14 04:21:35 kp-agent-gw01 sshd[20226]: Accepted publickey for ops.efua from 10.20.4.22 port 52172 ssh2: ED25519 SHA256:Zm9vYmFyRmFrZUtleUZvclRyYWluaW5nT25seQ
+Nov 14 04:21:36 kp-agent-gw01 sshd[20244]: pam_unix(sshd:session): session opened for user ops.efua(uid=1002) by (uid=0)
+Nov 14 04:26:35 kp-agent-gw01 sshd[20245]: pam_unix(sshd:session): session closed for user ops.efua
+Nov 14 05:26:03 kp-agent-gw01 sshd[20267]: Accepted publickey for ops.kwabena from 10.20.4.15 port 54974 ssh2: ED25519 SHA256:Zm9vYmFyRmFrZUtleUZvclRyYWluaW5nT25seQ
+Nov 14 05:26:04 kp-agent-gw01 sshd[20305]: pam_unix(sshd:session): session opened for user ops.kwabena(uid=1001) by (uid=0)
+Nov 14 05:39:03 kp-agent-gw01 sshd[20328]: pam_unix(sshd:session): session closed for user ops.kwabena
+Nov 14 06:40:50 kp-agent-gw01 sshd[20335]: Accepted publickey for deploy from 10.20.8.5 port 56866 ssh2: ED25519 SHA256:Zm9vYmFyRmFrZUtleUZvclRyYWluaW5nT25seQ
+Nov 14 06:40:51 kp-agent-gw01 sshd[20370]: pam_unix(sshd:session): session opened for user deploy(uid=1003) by (uid=0)
+Nov 14 06:43:50 kp-agent-gw01 sshd[20376]: pam_unix(sshd:session): session closed for user deploy
+Nov 14 07:34:04 kp-agent-gw01 sshd[20405]: Accepted publickey for deploy from 10.20.8.5 port 56762 ssh2: ED25519 SHA256:Zm9vYmFyRmFrZUtleUZvclRyYWluaW5nT25seQ
+Nov 14 07:34:05 kp-agent-gw01 sshd[20432]: pam_unix(sshd:session): session opened for user deploy(uid=1003) by (uid=0)
+Nov 14 07:50:04 kp-agent-gw01 sshd[20449]: pam_unix(sshd:session): session closed for user deploy

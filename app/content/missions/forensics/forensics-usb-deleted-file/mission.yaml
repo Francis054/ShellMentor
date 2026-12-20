@@ -1,0 +1,126 @@
+slug: forensics-usb-deleted-file
+module: forensics
+title: "The flash drive from Kejetia: recover what was deleted"
+level: beginner
+lab: workbench
+minutes: 30
+order: 1
+summary: Police seized a USB flash drive from a mobile money agent's shop. Hash the image, read the file system with The Sleuth Kit, recover a deleted file and pull metadata from a photo.
+brief_md: |
+  ## Situation
+  The Ghana Police Service cybercrime unit (in this story) is investigating a mobile money float fraud in Kumasi. A USB flash drive was seized at an agent's shop near Kejetia market. A colleague made a raw image of it and handed it to you with a chain-of-custody form.
+
+  ## Your evidence
+  - `~/missions/forensics-usb-deleted-file/usb.img`: a raw image of the flash drive (FAT file system).
+
+  The file is read-only. Work on the image; never "fix" evidence.
+
+  ## Tools you will use
+  - `sha256sum` to record the image hash before you start.
+  - The Sleuth Kit: `fsstat` (file system details), `fls -r` (list files, deleted ones are marked with `*`), `icat` (extract a file by its inode/entry number), `istat` (metadata of one entry).
+  - `exiftool` to read photo metadata. Extract the photo first with `icat usb.img <entry> > /tmp/photo.jpg` or copy it out with `mcopy -i usb.img ::PHOTO.JPG /tmp/`.
+
+  ## Rules
+  Write any extracted files to `/tmp` or your home folder, not into the evidence folder.
+objectives:
+  - key: evidence_sha256
+    prompt: What is the SHA-256 hash of usb.img? (Record it before you analyse, so you can prove the evidence did not change.)
+    answers: ["27eec3a277bdda0b6707bc5b818cb7aeb796354f219be4444c6aa04dddfd8399"]
+    points: 10
+    hint: sha256sum usb.img prints the hash followed by the file name.
+    teach: >-
+      A hash is a fingerprint of a file: change even one bit and the hash is completely different.
+      Forensic analysts hash the evidence before they start and again at the end. If both hashes match,
+      they can prove in court that their work did not change the evidence. SHA-256 is the standard choice.
+    steps:
+      - say: >-
+          Check the evidence file is there and note its size.
+        run: 'ls -la'
+      - say: >-
+          Compute the SHA-256 hash of the image.
+        run: 'sha256sum usb.img'
+    look_for: >-
+      The long string of 64 hex characters before the file name. Type the whole string, without the file
+      name.
+  - key: volume_label
+    prompt: What is the volume label of the file system?
+    answers: ["KOFI_USB"]
+    points: 10
+    hint: fsstat usb.img prints details from the boot sector, including the volume label.
+    teach: >-
+      A file system has a header (on FAT, the boot sector) that describes it: its type, its size and a
+      name called the volume label. That label is what Windows shows as the drive name, so it can link a
+      drive to its owner. fsstat from The Sleuth Kit reads this header straight from the image, without
+      mounting it.
+    steps:
+      - say: >-
+          Print the file system details. head -12 shows only the first 12 lines, where the type and labels are.
+        run: 'fsstat usb.img | head -12'
+      - say: >-
+          Keep only the lines about labels. grep -i ignores upper and lower case.
+        run: 'fsstat usb.img | grep -i label'
+    look_for: >-
+      The line "Volume Label (Boot Sector):". Type the word after the colon, without the spaces at the
+      end.
+  - key: deleted_file
+    prompt: One file was deleted. What was its (long) file name?
+    answers: ["transfer_plan.txt"]
+    points: 15
+    hint: fls -r usb.img lists every entry. Deleted entries have a * before the entry number. fls -rd shows only deleted ones.
+    teach: >-
+      On a FAT drive, deleting a file does not wipe it. The system only marks its directory entry as free
+      (and changes its first letter), so the space can be reused later. Tools like fls read the directory
+      entries directly, so they can still list deleted files, and often still know their long file name.
+    steps:
+      - say: >-
+          List every file in the image. -r goes into folders too. Each line shows the entry number, then the
+          name. A * before the number means the entry is deleted.
+        run: 'fls -r usb.img'
+      - say: >-
+          Show only the deleted entries with -d.
+        run: 'fls -rd usb.img'
+    look_for: >-
+      The name at the end of the line marked with *. Type the long file name with its extension, as shown.
+  - key: flag
+    prompt: Recover the deleted file. What flag (DHGH{...}) does it contain?
+    answers: ["DHGH{d3l3t3d_but_n0t_g0n3}"]
+    points: 20
+    hint: "On FAT, deleting a file only marks the directory entry as free. icat usb.img <entry number> still prints the content if it was not overwritten."
+    teach: >-
+      Because the content of a deleted FAT file stays on the disk until something overwrites it, you can
+      often get it back. icat prints the content of a directory entry by its number, even when the entry
+      is marked deleted. istat shows the details of one entry first, such as its size and whether it is
+      allocated.
+    steps:
+      - say: >-
+          Look at the details of the deleted entry. Use the entry number from the * line of fls -rd (the
+          number before the colon).
+        run: 'istat usb.img <ENTRY_NUMBER>'
+      - say: >-
+          Print the content of that entry with icat.
+        run: 'icat usb.img <ENTRY_NUMBER>'
+    look_for: >-
+      The line that starts with flag:. Type the part from DHGH{ to }, including both.
+  - key: photo_artist
+    prompt: Extract PHOTO.JPG and read its EXIF metadata. What name is in the Artist field?
+    answers: ["Kofi Asamoah-Darko"]
+    points: 15
+    hint: Extract the file with icat (using its entry number from fls) or mcopy, then run exiftool on it and look for Artist.
+    teach: >-
+      Photos carry hidden EXIF metadata: the camera make and model, the date taken, sometimes GPS
+      coordinates and the name of the owner in the Artist field. This can link a picture to a real person.
+      First copy the photo out of the image (into /tmp, never the evidence folder), then read it with
+      exiftool.
+    steps:
+      - say: >-
+          Find the entry number of PHOTO.JPG in the file listing.
+        run: 'fls -r usb.img | grep PHOTO'
+      - say: >-
+          Extract the photo with icat and save it in /tmp with >. Then check it with file. Use the entry
+          number from the last step.
+        run: 'icat usb.img <PHOTO_ENTRY> > /tmp/photo.jpg && file /tmp/photo.jpg'
+      - say: >-
+          Read all the metadata with exiftool.
+        run: 'exiftool /tmp/photo.jpg'
+    look_for: >-
+      The line that starts with Artist. Type the name after the colon exactly, including the hyphen.

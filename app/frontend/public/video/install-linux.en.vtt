@@ -1,0 +1,34 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.300
+Here's how to install ShellMentor on Linux.
+
+2
+00:00:05.000 --> 00:00:12.800
+In the Download section, your system is picked for you. Click Download. The file is tiny: just a few kilobytes.
+
+3
+00:00:13.500 --> 00:00:25.800
+Open the deb file and click Install. It asks for your password. Then start ShellMentor Setup from your apps. Prefer the terminal? Install it with apt instead.
+
+4
+00:00:26.500 --> 00:00:45.800
+The setup checks your computer and installs Docker if it's missing, using your password. Then it sets up Ollama and a model that fits your memory, and builds ShellMentor. The first time takes ten to twenty minutes, so grab a drink.
+
+5
+00:00:46.500 --> 00:00:52.800
+When it's done, it shows a one-time unlock code. Keep it handy.
+
+6
+00:00:53.500 --> 00:00:58.800
+Your browser warns once about the certificate. Click Advanced, then continue.
+
+7
+00:00:59.500 --> 00:01:12.800
+Enter the unlock code, create your account, and pick your AI model. ShellMentor finds Ollama for you.
+
+8
+00:01:13.500 --> 00:01:21.800
+That's it. You're learning on your own computer. Use the shellmentor command to open, stop or update it any time.
+

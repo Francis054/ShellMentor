@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dey Hack GH: app shell</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.dh.light{--bg:#fbf7ef;--sf:#f6f0e3;--card:rgba(255,255,255,.82);--cardo:#fff;--bd:#e4dccb;--tx:#1a1a17;--hd:#0b0b0a;--t2:#45413a;--mu:#5e594f;--br:#006b3d;--brd:#00552f;--eb:#8a5a00;--lk:#00663a;--in:#f1eadb;--act:rgba(0,107,61,.10);--pbg:#006b3d;--ptx:#fff;--star:#0b0b0a;--thread:rgba(11,11,10,.05);--cbg:#cf0921;--ctx:#fff;--hbg:#ffe2d3;--htx:#8a2c00;--mbg:#fcd20f;--mtx:#1a1a17;--lbg:#dcefe3;--ltx:#00502d;--ibg:#e1e9f7;--itx:#1a3f80;--rbg:#fbe0e3;--rtx:#8f0617;--sbg:#e9e3d6;--stx:#45413a;--ubg:#0b0b0a;--utx:#fcd20f;--sh:rgba(26,26,23,.08);--track:#e4dccb;--sub:rgba(246,240,227,.6);--code:#0b0b0a;--codetx:#ece8dd;--ring:rgba(0,107,61,.35)}
+.dh.dark{--bg:#0e0e0c;--sf:#141411;--card:rgba(26,26,22,.88);--cardo:#1b1b17;--bd:#2f2d26;--tx:#ece8dd;--hd:#f7f3e8;--t2:#b8b2a3;--mu:#a29c8d;--br:#4cc488;--brd:#7fd8aa;--eb:#fcd20f;--lk:#5fd197;--in:#22211c;--act:rgba(63,191,127,.12);--pbg:#3fbf7f;--ptx:#06200f;--star:#fcd20f;--thread:rgba(252,210,15,.04);--cbg:#c8081f;--ctx:#fff;--hbg:rgba(255,140,80,.18);--htx:#ffbf99;--mbg:#fcd20f;--mtx:#1a1a17;--lbg:rgba(63,191,127,.16);--ltx:#7fd8aa;--ibg:rgba(127,166,232,.18);--itx:#b3cbf3;--rbg:rgba(240,74,88,.18);--rtx:#ffa3ab;--sbg:rgba(184,178,163,.14);--stx:#c9c3b4;--ubg:#fcd20f;--utx:#0b0b0a;--sh:rgba(0,0,0,.35);--track:#2f2d26;--sub:rgba(30,30,26,.5);--code:#000;--codetx:#ece8dd;--ring:rgba(63,191,127,.45)}
+.dh a{color:var(--lk)}.dh a:hover{color:var(--brd)}
+.dh button{font:inherit;cursor:pointer}
+.dh button:focus-visible,.dh input:focus-visible,.dh select:focus-visible{outline:0;box-shadow:0 0 0 3px var(--ring)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dh section,.dh header{background:var(--cardo)!important}}
+.ft{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.ft th{text-align:left;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mu);background:var(--sub);padding:12px 16px;border-bottom:1px solid var(--bd)}
+.ft td{padding:16px;border-bottom:1px solid var(--bd);color:var(--tx);vertical-align:middle}
+.ft tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div class="dh {{theme}}" style="min-height: 1180px; background: var(--bg); color: var(--tx); font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<!-- SIDEBAR -->
+<nav aria-label="Main" style="flex: 1 1 256px; max-width: 100%; box-sizing: border-box; background-color: var(--sf); background-image: repeating-linear-gradient(0deg, var(--thread) 0 2px, transparent 2px 9px), repeating-linear-gradient(90deg, var(--thread) 0 2px, transparent 2px 9px); border-right: 1px solid var(--bd); padding: 20px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px">
+<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.5 14.9,8.6 22.5,9.2 16.7,14.1 18.5,21.6 12,17.6 5.5,21.6 7.3,14.1 1.5,9.2 9.1,8.6" style="fill: var(--star)"></polygon></svg>
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 18px; font-weight: 900; letter-spacing: -0.01em; color: var(--hd)">Dey Hack GH</span>
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">Local AI · Cyber lab</span>
+</div>
+</div>
+<div style="height: 6px; border-radius: 2px; margin: 0 8px 14px; background: repeating-linear-gradient(90deg, #cf0921 0 14px, #fcd20f 14px 24px, #006b3d 24px 38px, #0b0b0a 38px 42px)"></div>
+
+<button onClick="{{ goDash }}" aria-current="{{nav.dash.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 24px 0 12px; border: 0; border-radius: 0; text-align: left; font-size: 14px; background: {{nav.dash.bg}}; color: {{nav.dash.fg}}; font-weight: {{nav.dash.fw}}; box-shadow: {{nav.dash.edge}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Dashboard</button>
+<button onClick="{{ goPlan }}" aria-current="{{nav.plan.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 24px 0 12px; border: 0; border-radius: 0; text-align: left; font-size: 14px; background: {{nav.plan.bg}}; color: {{nav.plan.fg}}; font-weight: {{nav.plan.fw}}; box-shadow: {{nav.plan.edge}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"></circle><circle cx="5" cy="18" r="2"></circle><circle cx="19" cy="12" r="2"></circle><path d="M7 6h4a3 3 0 0 1 3 3v0a3 3 0 0 0 3 3M7 18h4a3 3 0 0 0 3-3"></path></svg>Objective &amp; plan</button>
+<button onClick="{{ goLearn }}" aria-current="{{nav.learn.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 24px 0 12px; border: 0; border-radius: 0; text-align: left; font-size: 14px; background: {{nav.learn.bg}}; color: {{nav.learn.fg}}; font-weight: {{nav.learn.fw}}; box-shadow: {{nav.learn.edge}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="3" ry="4"></ellipse><ellipse cx="12" cy="17.5" rx="3" ry="4"></ellipse><ellipse cx="6.5" cy="12" rx="4" ry="3"></ellipse><ellipse cx="17.5" cy="12" rx="4" ry="3"></ellipse><circle cx="12" cy="12" r="1.6"></circle></svg>Learn · Nyansapo</button>
+<button onClick="{{ goFind }}" aria-current="{{nav.find.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 24px 0 12px; border: 0; border-radius: 0; text-align: left; font-size: 14px; background: {{nav.find.bg}}; color: {{nav.find.fg}}; font-weight: {{nav.find.fw}}; box-shadow: {{nav.find.edge}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C5 15.5 3 11.5 5 8.2 6.8 5.4 10.4 5.6 12 8.4 13.6 5.6 17.2 5.4 19 8.2 21 11.5 19 15.5 12 20.5Z"></path><path d="M9 11.2a1.6 1.6 0 1 1 1.6 1.6M15 11.2a1.6 1.6 0 1 0-1.6 1.6"></path></svg>Findings · Sankofa</button>
+<button onClick="{{ goScope }}" aria-current="{{nav.scope.cur}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 24px 0 12px; border: 0; border-radius: 0; text-align: left; font-size: 14px; background: {{nav.scope.bg}}; color: {{nav.scope.fg}}; font-weight: {{nav.scope.fw}}; box-shadow: {{nav.scope.edge}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M11 9C9 4 3.5 4.5 4 8.5c.4 2.6 3.5 2.6 3.6.6"></path><path d="M13 9c2-5 7.5-4.5 7 -.5-.4 2.6-3.5 2.6-3.6.6"></path><path d="M11 15c-2 5-7.5 4.5-7 .5.4-2.6 3.5-2.6 3.6-.6"></path><path d="M13 15c2 5 7.5 4.5 7 .5-.4-2.6-3.5-2.6-3.6-.6"></path><rect x="10" y="9" width="4" height="6" rx="1"></rect></svg>Scope · Dwennimmen</button>
+
+<div style="margin-top: auto; padding: 14px 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">Local model</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tx)"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--br)"></span>Ollama · llama3.1:8b</span>
+<span style="font-size: 12px; color: var(--mu)">Nothing leaves this machine</span>
+</div>
+</nav>
+
+<!-- CONTENT COLUMN -->
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+
+<!-- TOPBAR -->
+<header style="position: relative; min-height: 64px; box-sizing: border-box; padding: 10px 40px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; background: var(--card); border-bottom: 1px solid var(--bd)">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mu)">Engagement
+<select style="min-height: 40px; padding: 0 12px; border-radius: 4px; border: 1px solid transparent; background: var(--in); color: var(--tx); font: inherit; font-size: 14px"><option>Lab: OWASP Juice Shop (isolated)</option><option>Internal API review</option></select>
+</label>
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--lbg); color: var(--ltx)">In scope · lab network</span>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 12px">
+<button onClick="{{ toggleTheme }}" aria-label="{{themeLabel}}" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--bd); background: var(--cardo); color: var(--tx); display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"></path></svg></sc-if>
+</button>
+<span style="width: 40px; height: 40px; border-radius: 12px; background: var(--ubg); color: var(--utx); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px">KA</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: -6px; height: 5px; background: repeating-linear-gradient(90deg, #cf0921 0 40px, #fcd20f 40px 64px, #006b3d 64px 104px, #0b0b0a 104px 112px, #fcd20f 112px 120px)"></div>
+</header>
+
+<main style="padding: 40px; display: flex; flex-direction: column; gap: 24px; max-width: 1280px; width: 100%; box-sizing: border-box">
+
+<!-- ============ DASHBOARD ============ -->
+<sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">Akwaaba · Welcome back</span>
+<h1 style="margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -0.75px; color: var(--br)">Security operations</h1>
+<p style="margin: 0; color: var(--t2); font-size: 15px">One lab engagement running, two steps waiting for your approval.</p>
+</div>
+<button onClick="{{ goPlan }}" style="margin-left: auto; min-height: 44px; padding: 0 20px; border-radius: 4px; border: 0; background: var(--pbg); color: var(--ptx); font-weight: 600; box-shadow: 0 4px 12px -2px var(--sh); font-size: 14px">New objective</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px">
+<div style="padding: 18px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 8px"><span style="display: inline-flex; align-self: flex-start; padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--cbg); color: var(--ctx)">Critical</span><span style="font-size: 34px; font-weight: 900; color: var(--hd)">1</span><span style="font-size: 12px; color: var(--mu)">SQL injection, search API</span></div>
+<div style="padding: 18px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 8px"><span style="display: inline-flex; align-self: flex-start; padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--hbg); color: var(--htx)">High</span><span style="font-size: 34px; font-weight: 900; color: var(--hd)">2</span><span style="font-size: 12px; color: var(--mu)">Exposed directory, weak JWT</span></div>
+<div style="padding: 18px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 8px"><span style="display: inline-flex; align-self: flex-start; padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--mbg); color: var(--mtx)">Medium</span><span style="font-size: 34px; font-weight: 900; color: var(--hd)">3</span><span style="font-size: 12px; color: var(--mu)">Outdated libraries</span></div>
+<div style="padding: 18px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 8px"><span style="display: inline-flex; align-self: flex-start; padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--lbg); color: var(--ltx)">Low</span><span style="font-size: 34px; font-weight: 900; color: var(--hd)">5</span><span style="font-size: 12px; color: var(--mu)">Headers, cookies</span></div>
+<div style="padding: 18px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 8px"><span style="display: inline-flex; align-self: flex-start; padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--ibg); color: var(--itx)">Info</span><span style="font-size: 34px; font-weight: 900; color: var(--hd)">8</span><span style="font-size: 12px; color: var(--mu)">Fingerprints, versions</span></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<section style="flex: 1 1 380px; min-width: 0; padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 14px">
+<div style="width: 44px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #cf0921 0 33%, #fcd20f 33% 66%, #006b3d 66%)"></div>
+<h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.45px; color: var(--hd)">Active engagements</h2>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 6px; background: var(--act)">
+<div style="display: flex; justify-content: space-between; gap: 12px"><strong style="color: var(--hd)">Lab: OWASP Juice Shop</strong><span style="font-size: 13px; color: var(--t2)">3 of 5 steps</span></div>
+<div style="height: 8px; border-radius: 4px; background: var(--track)"><div style="width: 60%; height: 8px; border-radius: 4px; background: var(--br)"></div></div>
+<span style="font-size: 12px; color: var(--mu)">Web &amp; API assessment · isolated network 10.66.0.0/24</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 6px; border: 1px solid var(--bd)">
+<div style="display: flex; justify-content: space-between; gap: 12px"><strong style="color: var(--hd)">Internal API review</strong><span style="font-size: 13px; color: var(--t2)">Planned</span></div>
+<div style="height: 8px; border-radius: 4px; background: var(--track)"><div style="width: 8%; height: 8px; border-radius: 4px; background: var(--br)"></div></div>
+<span style="font-size: 12px; color: var(--mu)">AppSec · repository audit (semgrep, gitleaks)</span>
+</div>
+</section>
+<section style="flex: 1 1 380px; min-width: 0; padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 12px">
+<div style="width: 44px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #cf0921 0 33%, #fcd20f 33% 66%, #006b3d 66%)"></div>
+<h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.45px; color: var(--hd)">Agent activity</h2>
+<div style="display: flex; gap: 12px; font-size: 14px"><span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--mu); min-width: 44px">10:42</span><span style="color: var(--t2)"><strong style="color: var(--hd)">Web agent</strong> is waiting for approval to run sqlmap on /rest/products/search</span></div>
+<div style="display: flex; gap: 12px; font-size: 14px"><span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--mu); min-width: 44px">10:38</span><span style="color: var(--t2)"><strong style="color: var(--hd)">Vuln agent</strong> matched 4 nuclei templates; 1 confirmed critical</span></div>
+<div style="display: flex; gap: 12px; font-size: 14px"><span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--mu); min-width: 44px">10:31</span><span style="color: var(--t2)"><strong style="color: var(--hd)">Web agent</strong> crawled 212 URLs with the ZAP spider</span></div>
+<div style="display: flex; gap: 12px; font-size: 14px"><span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--mu); min-width: 44px">10:24</span><span style="color: var(--t2)"><strong style="color: var(--hd)">Recon agent</strong> found ports 22, 3000 open (nmap -sV)</span></div>
+<div style="display: flex; gap: 12px; font-size: 14px"><span style="font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--mu); min-width: 44px">10:20</span><span style="color: var(--t2)"><strong style="color: var(--hd)">Scope gate</strong> blocked a request to 172.17.0.1 (host, out of scope)</span></div>
+</section>
+</div>
+</div>
+</sc-if>
+
+<!-- ============ PLAN ============ -->
+<sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">Orchestrator</span>
+<h1 style="margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -0.75px; color: var(--br)">Objective &amp; plan</h1>
+</div>
+<section style="padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 12px">
+<label for="obj" style="font-size: 13px; font-weight: 700; color: var(--hd)">What do you want to find out?</label>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<input id="obj" value="Assess the Juice Shop lab app for OWASP Top 10 issues and explain each finding" style="flex: 1 1 420px; min-height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 4px; border: 1px solid transparent; background: var(--in); color: var(--tx); font: inherit; font-size: 15px">
+<button style="min-height: 44px; padding: 0 20px; border-radius: 4px; border: 0; background: var(--pbg); color: var(--ptx); font-weight: 600; box-shadow: 0 4px 12px -2px var(--sh); font-size: 14px">Plan it</button>
+</div>
+<span style="font-size: 12px; color: var(--mu)">Planned by the local model from the "Web assessment" playbook. Every step is checked against scope before it runs.</span>
+</section>
+<section style="padding: 8px 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; flex-direction: column">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 0; border-bottom: 1px solid var(--bd)">
+<span style="width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; background: var(--sbg); color: var(--stx)">{{ s.n }}</span>
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<strong style="color: var(--hd); font-size: 15px">{{ s.title }}</strong>
+<span style="font-size: 13px; color: var(--mu)">{{ s.agent }} · <code style="font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--t2)">{{ s.tool }}</code></span>
+</div>
+<span style="padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: {{ s.tierBg }}; color: {{ s.tierFg }}">{{ s.tier }}</span>
+<span style="padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: {{ s.stBg }}; color: {{ s.stFg }}">{{ s.status }}</span>
+<sc-if value="{{ s.canApprove }}" hint-placeholder-val="{{ false }}"><button onClick="{{ s.approve }}" style="min-height: 40px; padding: 0 16px; border-radius: 4px; border: 0; background: var(--mbg); color: var(--mtx); font-weight: 700; font-size: 13px">{{ s.approveLabel }}</button></sc-if>
+<button onClick="{{ goLearn }}" style="min-height: 40px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--bd); background: transparent; color: var(--lk); font-weight: 600; font-size: 13px">Why?</button>
+</div>
+</sc-for>
+</section>
+</div>
+</sc-if>
+
+<!-- ============ LEARN ============ -->
+<sc-if value="{{ isLearn }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">Nyansapo · "only the wise untie the knot"</span>
+<h1 style="margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -0.75px; color: var(--br)">Step 4: Test the search API for SQL injection</h1>
+<p style="margin: 0; color: var(--t2); font-size: 15px">Every step explains itself before it runs. Read it, then decide whether to approve.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<section style="padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">1 · Why this tool</span>
+<p style="margin: 0; line-height: 1.55; color: var(--t2)">The nuclei scan flagged the <code style="font-family: ui-monospace, Menlo, Consolas, monospace">q</code> parameter: a single quote made the server return a database error. sqlmap is the standard tool for confirming SQL injection safely and showing how deep it goes.</p>
+</section>
+<section style="padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">2 · What the command does</span>
+<pre style="margin: 0; padding: 14px; border-radius: 6px; background: var(--code); color: var(--codetx); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-x: auto">sqlmap -u "http://juice-shop.lab:3000/rest/products/search?q=apple" \
+  --level 2 --risk 1 --batch --banner</pre>
+<p style="margin: 0; line-height: 1.55; color: var(--t2)"><strong style="color: var(--hd)">--level 2 --risk 1</strong> keeps the payloads read-only. <strong style="color: var(--hd)">--banner</strong> asks only for the database version, as proof.</p>
+</section>
+<section style="padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">3 · How to read the output</span>
+<p style="margin: 0; line-height: 1.55; color: var(--t2)">Look for <em>"parameter 'q' is vulnerable"</em> and the technique (boolean-based, UNION). A banner such as <em>SQLite 3.x</em> proves the injection reaches the database.</p>
+</section>
+<section style="padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">4 · How to fix and verify</span>
+<p style="margin: 0; line-height: 1.55; color: var(--t2)">Use parameterised queries (the ORM's bound parameters), never string concatenation. Then press <strong style="color: var(--hd)">Retest</strong> on the finding: the same command runs again and must report "not injectable".</p>
+</section>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 8px; background: var(--rbg); color: var(--rtx)">
+<strong>Intrusive step.</strong><span>It needs explicit approval and runs only against juice-shop.lab inside the lab network.</span>
+<button onClick="{{ goPlan }}" style="margin-left: auto; min-height: 44px; padding: 0 18px; border-radius: 4px; border: 0; background: var(--mbg); color: var(--mtx); font-weight: 700; font-size: 14px">Back to the plan to approve</button>
+</div>
+</div>
+</sc-if>
+
+<!-- ============ FINDINGS ============ -->
+<sc-if value="{{ isFind }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">Sankofa · go back and get it</span>
+<h1 style="margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -0.75px; color: var(--br)">Findings</h1>
+<p style="margin: 0; color: var(--t2); font-size: 15px">Fixed findings are retested with the same tool before they count as verified.</p>
+</div>
+<section style="padding: 8px 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); box-shadow: 0 25px 50px -12px var(--sh); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow-x: auto">
+<table class="ft" style="min-width: 760px">
+<thead><tr><th scope="col" style="width: 12%">Severity</th><th scope="col" style="width: 36%">Finding</th><th scope="col" style="width: 14%">Class</th><th scope="col" style="width: 14%">Found by</th><th scope="col" style="width: 12%">Status</th><th scope="col" style="width: 12%">Action</th></tr></thead>
+<tbody>
+<tr><td><span style="padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--cbg); color: var(--ctx)">Critical</span></td><td><strong style="color: var(--hd)">SQL injection in product search</strong><div style="font-size: 12px; color: var(--mu)">/rest/products/search?q=</div></td><td>CWE-89</td><td>nuclei, sqlmap</td><td><span style="padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--rbg); color: var(--rtx)">Confirmed</span></td><td><a href="#">Evidence</a></td></tr>
+<tr><td><span style="padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--hbg); color: var(--htx)">High</span></td><td><strong style="color: var(--hd)">Directory listing exposes backups</strong><div style="font-size: 12px; color: var(--mu)">/ftp/</div></td><td>CWE-548</td><td>ZAP</td><td><span style="padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--sbg); color: var(--stx)">Fixed</span></td><td><button onClick="{{ retest }}" style="min-height: 36px; padding: 0 12px; border-radius: 4px; border: 0; background: var(--mbg); color: var(--mtx); font-weight: 700; font-size: 12px">{{ retestLabel }}</button></td></tr>
+<tr><td><span style="padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--hbg); color: var(--htx)">High</span></td><td><strong style="color: var(--hd)">JWT accepts unsigned tokens</strong><div style="font-size: 12px; color: var(--mu)">Authorization header</div></td><td>CWE-347</td><td>nuclei</td><td><span style="padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--ibg); color: var(--itx)">New</span></td><td><a href="#">Evidence</a></td></tr>
+<tr><td><span style="padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--mbg); color: var(--mtx)">Medium</span></td><td><strong style="color: var(--hd)">Outdated jQuery 2.2.4</strong><div style="font-size: 12px; color: var(--mu)">Known XSS advisories</div></td><td>CWE-1104</td><td>nuclei</td><td><span style="padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--lbg); color: var(--ltx)">Verified</span></td><td><a href="#">Report</a></td></tr>
+<tr><td><span style="padding: 2px 8px; border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--lbg); color: var(--ltx)">Low</span></td><td><strong style="color: var(--hd)">Missing Content-Security-Policy</strong><div style="font-size: 12px; color: var(--mu)">All pages</div></td><td>CWE-693</td><td>ZAP</td><td><span style="padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: var(--ibg); color: var(--itx)">New</span></td><td><a href="#">Evidence</a></td></tr>
+</tbody>
+</table>
+</section>
+</div>
+</sc-if>
+
+<!-- ============ SCOPE ============ -->
+<sc-if value="{{ isScope }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eb)">Dwennimmen · strength with humility</span>
+<h1 style="margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -0.75px; color: var(--br)">Scope &amp; rules of engagement</h1>
+<p style="margin: 0; color: var(--t2); font-size: 15px">The scope gate is code, not AI. Anything not listed here is refused, even if an agent asks for it.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<section style="padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; color: var(--hd)">In scope</h2>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; background: var(--lbg); color: var(--ltx); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px">✓ juice-shop.lab:3000</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; background: var(--lbg); color: var(--ltx); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px">✓ 10.66.0.0/24 (lab network)</div>
+</section>
+<section style="padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; color: var(--hd)">Out of scope</h2>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; background: var(--rbg); color: var(--rtx); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px">✕ 172.17.0.1 (this host)</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; background: var(--rbg); color: var(--rtx); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px">✕ 0.0.0.0/0 (internet egress)</div>
+</section>
+<section style="padding: 22px; border-radius: 8px; background: var(--card); border: 1px solid var(--bd); display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; color: var(--hd)">Rules of engagement</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px"><span style="color: var(--mu)">Window</span><strong style="color: var(--hd)">09:00–18:00 GMT</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px"><span style="color: var(--mu)">Rate limit</span><strong style="color: var(--hd)">10 requests/s</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px"><span style="color: var(--mu)">Highest tier</span><strong style="color: var(--hd)">Intrusive, with approval</strong></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px"><span style="color: var(--mu)">AI model</span><strong style="color: var(--hd)">Local only</strong></div>
+</section>
+</div>
+</div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'dash', dark: null, approved: {}, retested: false };
+  }
+  renderVals() {
+    const dark = this.state.dark === null ? !!this.props.dark : this.state.dark;
+    const scr = this.state.screen;
+    const go = (s) => () => this.setState({ screen: s });
+    const navItem = (id) => scr === id
+      ? { bg: 'var(--act)', fg: 'var(--brd)', fw: '600', edge: 'inset -4px 0 0 var(--br)', cur: 'page' }
+      : { bg: 'transparent', fg: 'var(--t2)', fw: '500', edge: 'none', cur: 'false' };
+    const tiers = {
+      auto: { tier: 'Passive · auto', tierBg: 'var(--lbg)', tierFg: 'var(--ltx)' },
+      active: { tier: 'Active · approve', tierBg: 'var(--mbg)', tierFg: 'var(--mtx)' },
+      intrusive: { tier: 'Intrusive · explicit', tierBg: 'var(--rbg)', tierFg: 'var(--rtx)' }
+    };
+    const st = {
+      done: { status: 'Done', stBg: 'var(--lbg)', stFg: 'var(--ltx)' },
+      wait: { status: 'Awaiting approval', stBg: 'var(--mbg)', stFg: 'var(--mtx)' },
+      run: { status: 'Approved · queued', stBg: 'var(--ibg)', stFg: 'var(--itx)' },
+      queued: { status: 'Queued', stBg: 'var(--sbg)', stFg: 'var(--stx)' }
+    };
+    const raw = [
+      { n: 1, title: 'Discover open ports and services', agent: 'Recon agent', tool: 'nmap -sV juice-shop.lab', t: 'auto', s: 'done' },
+      { n: 2, title: 'Crawl the web app', agent: 'Web agent', tool: 'zap-baseline', t: 'auto', s: 'done' },
+      { n: 3, title: 'Scan for known CVEs and exposures', agent: 'Vuln agent', tool: 'nuclei -t cves,exposures', t: 'active', s: 'wait' },
+      { n: 4, title: 'Confirm SQL injection on search', agent: 'Web agent', tool: 'sqlmap --level 2 --risk 1', t: 'intrusive', s: 'wait' },
+      { n: 5, title: 'Write the report and fix plan', agent: 'Report agent', tool: 'report-builder', t: 'auto', s: 'queued' }
+    ];
+    const steps = raw.map((r) => {
+      const ok = !!this.state.approved[r.n];
+      const s = r.s === 'wait' && ok ? 'run' : r.s;
+      return Object.assign({}, r, tiers[r.t], st[s], {
+        canApprove: r.s === 'wait' && !ok,
+        approveLabel: r.t === 'intrusive' ? 'Approve (intrusive)' : 'Approve',
+        approve: () => this.setState({ approved: Object.assign({}, this.state.approved, { [r.n]: true }) })
+      });
+    });
+    return {
+      theme: dark ? 'dark' : 'light',
+      isDark: dark, isLight: !dark,
+      themeLabel: dark ? 'Switch to light theme' : 'Switch to dark theme',
+      toggleTheme: () => this.setState({ dark: !dark }),
+      isDash: scr === 'dash', isPlan: scr === 'plan', isLearn: scr === 'learn', isFind: scr === 'find', isScope: scr === 'scope',
+      goDash: go('dash'), goPlan: go('plan'), goLearn: go('learn'), goFind: go('find'), goScope: go('scope'),
+      nav: { dash: navItem('dash'), plan: navItem('plan'), learn: navItem('learn'), find: navItem('find'), scope: navItem('scope') },
+      steps,
+      retest: () => this.setState({ retested: true }),
+      retestLabel: this.state.retested ? 'Retest queued' : 'Retest'
+    };
+  }
+}
+</script>
+</body>
+</html>

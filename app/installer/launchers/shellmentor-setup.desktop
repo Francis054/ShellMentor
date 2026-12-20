@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ShellMentor Setup
+GenericName=Cybersecurity learning platform installer
+Comment=Install or update ShellMentor and its private AI mentor on this computer
+Exec=env SHELLMENTOR_PAUSE=1 shellmentor-setup
+Icon=shellmentor
+Terminal=true
+Categories=Education;Security;
+Keywords=cybersecurity;hacking;learning;lab;

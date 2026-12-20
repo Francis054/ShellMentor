@@ -1,0 +1,133 @@
+slug: intel-phish-feed-jq
+module: intel
+title: "Who is phishing our customers? Slicing a bank phishing feed with jq"
+level: intermediate
+lab: workbench
+minutes: 35
+order: 4
+summary: A sharing group's JSON feed lists phishing URLs that impersonate Ghanaian banks and mobile money brands. Use jq to de-duplicate reports, group by brand and hosting network, and find which phishing kit is the newest arrival.
+brief_md: |
+  ## Situation
+  You work on the fraud intelligence desk of a fictional Ghanaian banking association. Every week the Volta Sharing Group sends a JSON feed of phishing URLs reported by banks, mobile money operators, telcos and the public. The steering committee meets tomorrow and wants five numbers: how big the problem really is, which brand is hit hardest, which hosting network to send the takedown letter to first, when the Kente Savings & Loans campaign started, and which phishing kit is new on the scene.
+
+  The feed is raw: the same URL is often reported more than once by different reporters, so counting entries is **not** the same as counting URLs.
+
+  ## Your evidence (in `~/missions/intel-phish-feed-jq/`)
+  - `phish-feed.json`: the feed. It has an `entries` array. Each entry has `id`, `url`, `brand`, `first_seen` (UTC, ISO 8601), `reported_by`, `status`, `kit` and a `hosting` object with `ip`, `asn` and `as_org`.
+
+  ## Tools you will use
+  - `jq`. Useful building blocks:
+    - `jq '.entries | length' phish-feed.json` and `jq '.entries[0]' phish-feed.json` to see the shape of the data
+    - `[.entries[].url] | unique | length` to count distinct values
+    - `[.entries[] | {brand, url}] | unique` to drop duplicate reports while keeping two fields
+    - `group_by(.brand) | map({brand: .[0].brand, n: length})` to count per group
+    - `sort_by(.first_seen)`, `first`, `last`, `min`, `max`
+    - `.url | split("/")[2]` gives the host name of a URL such as `https://host.example/login`
+  - `less` if you want to scroll through the raw JSON.
+
+  ## Rules
+  Do not edit the feed. ISO 8601 timestamps in UTC sort correctly as text. A "domain" in this mission means the full host name in the URL.
+objectives:
+  - key: unique_urls
+    prompt: How many distinct phishing URLs does the feed contain (ignoring duplicate reports)?
+    answers: ["48"]
+    points: 10
+    hint: Compare `.entries | length` with the number of unique values of .url. They are different.
+    teach: >-
+      Phishing feeds collect reports from many sources, so the same URL is often reported more than once.
+      Counting reports overstates the problem; counting distinct URLs gives the real number of phishing pages
+      to block. In jq, [ ... ] collects values into an array, unique removes duplicates and length counts what
+      is left.
+    steps:
+      - say: Look at the shape of one entry first. .entries[0] is the first item of the entries array.
+        run: jq '.entries[0]' phish-feed.json
+      - say: Count every report. length counts the items in an array.
+        run: jq '.entries | length' phish-feed.json
+      - say: Now collect only the URLs into an array, remove duplicates with unique, and count.
+        run: jq '[.entries[].url] | unique | length' phish-feed.json
+    look_for: >-
+      The number printed by the last command. It is smaller than the number of reports from step 2 because
+      duplicate reports are gone. Type the number only.
+  - key: top_brand
+    prompt: Which brand is targeted by the most distinct phishing URLs?
+    answers: ["Volta MoMo"]
+    points: 15
+    hint: Remove duplicate reports first by making {brand, url} pairs unique, then group_by(.brand) and count. Counting raw entries gives a different (wrong) winner.
+    teach: >-
+      Which brand is targeted the most tells the sharing group whose customers to warn first. A brand that was
+      reported many times for the same few URLs is not the most targeted, so drop duplicate reports first.
+      Keeping {brand, url} pairs and making them unique leaves one row per distinct phishing URL; group_by
+      then puts the rows of each brand together so you can count them.
+    steps:
+      - say: >-
+          Make one {brand, url} pair per report, then keep only unique pairs. -c prints each result on one
+          compact line.
+        run: jq -c '[.entries[] | {brand, url}] | unique | .[0:5]' phish-feed.json
+      - say: >-
+          Group the unique pairs by brand and count each group. map runs the expression on every group:
+          .[0].brand is the group's brand and length its size.
+        run: 'jq -c ''[.entries[] | {brand, url}] | unique | group_by(.brand) | map({brand: .[0].brand, n: length}) | sort_by(.n) | reverse'' phish-feed.json'
+    look_for: >-
+      The first object in the last output: the brand with the largest n. Type the brand name exactly as
+      written.
+  - key: top_asn
+    prompt: Which ASN hosts the largest number of distinct phishing domains? Give the AS number.
+    answers: ["64500", "AS64500"]
+    points: 20
+    hint: Build {asn, domain} pairs with .hosting.asn and (.url | split("/")[2]), make them unique, then group_by the ASN. The network with the most URLs is not the one with the most domains.
+    teach: >-
+      An ASN (autonomous system number) identifies the network that hosts a server, usually a hosting company.
+      Takedown requests go to that network, so analysts rank networks by how many distinct phishing domains
+      they host. One domain can host many URLs, so count unique {asn, domain} pairs, not URLs. split("/")[2]
+      cuts a URL on slashes and keeps the host name.
+    steps:
+      - say: >-
+          Check how the host name comes out of a URL. split("/") makes https://host/path into ["https:", "",
+          "host", "path"], so [2] is the host.
+        run: jq -r '.entries[0:3][] | .url | split("/")[2]' phish-feed.json
+      - say: >-
+          Build {asn, domain} pairs, keep unique ones, group them by ASN and count the domains in each group.
+        run: 'jq -c ''[.entries[] | {asn: .hosting.asn, domain: (.url | split("/")[2])}] | unique | group_by(.asn) | map({asn: .[0].asn, n: length}) | sort_by(.n) | reverse'' phish-feed.json'
+    look_for: >-
+      The first object in the last output: the asn with the largest n (number of distinct domains). Type the
+      AS number.
+  - key: first_kente_host
+    prompt: Which domain hosted the earliest Kente Savings & Loans phishing URL (by first_seen)?
+    answers: ["ksl-secure.example"]
+    points: 15
+    hint: Select entries whose brand is exactly "Kente Savings & Loans", sort_by(.first_seen) and look at the first one. Give only the host name.
+    teach: >-
+      The earliest sighting of a campaign shows where it started, and that first domain is often the one the
+      actor set up and tested first. first_seen uses ISO 8601 time (2026-11-10T00:36:00Z), which sorts
+      correctly as text, so sort_by(.first_seen) puts entries in time order. select keeps only entries for the
+      brand you care about; the brand name must match exactly, including the &.
+    steps:
+      - say: >-
+          List the Kente Savings & Loans entries with their time and URL. select(...) keeps only the entries
+          where the test is true. \(...) puts a value inside a text string.
+        run: jq -r '.entries[] | select(.brand == "Kente Savings & Loans") | "\(.first_seen) \(.url)"' phish-feed.json | sort
+      - say: Let jq sort them by time, take the first and print only its host name.
+        run: jq -r '[.entries[] | select(.brand == "Kente Savings & Loans")] | sort_by(.first_seen) | first | .url | split("/")[2]' phish-feed.json
+    look_for: >-
+      The host name printed by the last command (the top line of the first step's list shows the same URL).
+      Type the host name only, without https:// or a path.
+  - key: newest_kit
+    prompt: Which phishing kit appeared in the feed most recently for the first time (its earliest first_seen is the latest of all kits)?
+    answers: ["SikaKit"]
+    points: 20
+    hint: group_by(.kit), then for each kit take the minimum first_seen. The kit of the single newest entry is an old kit that is still active, not the newcomer.
+    teach: >-
+      A phishing kit is the ready-made package criminals use to build fake login pages. A new kit appearing is
+      important news: it may beat existing detections. The newest single entry is not the answer, because old
+      kits keep being used. For each kit you need its first appearance (the minimum first_seen), and then the
+      kit whose first appearance is the latest.
+    steps:
+      - say: See which kits exist and how many entries each has.
+        run: jq -r '.entries[].kit' phish-feed.json | sort | uniq -c
+      - say: >-
+          Group the entries by kit and, for each group, take the earliest first_seen with min.
+          map(.first_seen) makes the list of times in that group.
+        run: 'jq -c ''.entries | group_by(.kit) | map({kit: .[0].kit, first: (map(.first_seen) | min)}) | sort_by(.first)'' phish-feed.json'
+    look_for: >-
+      The last object in the last output: the kit with the latest first appearance. Type the kit name exactly
+      as written.

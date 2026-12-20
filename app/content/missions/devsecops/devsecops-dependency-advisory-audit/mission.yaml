@@ -1,0 +1,143 @@
+slug: devsecops-dependency-advisory-audit
+module: devsecops
+title: "Sika Ledger: which dependencies are really vulnerable?"
+level: intermediate
+lab: workbench
+minutes: 40
+order: 4
+summary: Match a microfinance app's Python and npm dependencies against an offline vulnerability feed with jq. Watch out for fixed versions, the wrong ecosystem, numeric version order and a vulnerable copy hidden deep in the npm tree.
+brief_md: |
+  ## Situation
+  **Sika Ledger Microfinance** (fictional) runs loan and savings accounts for market women and farmers' groups in Tamale. The bank's regulator wants a software composition analysis (SCA) report before the new loan officer dashboard is approved. The build server has no internet, so the security team mirrors vulnerability advisories into one JSON file every week.
+
+  Your job: decide which of the installed packages are **really** affected, not just which names appear in the feed.
+
+  ## Your evidence
+  In `~/missions/devsecops-dependency-advisory-audit/`:
+  - `advisories.json`: the offline feed. Each advisory has an `id`, an `ecosystem` (`PyPI` or `npm`), a `package`, the version range it affects and a `cvss` score (0.0 to 10.0).
+  - `sika-ledger/backend/requirements.txt`: the Python packages, pinned with `==`.
+  - `sika-ledger/frontend/package-lock.json`: every npm package actually installed, with its exact version. The key `""` is the project itself; its `dependencies` are the **direct** dependencies. A key like `node_modules/a/node_modules/b` is a private copy of `b` that only `a` uses.
+
+  An advisory affects an installed package when the ecosystem and name match **and** `introduced <= installed version < fixed`. The version equal to `fixed` is safe.
+
+  ## Tools you will use
+  - `jq`, for example `jq '.advisories[] | {id, package, cvss}' advisories.json`, `jq -r '.packages | to_entries[] | "\(.key) \(.value.version)"' package-lock.json`, `select(...)`, `sort_by(.cvss)`, `length`.
+  - `grep`, `sort -V` (sorts versions the way humans read them: `1.9.2` comes before `1.10.0`) and `python3` if you prefer to script it.
+
+  ## Rules
+  Do not edit the evidence. Commented-out lines in requirements.txt are not installed.
+objectives:
+  - key: pypi_advisories
+    prompt: How many advisories in the feed are for the PyPI ecosystem?
+    answers: ["7"]
+    points: 10
+    hint: jq with select(.ecosystem == "PyPI") inside [ ... ], then length.
+    teach: >-
+      A dependency audit starts with the advisory feed: a list of known flaws, each tied to an ecosystem
+      (PyPI for Python, npm for JavaScript), a package name and a range of affected versions. The feed is
+      JSON, so jq is the right tool: it can walk the list, filter it with select() and count with length.
+    steps:
+      - say: >-
+          Print one advisory per line to see the fields. .advisories[] walks the list, {...} keeps a few
+          fields, and -c prints each result compactly on one line.
+        run: jq -c '.advisories[] | {id, ecosystem, package}' advisories.json
+      - say: >-
+          Keep only the PyPI ones with select(), wrap the result in [ ] to make a list, and count it with
+          length.
+        run: "jq '[.advisories[] | select(.ecosystem == \"PyPI\")] | length' advisories.json"
+    look_for: The single number printed by the last command. Type the number only.
+  - key: kente_auth_fix
+    prompt: kente-auth is vulnerable. What is the lowest version you can upgrade it to that fixes ALL of its advisories?
+    answers: ["2.4.0"]
+    points: 15
+    hint: kente-auth has more than one advisory. Check which of them affect version 2.3.1, then take the highest "fixed" value.
+    teach: >-
+      An advisory affects an installed version when introduced <= installed < fixed. A package can have
+      several advisories; upgrading to the fixed version of one of them may still leave another open. The
+      safe target is the highest "fixed" value among the advisories that affect your version.
+    steps:
+      - say: Find which version of kente-auth is installed. The part after == is the version.
+        run: grep kente-auth sika-ledger/backend/requirements.txt
+      - say: List every advisory for that package with its affected range.
+        run: "jq -c '.advisories[] | select(.package == \"kente-auth\") | {id, introduced, fixed}' advisories.json"
+    look_for: >-
+      For each advisory, check that introduced <= installed version < fixed. Of the ones that apply, take the
+      highest "fixed" value. Type it as a version number like x.y.z.
+  - key: highest_cvss_id
+    prompt: Of the advisories that really affect an installed package, which one has the highest CVSS score? Give its ID.
+    answers: ["DHA-2026-0108"]
+    points: 20
+    hint: The top scores in the feed are traps (already fixed, not installed, or the wrong ecosystem). Also compare versions as numbers - 1.9.2 is lower than 1.10.0, even though "1.9" sorts after "1.1" as text.
+    teach: >-
+      CVSS is a 0 to 10 score for how severe a flaw is. The highest score in a feed is not automatically
+      your top risk: it only counts if the package is really installed, in the same ecosystem, at a version
+      inside the affected range. Also compare versions as numbers: 1.9.2 is lower than 1.10.0. sort -V sorts
+      versions the human way.
+    steps:
+      - say: First see the Python packages that are really installed. grep -v '^#' hides commented-out lines, which are not installed.
+        run: grep -v '^#' sika-ledger/backend/requirements.txt
+      - say: See every installed npm package and its version from the lock file.
+        run: "jq -r '.packages | to_entries[] | \"\\(.key) \\(.value.version)\"' sika-ledger/frontend/package-lock.json"
+      - say: >-
+          Learn how to compare two versions safely. Put an installed version and a "fixed" value through
+          sort -V, which puts the lower version first. If the installed version comes first and is not equal
+          to fixed, it is affected. Plain text order gets versions like 1.9 and 1.10 wrong.
+        run: printf '%s\n' <INSTALLED_VERSION> <FIXED_VERSION> | sort -V
+      - say: >-
+          Now list the advisories from the highest CVSS to the lowest and check each one, from the top,
+          against the installed lists. sort_by(.cvss) sorts the list, reverse flips it, and -r prints plain
+          text instead of JSON strings.
+        run: "jq -r '.advisories | sort_by(.cvss) | reverse | .[] | \"\\(.cvss) \\(.id) \\(.ecosystem) \\(.package) \\(.introduced) \\(.fixed)\"' advisories.json"
+    look_for: >-
+      Work down the list from step 1. Skip an advisory when the package is not installed (or only
+      commented out), is installed in the other ecosystem, or its installed version is equal to or above
+      "fixed". The first one that survives is the answer. Type its ID exactly as shown (DHA-...).
+  - key: vuln_package_count
+    prompt: How many different installed packages (Python and npm together) are affected by at least one advisory?
+    answers: ["5"]
+    points: 20
+    hint: Check every package from both files against the feed. A package that is installed twice with different versions counts once if either copy is affected.
+    teach: >-
+      Now do the full check: every advisory against every installed package, in both files. Remember the
+      rules: same ecosystem, same name, introduced <= installed < fixed. In npm the same package can be
+      installed twice at different versions (a nested copy under another package); it is still one package.
+    steps:
+      - say: Print every advisory as ecosystem, package, introduced and fixed, sorted by package name (sort -k2 sorts on the second column).
+        run: "jq -r '.advisories[] | \"\\(.ecosystem) \\(.package) \\(.introduced) \\(.fixed)\"' advisories.json | sort -k2"
+      - say: >-
+          Save the names of all packages that have an advisory into a file, one per line. -r prints plain
+          text and sort -u removes repeated names.
+        run: jq -r '.advisories[].package' advisories.json | sort -u > /tmp/adv-names.txt
+      - say: >-
+          Show only the installed Python packages that have an advisory. grep -v '^#' drops comment lines;
+          grep -F -f /tmp/adv-names.txt keeps lines that contain any name from the file (-F means plain text,
+          not a pattern).
+        run: grep -v '^#' sika-ledger/backend/requirements.txt | grep -F -f /tmp/adv-names.txt
+      - say: >-
+          Do the same for the npm lock file. A key with two node_modules/ parts is a nested copy of a package.
+        run: "jq -r '.packages | to_entries[] | \"\\(.key) \\(.value.version)\"' sika-ledger/frontend/package-lock.json | grep -F -f /tmp/adv-names.txt"
+    look_for: >-
+      Tick each installed package (Python list for PyPI advisories, npm list for npm advisories) whose
+      version falls inside an advisory's range. Count the different package names you ticked, counting a
+      name once even if two copies or two advisories match. Type the number.
+  - key: vulnerable_parent
+    prompt: One vulnerable npm package is not a direct dependency. Which direct dependency pulls in the vulnerable copy?
+    answers: ["form-sika"]
+    points: 20
+    hint: Look at every lock entry for that package name. The hoisted node_modules/<name> copy may be safe while a nested node_modules/<parent>/node_modules/<name> copy is not.
+    teach: >-
+      Direct dependencies are the packages your project asks for. Transitive ones are pulled in by those
+      packages. npm usually puts one shared copy at node_modules/<name>, but when a package needs a different
+      version it gets a private copy at node_modules/<parent>/node_modules/<name>. Upgrading the shared copy
+      does not fix the private one: you must upgrade the parent.
+    steps:
+      - say: List the direct dependencies. They are under the key "" (the project itself). keys[] prints just the names.
+        run: "jq -r '.packages[\"\"].dependencies | keys[]' sika-ledger/frontend/package-lock.json"
+      - say: Pick the vulnerable npm package you found earlier that is NOT in that list (call it <PACKAGE>) and read its advisory range.
+        run: "jq -c '.advisories[] | select(.package == \"<PACKAGE>\")' advisories.json"
+      - say: >-
+          Now show every copy of <PACKAGE> in the lock file and compare each version with that range.
+        run: "jq -r '.packages | to_entries[] | \"\\(.key) \\(.value.version)\"' sika-ledger/frontend/package-lock.json | grep '<PACKAGE>'"
+    look_for: >-
+      The vulnerable copy has a path like node_modules/<PARENT>/node_modules/<PACKAGE>. The name between the
+      two node_modules/ parts is the direct dependency that pulls it in. Type that name.

@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install ShellMentor on your computer (film source)</title>
+<!--
+  Source of the install film shown in the Download section of /welcome.
+  It follows the real flow: installer/install.ps1 + install.sh, then app/install.
+  Every frame is a pure function of time (window.seek); see README.md.
+-->
+<style>
+  :root {
+    --bg: #fbf7ef; --card: #ffffff; --border: #e4dccb; --text: #1a1a17; --heading: #0b0b0a;
+    --muted: #5e594f; --brand: #006b3d; --brand-dark: #00512e; --gold: #fcd20f; --red: #cf0921;
+    --eyebrow: #8a5a00; --term-bg: #0a0f0b; --term-text: #d7f5e1; --term-green: #35c47c;
+    --shadow: 0 25px 50px -12px rgba(26, 26, 23, 0.25);
+    --mono: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  body { font-family: Arial, Helvetica, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+  .blob.a { width: 760px; height: 760px; background: #fde9a0; left: -220px; top: -260px; }
+  .blob.b { width: 820px; height: 820px; background: #cfe9d9; right: -260px; bottom: -320px; }
+  .flag { position: absolute; left: 0; right: 0; top: 0; height: 8px; display: flex; z-index: 5; }
+  .flag i { flex: 1; } .flag i:nth-child(1) { background: var(--red); } .flag i:nth-child(2) { background: var(--gold); } .flag i:nth-child(3) { background: var(--brand); }
+  .brand { position: absolute; left: 96px; top: 52px; display: flex; align-items: center; gap: 16px; z-index: 5; }
+  .brand img { width: 52px; height: 52px; }
+  .brand b { font-size: 28px; font-weight: 900; letter-spacing: -0.8px; color: var(--heading); }
+  .brand span { font-size: 15px; color: var(--muted); font-weight: 600; margin-left: 6px; }
+  .steps { position: absolute; right: 96px; top: 62px; display: flex; gap: 10px; z-index: 5; }
+  .steps div { width: 40px; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+  .steps div i { display: block; height: 100%; width: 0; background: var(--brand); }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .eyebrow { font-size: 16px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--eyebrow); }
+  .copy { position: absolute; left: 96px; top: 250px; width: 560px; }
+  .copy h2 { font-size: 62px; line-height: 1.05; font-weight: 900; letter-spacing: -2.2px; color: var(--heading); margin: 18px 0 26px; }
+  .copy p { font-size: 25px; line-height: 1.5; color: var(--muted); }
+  .copy ul { list-style: none; margin-top: 30px; }
+  .copy li { font-size: 21px; color: var(--text); margin: 12px 0; padding-left: 36px; position: relative; line-height: 1.4; }
+  .copy li::before { content: ""; position: absolute; left: 0; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); }
+  .copy li::after { content: ""; position: absolute; left: 6px; top: 7px; width: 6px; height: 10px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .copy li b { color: var(--heading); }
+  .visual { position: absolute; left: 730px; top: 170px; width: 1094px; height: 800px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); }
+  .win-bar { height: 52px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 9px; padding: 0 20px; }
+  .win-bar i { width: 13px; height: 13px; border-radius: 50%; background: #e4dccb; }
+  .win-bar .url { margin-left: 18px; flex: 1; height: 30px; border-radius: 4px; background: #f4efe4; font-size: 15px; color: var(--muted); display: flex; align-items: center; padding: 0 14px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 58px; padding: 0 30px; border-radius: 4px; font-weight: 600; font-size: 21px; background: var(--brand); color: #fff; }
+  .btn.gold { background: var(--gold); color: var(--heading); }
+  .btn.ghost { background: transparent; border: 2px solid var(--brand); color: var(--brand); }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; padding: 6px 10px; border-radius: 4px; }
+  .tick { width: 32px; height: 32px; border-radius: 50%; background: var(--gold); position: relative; flex: none; }
+  .tick::after { content: ""; position: absolute; left: 11px; top: 6px; width: 8px; height: 14px; border: solid var(--heading); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .center h1 { font-size: 100px; font-weight: 900; letter-spacing: -4px; line-height: 1.02; color: var(--heading); margin: 26px 0 28px; }
+  .center h1 em { font-style: normal; color: var(--brand); }
+  .center p { font-size: 30px; color: var(--muted); max-width: 1300px; line-height: 1.45; }
+  .hl { background: linear-gradient(transparent 62%, rgba(252,210,15,.75) 62%); padding: 0 6px; }
+  #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; z-index: 50; opacity: 0; pointer-events: none; }
+  #cursor svg { width: 34px; height: 34px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+  #ripple { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 4px solid var(--gold); opacity: 0; z-index: 49; }
+  .press { transform: scale(.97); filter: brightness(.9); }
+
+  /* 1 · download */
+  .dl { padding: 34px 44px 40px; }
+  .dl h3 { font-size: 34px; font-weight: 900; letter-spacing: -1px; color: var(--heading); margin-bottom: 8px; }
+  .dl .sub { font-size: 19px; color: var(--muted); margin-bottom: 28px; }
+  .os { display: flex; gap: 34px; border-bottom: 1px solid var(--border); margin-bottom: 30px; }
+  .os span { font-size: 21px; font-weight: 600; color: var(--muted); padding-bottom: 14px; border-bottom: 3px solid transparent; }
+  .os span.on { color: var(--brand); border-color: var(--brand); }
+  .dl .meta { font-size: 18px; color: var(--muted); margin-left: 22px; }
+  .detected { display: inline-flex; gap: 10px; align-items: center; margin-top: 26px; font-size: 18px; color: var(--muted); }
+  .dlbar { position: absolute; right: 0; top: 520px; width: 520px; padding: 22px 24px; display: flex; gap: 18px; align-items: center; opacity: 0; }
+  .file-ic { width: 54px; height: 64px; border-radius: 6px; background: #eef7f1; border: 2px solid var(--brand); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: 12px; font-weight: 800; color: var(--brand); flex: none; }
+  .dlbar b { display: block; font-size: 20px; color: var(--heading); }
+  .dlbar small { font-size: 16px; color: var(--muted); }
+  .dlbar .bar { height: 8px; border-radius: 4px; background: #efe8d8; margin-top: 10px; overflow: hidden; }
+  .dlbar .bar i { display: block; height: 100%; width: 0; background: var(--brand); }
+
+  /* 2 · open */
+  .smart { position: absolute; left: 0; top: 0; width: 660px; height: 470px; background: #1e5aa8; color: #fff; padding: 46px 46px; box-shadow: var(--shadow); border-radius: 6px; }
+  .smart h4 { font-size: 38px; font-weight: 400; margin-bottom: 26px; }
+  .smart p { font-size: 19px; line-height: 1.5; opacity: .95; }
+  .smart .more { display: inline-block; margin-top: 16px; font-size: 19px; text-decoration: underline; }
+  .smart .info { font-size: 18px; margin-top: 18px; line-height: 1.6; opacity: 0; }
+  .smart .row { position: absolute; right: 46px; bottom: 40px; display: flex; gap: 14px; }
+  .smart .row span { min-width: 150px; height: 48px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; font-size: 18px; font-weight: 600; }
+  .smart .row span.run { opacity: 0; }
+  .nsis { position: absolute; left: 30px; top: 110px; width: 610px; opacity: 0; }
+  .nsis .head { display: flex; align-items: center; gap: 16px; padding: 22px 26px; border-bottom: 1px solid var(--border); }
+  .nsis .head img { width: 46px; height: 46px; }
+  .nsis .head b { font-size: 24px; color: var(--heading); }
+  .nsis .body { padding: 26px; font-size: 19px; color: var(--muted); line-height: 1.5; }
+  .nsis .foot { padding: 0 26px 26px; display: flex; justify-content: flex-end; gap: 14px; }
+  .other { position: absolute; right: 0; top: 30px; width: 380px; display: flex; flex-direction: column; gap: 22px; }
+  .other .card { padding: 24px 26px; opacity: 0; }
+  .other h5 { font-size: 15px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--eyebrow); margin-bottom: 10px; }
+  .other p { font-size: 19px; line-height: 1.5; color: var(--text); }
+
+  /* 2 · mac / linux panels */
+  .fwin { position: absolute; left: 0; top: 0; width: 660px; height: 430px; }
+  .fwin .tiles { display: flex; gap: 46px; padding: 46px 50px; }
+  .tile { width: 170px; text-align: center; font-size: 17px; color: var(--text); line-height: 1.35; position: relative; }
+  .tile .ic { width: 96px; height: 104px; margin: 0 auto 12px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-weight: 800; font-size: 22px; }
+  .tile.dim { opacity: .5; }
+  .tile.sel .ic { box-shadow: 0 0 0 4px rgba(0,107,61,.35); }
+  .tile.sel span { background: var(--brand); color: #fff; border-radius: 4px; padding: 1px 6px; }
+  .ic.term { background: #111a14; color: var(--term-green); }
+  .ic.zip { background: #efe8d8; color: var(--muted); font-size: 16px; }
+  .ic.deb { background: #f3e3c7; color: #7a4d00; border: 2px solid #d9b77a; font-size: 18px; }
+  .ic.logo { background: #fff; border: 1px solid var(--border); } .ic.logo img { width: 70px; height: 70px; }
+  .ic.app { background: #e9ece9; color: #4b5f52; font-family: Arial, sans-serif; font-size: 34px; }
+  .ctx { position: absolute; left: 250px; top: 200px; width: 260px; padding: 8px; }
+  .ctx div { height: 42px; display: flex; align-items: center; padding: 0 14px; font-size: 18px; border-radius: 4px; }
+  .ctx div.hi { background: var(--brand); color: #fff; font-weight: 700; }
+  .mdlg { position: absolute; left: 40px; top: 60px; width: 600px; padding: 36px 40px 32px; text-align: center; }
+  .mdlg img { width: 76px; height: 76px; }
+  .mdlg h4 { font-size: 22px; line-height: 1.4; color: var(--heading); margin: 18px 0 10px; }
+  .mdlg p { font-size: 17px; color: var(--muted); line-height: 1.5; }
+  .mdlg .row { display: flex; gap: 14px; margin-top: 26px; } .mdlg .row .btn { flex: 1; height: 52px; font-size: 19px; }
+  .swin { position: absolute; left: 250px; top: 150px; width: 430px; }
+  .swin .head { display: flex; gap: 16px; align-items: center; padding: 22px 24px; border-bottom: 1px solid var(--border); }
+  .swin .head img { width: 54px; height: 54px; }
+  .swin .head b { display: block; font-size: 22px; color: var(--heading); } .swin .head small { font-size: 15px; color: var(--muted); }
+  .swin .body { padding: 20px 24px; font-size: 17px; color: var(--muted); line-height: 1.5; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .apps { position: absolute; left: 0; top: 0; width: 660px; }
+  .apps .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 20px; padding: 40px 40px 46px; }
+  .apps .tile { width: auto; }
+  .other code { display: block; margin-top: 8px; font-family: var(--mono); font-size: 15px; background: #f4efe4; padding: 8px 10px; border-radius: 4px; word-break: break-all; }
+
+  /* 3,4 · setup console */
+  .console { height: 780px; background: var(--term-bg); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; font-family: var(--mono); position: relative; }
+  .console .bar { height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 18px; color: #8aa596; font-size: 15px; border-bottom: 1px solid #16231b; }
+  .console .bar i { width: 12px; height: 12px; border-radius: 50%; }
+  .console pre { padding: 20px 26px; font-family: var(--mono); font-size: 19px; line-height: 1.6; color: var(--term-text); white-space: pre-wrap; }
+  .g { color: var(--term-green); font-weight: 700; } .y { color: var(--gold); font-weight: 700; } .d { color: #8aa596; } .w { color: #fff; font-weight: 700; }
+  .ff { position: absolute; right: 26px; top: 70px; padding: 12px 18px; border-radius: 6px; background: var(--gold); color: var(--heading); font-family: Arial, sans-serif; font-weight: 800; font-size: 20px; opacity: 0; }
+  .codebox { display: inline-block; padding: 2px 10px; border: 2px solid var(--gold); border-radius: 4px; }
+
+  /* 5 · certificate */
+  .cert { padding: 0 0 40px; }
+  .cert .in { padding: 60px 80px 0; }
+  .cert .warn { width: 72px; height: 72px; border-radius: 50%; background: #fde3e6; color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 900; margin-bottom: 26px; }
+  .cert h4 { font-size: 38px; font-weight: 800; color: var(--heading); letter-spacing: -1px; margin-bottom: 18px; }
+  .cert p { font-size: 20px; color: var(--muted); line-height: 1.5; }
+  .cert .adv { margin-top: 26px; font-size: 18px; color: var(--muted); opacity: 0; line-height: 1.6; }
+  .cert .adv u { color: var(--brand); font-weight: 700; }
+  .cert .btns { display: flex; justify-content: space-between; margin-top: 34px; }
+
+  /* 6 · /install wizard */
+  .wiz { padding: 0 0 36px; height: 690px; position: relative; }
+  .wiz .in { padding: 36px 70px 0; }
+  .wiz h3 { font-size: 36px; font-weight: 900; letter-spacing: -1px; color: var(--heading); }
+  .wiz .lead { font-size: 19px; color: var(--muted); margin: 8px 0 28px; }
+  .stepper { display: flex; align-items: center; gap: 14px; margin-bottom: 34px; }
+  .stepper .s { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: var(--muted); }
+  .stepper .s i { width: 34px; height: 34px; border-radius: 50%; background: #efe8d8; color: var(--muted); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 16px; }
+  .stepper .s.on { color: var(--heading); } .stepper .s.on i { background: var(--brand); color: #fff; }
+  .stepper .s.done i { background: var(--brand-dark); color: var(--gold); }
+  .stepper hr { flex: 1; border: 0; border-top: 2px solid var(--border); }
+  .pane { position: absolute; left: 70px; right: 70px; top: 262px; opacity: 0; }
+  .field { margin-bottom: 20px; }
+  .field label { display: block; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .field .box { height: 58px; border: 1px solid var(--border); border-radius: 4px; padding: 0 18px; display: flex; align-items: center; font-size: 22px; }
+  .field .box.focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(0,107,61,.18); }
+  .field .box.code { font-family: var(--mono); letter-spacing: 1px; }
+  .caret { display: inline-block; width: 2px; height: 26px; background: var(--brand); margin-left: 2px; }
+  .found { display: flex; gap: 14px; align-items: center; padding: 18px 20px; border-radius: 6px; background: #eef7f1; border: 1px solid #bfe0cc; font-size: 20px; margin-bottom: 22px; }
+  .select { justify-content: space-between; }
+
+  /* 7 · done */
+  .cli { padding: 0; overflow: hidden; }
+  .cli pre { background: var(--term-bg); color: var(--term-text); font-family: var(--mono); font-size: 21px; line-height: 1.75; padding: 26px 30px; white-space: pre; }
+  .cmds { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 26px; }
+  .cmds .card { padding: 20px 24px; opacity: 0; }
+  .cmds code { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--brand); }
+  .cmds p { font-size: 17px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="flag"><i></i><i></i><i></i></div>
+  <div class="brand" id="brand"><img src="../public/brand/shellmentor-mark.svg" alt=""><b>ShellMentor</b><span>Install on your computer</span></div>
+  <div class="steps" id="steps"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
+
+  <!-- 0 · intro -->
+  <section class="scene" id="s0">
+    <div class="center">
+      <img src="../public/brand/shellmentor-mark.svg" alt="" style="width:140px;height:140px" id="introLogo">
+      <h1>Install ShellMentor<br>on <em class="hl">your computer.</em></h1>
+      <p>A small download. The installer sets up the rest, then you learn offline.</p>
+    </div>
+  </section>
+
+  <!-- 1 · download -->
+  <section class="scene" id="s1">
+    <div class="copy">
+      <div class="eyebrow">Step 1</div>
+      <h2>Download the installer</h2>
+      <p>Go to the Download section on the ShellMentor home page. Your system is picked for you.</p>
+      <ul><li>Windows, macOS or Linux</li><li>Under 1 MB: the rest comes during setup</li></ul>
+    </div>
+    <div class="visual" style="top:190px">
+      <div class="card">
+        <div class="win-bar"><i></i><i></i><i></i><div class="url">shellmentor · home › download</div></div>
+        <div class="dl">
+          <h3>Run it all on your own computer</h3>
+          <div class="sub">Labs, tools and the AI mentor, private and offline.</div>
+          <div class="os"><span id="tab-windows">Windows</span><span id="tab-mac">macOS</span><span id="tab-linux">Linux</span></div>
+          <div style="display:flex;align-items:center"><div class="btn" id="dlBtn"></div><span class="meta" id="dlMeta"></span></div>
+          <div class="detected"><div class="tick" style="width:24px;height:24px;transform:scale(.8)"></div><span id="detected"></span></div>
+        </div>
+      </div>
+      <div class="card dlbar" id="dlbar"><div class="file-ic" id="fileIc"></div><div style="flex:1"><b id="fileName"></b><small id="dlTxt">Downloading…</small><div class="bar"><i id="dlProg"></i></div></div></div>
+    </div>
+  </section>
+
+  <!-- 2 · open it -->
+  <section class="scene" id="s2">
+    <div class="copy">
+      <div class="eyebrow">Step 2</div>
+      <h2>Open it</h2>
+      <p id="s2p"></p>
+      <ul id="s2ul"></ul>
+    </div>
+    <div class="visual" id="v2" style="top:200px"></div>
+  </section>
+
+  <!-- 3 · setup runs -->
+  <section class="scene" id="s3">
+    <div class="copy">
+      <div class="eyebrow">Step 3</div>
+      <h2>Let the setup run</h2>
+      <p>It checks your computer and installs what is missing. Answer the questions it asks.</p>
+      <ul><li>Docker for the labs</li><li>Ollama + an AI model that fits your memory</li><li>First time: 10 to 20 minutes</li></ul>
+    </div>
+    <div class="visual" style="top:150px">
+      <div class="console">
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin-left:12px" class="conTitle"></span></div>
+        <pre id="con"></pre>
+        <div class="ff" id="ff">⏩ 15 minutes later</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · unlock code -->
+  <section class="scene" id="s4">
+    <div class="copy">
+      <div class="eyebrow">Step 4</div>
+      <h2>Note your unlock code</h2>
+      <p>At the end, setup shows a one-time unlock code and opens ShellMentor in your browser.</p>
+      <ul><li>Lost it? Type <b>shellmentor unlock-code</b></li></ul>
+    </div>
+    <div class="visual" style="top:230px">
+      <div class="console" style="height:540px">
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin-left:12px" class="conTitle"></span></div>
+        <pre id="con2" style="font-size:21px"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · certificate -->
+  <section class="scene" id="s5">
+    <div class="copy">
+      <div class="eyebrow">Step 5</div>
+      <h2>Allow the local certificate</h2>
+      <p>Your browser warns once: the certificate was made on your computer, for localhost only.</p>
+      <ul><li>Advanced, then continue to localhost</li></ul>
+    </div>
+    <div class="visual" style="top:190px">
+      <div class="card cert">
+        <div class="win-bar"><i></i><i></i><i></i><div class="url">https://localhost:8443/install</div></div>
+        <div class="in">
+          <div class="warn">!</div>
+          <h4>Your connection is not private</h4>
+          <p>The browser cannot check who made this certificate. Here, it is ShellMentor on your own computer.</p>
+          <div class="adv" id="adv">localhost uses a certificate made on this computer.<br><u id="proceed">Continue to localhost (unsafe)</u></div>
+          <div class="btns"><span class="btn ghost" id="advBtn" style="font-size:19px">Advanced</span><span class="btn" style="font-size:19px">Back to safety</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · wizard -->
+  <section class="scene" id="s6">
+    <div class="copy">
+      <div class="eyebrow">Step 6</div>
+      <h2>Unlock and create your account</h2>
+      <p>Three short steps in your browser, and ShellMentor is yours.</p>
+      <ul><li>Enter the unlock code</li><li>Create your account</li><li>Pick your AI model</li></ul>
+    </div>
+    <div class="visual" style="top:170px">
+      <div class="card wiz">
+        <div class="win-bar"><i></i><i></i><i></i><div class="url">https://localhost:8443/install</div></div>
+        <div class="in">
+          <h3>Welcome to ShellMentor</h3>
+          <div class="lead">ShellMentor is installed on this computer. Three short steps and you are in.</div>
+          <div class="stepper"><div class="s" id="w1"><i>1</i>Unlock</div><hr><div class="s" id="w2"><i>2</i>Your account</div><hr><div class="s" id="w3"><i>3</i>Your AI</div></div>
+        </div>
+        <div class="pane" id="p1"><div class="field"><label>Unlock code</label><div class="box code" id="code"></div></div><div class="btn" id="unlockBtn">Unlock</div></div>
+        <div class="pane" id="p2">
+          <div class="field"><label>Your name</label><div class="box" id="n1"></div></div>
+          <div class="field"><label>Email</label><div class="box" id="n2"></div></div>
+          <div class="field"><label>Password</label><div class="box" id="n3"></div></div>
+          <div class="btn" id="accBtn">Create account</div>
+        </div>
+        <div class="pane" id="p3">
+          <div class="found"><div class="tick"></div>Found Ollama on this computer</div>
+          <div class="field"><label>Model</label><div class="box select">qwen2.5:3b · 1.9 GB<span style="color:var(--muted)">▾</span></div></div>
+          <div class="btn" id="finishBtn">Finish and start learning</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · done -->
+  <section class="scene" id="s7">
+    <div class="copy">
+      <div class="eyebrow">Done</div>
+      <h2>You're learning on your own computer</h2>
+      <p>The <b>shellmentor</b> command looks after it for you.</p>
+    </div>
+    <div class="visual" style="top:200px">
+      <div class="card cli"><pre id="cli"></pre></div>
+      <div class="cmds">
+        <div class="card" id="c1"><code>shellmentor open</code><p>Open it in your browser</p></div>
+        <div class="card" id="c2"><code>shellmentor stop</code><p>Stop it; your progress is kept</p></div>
+        <div class="card" id="c3"><code>shellmentor update</code><p>Get the newest version</p></div>
+        <div class="card" id="c4"><code>shellmentor uninstall</code><p>Remove it cleanly</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="ripple"></div>
+  <div id="cursor"><svg viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.3 3.9 7.4-2.7 1.4-3.9-7.4L4 18.5z" fill="#0b0b0a" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+</div>
+
+<script>
+const SCENES = [[0, 4.5], [4.5, 13], [13, 26], [26, 46], [46, 53], [53, 59], [59, 73], [73, 82]];
+const DURATION = 82;
+window.DURATION = DURATION;
+window.POSTER_T = 33;
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const prog = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const typed = (s, t, a, cps = 16) => s.slice(0, Math.max(0, Math.floor((t - a) * cps)));
+const blink = (t) => Math.floor(t * 2) % 2 === 0;
+const show = (el, a, dy = 18) => { el.style.opacity = a; el.style.transform = `translateY(${(1 - a) * dy}px)`; };
+
+function sceneAlpha(t, [a, b], i) {
+  const fin = i === 0 ? 1 : prog(t, a, a + 0.6);
+  const fout = i === SCENES.length - 1 ? 1 : 1 - prog(t, b - 0.5, b);
+  return t < a || t > b ? 0 : Math.min(fin, fout);
+}
+
+/* Cursor: [time, element id or null (rest point), click?]. Targets are read
+   from the layout, so moving an element moves the cursor with it. */
+const CURSOR = [
+  [6.6, null], [8.4, 'dlBtn', true], [10.6, null],
+  [14.6, null], [16.2, 'a1', true], [18.0, 'a2', true], [21.0, 'a3', true], [22.6, null],
+  [55.2, null], [55.8, 'advBtn', true], [56.9, 'proceed', true], [58.2, null],
+  [62.2, 'unlockBtn', true], [67.3, 'accBtn', true], [70.6, 'finishBtn', true], [72.0, null],
+];
+const CURSOR_ON = [[6.2, 11], [14.2, 23], [54.8, 58.6], [60.5, 72.4]];
+let rects = {};
+function centre(id, from) {
+  if (!id) return from;
+  if (!rects[id]) { const r = $(id).getBoundingClientRect(); rects[id] = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  return rects[id];
+}
+function cursorAt(t) {
+  if (!CURSOR_ON.some(([a, b]) => t >= a && t <= b)) return null;
+  let prev = { x: 1500, y: 960 };
+  const pts = CURSOR.map(([ct, id]) => { const p = id ? centre(id) : { x: prev.x + 120, y: prev.y + 140 }; prev = p; return { t: ct, ...p }; });
+  if (t <= pts[0].t) return pts[0];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (t < b.t) { const p = prog(t, a.t, b.t); return { x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p }; }
+  }
+  return pts[pts.length - 1];
+}
+const pressed = (id, t) => CURSOR.some(([ct, cid, click]) => click && cid === id && t >= ct && t < ct + 0.25);
+
+/* ---------- per-system script: ?os=windows (default) | mac | linux ---------- */
+const OSNAME = new URLSearchParams(location.search).get('os') || 'windows';
+const H = (t) => `<span class="g">==></span> <span class="w">${t}</span>`;
+const OK = (t) => `    <span class="g">✓</span> ${t}`;
+const ASK = (q, a) => `  <span class="y">?</span> ${q} [Y/n] <span class="y">${a}</span>`;
+const WHICH = '  <span class="y">?</span> Which AI should ShellMentor use?\n      <span class="y">1)</span> Install Ollama for me (recommended: free, automatic)\n      <span class="y">2)</span> I will install LM Studio myself (opens its download page)\n      <span class="y">3)</span> No local AI for now (the built-in Guide, or your own API key)';
+const TAIL = [
+  [38.6, H('Getting ShellMentor') + '    <span class="g">✓</span>'],
+  [39.4, H('Building ShellMentor (the first time takes 10–20 minutes)')],
+  [42.6, H('Starting') + '    <span class="g">✓</span> Running at https://localhost:8443'],
+];
+const OSC = {
+  windows: {
+    label: 'Windows', file: 'ShellMentor-Setup.exe', kb: 456, ext: 'EXE', fontPx: 19,
+    p2: 'Double-click the file. It is not signed yet, so Windows asks you to confirm once.',
+    ul2: ['<b>More info</b>, then <b>Run anyway</b>', 'Then click <b>Install</b>'],
+    v2: `<div class="smart" id="panA">
+        <h4>Windows protected your PC</h4>
+        <p>Microsoft Defender SmartScreen prevented an unrecognised app from starting.</p>
+        <span class="more" id="a1">More info</span>
+        <div class="info later">App: ShellMentor-Setup.exe<br>Publisher: Unknown publisher</div>
+        <div class="row"><span class="run later" id="a2">Run anyway</span><span>Don't run</span></div>
+      </div>
+      <div class="card nsis" id="panB">
+        <div class="head"><img src="../public/brand/shellmentor-mark.svg" alt=""><b>ShellMentor Setup</b></div>
+        <div class="body">Welcome. This sets up ShellMentor on this computer: Docker, your AI mentor and the labs. It opens a setup window that shows each step.</div>
+        <div class="foot"><div class="btn" id="a3">Install</div><div class="btn ghost">Cancel</div></div>
+      </div>
+      <div class="other">
+        <div class="card" id="side1"><h5>Windows asks to restart?</h5><p>Docker Desktop needs WSL 2. Restart, then open the setup again: it carries on.</p></div>
+        <div class="card" id="side2"><h5>Prefer PowerShell?</h5><p>Paste the one-line command from the Download section instead.</p></div>
+      </div>`,
+    title: 'ShellMentor setup', prompt: 'PS&gt;',
+    con: [
+      [26.6, '<span class="w">ShellMentor</span> · local edition'],
+      [27.1, '\n' + H('Checking this computer')],
+      [27.8, OK('Windows 11 x64, 16 GB memory, 212 GB free disk')],
+      [28.6, '\n' + H('Docker Desktop (runs ShellMentor and its practice labs)')],
+      [29.4, OK('Docker 28.1, Compose 2.36')],
+      [30.4, '\n' + H('Your AI mentor (runs on this computer, so your questions stay here)')],
+      [31.1, '    No local AI found. ShellMentor can set one up for you.'],
+      [31.7, '    Which AI should ShellMentor use?\n      <span class="y">1)</span> Install Ollama for me (recommended: free, automatic)\n      <span class="y">2)</span> I will install LM Studio myself\n      <span class="y">3)</span> No local AI for now'],
+      [33.6, '    Choose [1]: <span class="y">1</span>'],
+      [34.4, OK('Ollama installed')],
+      [35.0, '    Downloading the model qwen2.5:3b (picked for 16 GB memory)…'],
+      [35.1, 'MODELBAR'],
+      [38.6, '\n' + TAIL[0][1]], TAIL[1], TAIL[2],
+    ],
+  },
+  mac: {
+    label: 'macOS', file: 'ShellMentor-Setup-macOS.zip', kb: 8, ext: 'ZIP', fontPx: 17,
+    p2: 'Open the zip. The setup is not signed yet, so macOS asks you to confirm once.',
+    ul2: ['<b>Control-click</b> Install ShellMentor', 'Choose <b>Open</b>, then <b>Open</b> again', 'It runs in Terminal'],
+    v2: `<div class="card fwin" id="panA">
+        <div class="win-bar"><i></i><i></i><i></i><div class="url">Downloads</div></div>
+        <div class="tiles">
+          <div class="tile dim"><div class="ic zip">ZIP</div>ShellMentor-Setup-macOS.zip</div>
+          <div class="tile" id="a1"><div class="ic term">&gt;_</div><span>Install ShellMentor</span></div>
+        </div>
+        <div class="card ctx later"><div class="hi" id="a2">Open</div><div>Open With</div><div>Get Info</div><div>Move to Bin</div></div>
+      </div>
+      <div class="card mdlg" id="panB">
+        <img src="../public/brand/shellmentor-mark.svg" alt="">
+        <h4>macOS cannot verify the developer of “Install ShellMentor”. Are you sure you want to open it?</h4>
+        <p>Opening it this way skips the check once. ShellMentor Setup is not signed by Apple yet.</p>
+        <div class="row"><div class="btn ghost">Cancel</div><div class="btn" id="a3">Open</div></div>
+      </div>
+      <div class="other">
+        <div class="card" id="side1"><h5>No Open button?</h5><p>Go to System Settings › Privacy &amp; Security and click <b>Open Anyway</b>.</p></div>
+        <div class="card" id="side2"><h5>Prefer Terminal?</h5><p>Paste the one-line command from the Download section instead.</p></div>
+      </div>`,
+    title: 'Terminal — Install ShellMentor', prompt: '$',
+    con: [
+      [26.6, '<span class="w">ShellMentor</span> · local edition'],
+      [27.0, H('Checking this computer')],
+      [27.5, OK('Darwin arm64, 8 GB memory, 212 GB free disk')],
+      [28.1, H('Docker (runs ShellMentor and its practice labs)')],
+      [28.6, '    Docker Desktop is not installed.'],
+      [29.1, ASK('Install Docker Desktop with Homebrew?', 'y')],
+      [29.9, '    Starting Docker Desktop…'],
+      [30.6, OK('Docker 28.1, Compose 2.36')],
+      [31.1, H('Your AI mentor (runs on this computer, so your questions stay here)')],
+      [31.6, '    No local AI found. ShellMentor can set one up for you.'],
+      [32.1, WHICH],
+      [33.3, '    Choose [1]: <span class="y">1</span>'],
+      [33.8, ASK('Install Ollama from ollama.com?', 'y')],
+      [34.5, OK('Ollama 0.40 is running')],
+      [35.0, '    Downloading the model qwen2.5:3b (picked for 8 GB memory; change it later in Settings)…'],
+      [35.1, 'MODELBAR'],
+      ...TAIL,
+    ],
+  },
+  linux: {
+    label: 'Linux', file: 'ShellMentor-Setup-Linux.deb', kb: 43, ext: 'DEB', fontPx: 17,
+    p2: 'Open the .deb file to install the setup, then start it from your apps.',
+    ul2: ['<b>Install</b> asks for your password', 'Then open <b>ShellMentor Setup</b>', 'It runs in a terminal window'],
+    v2: `<div class="card fwin" id="panA">
+        <div class="win-bar"><i></i><i></i><i></i><div class="url">Downloads</div></div>
+        <div class="tiles">
+          <div class="tile" id="a1"><div class="ic deb">DEB</div><span>ShellMentor-Setup-Linux.deb</span></div>
+        </div>
+        <div class="card swin later">
+          <div class="head"><img src="../public/brand/shellmentor-mark.svg" alt=""><div><b>ShellMentor Setup</b><small>shellmentor-setup · 43 KB</small></div></div>
+          <div class="body">Installs the setup app and its menu entry.<div class="btn" id="a2">Install</div></div>
+        </div>
+      </div>
+      <div class="card apps" id="panB">
+        <div class="win-bar"><i></i><i></i><i></i><div class="url">Apps</div></div>
+        <div class="tiles">
+          <div class="tile"><div class="ic app">▤</div>Files</div>
+          <div class="tile"><div class="ic term">&gt;_</div>Terminal</div>
+          <div class="tile"><div class="ic app">⚙</div>Settings</div>
+          <div class="tile"><div class="ic app">✎</div>Text Editor</div>
+          <div class="tile" id="a3"><div class="ic logo"><img src="../public/brand/shellmentor-mark.svg" alt=""></div><span>ShellMentor Setup</span></div>
+          <div class="tile"><div class="ic app">±</div>Calculator</div>
+        </div>
+      </div>
+      <div class="other">
+        <div class="card" id="side1"><h5>Prefer the terminal?</h5><p>Install the .deb with apt:</p><code>sudo apt install ./ShellMentor-Setup-Linux.deb</code></div>
+        <div class="card" id="side2"><h5>Not Debian or Ubuntu?</h5><p>Paste the one-line command from the Download section instead.</p></div>
+      </div>`,
+    title: 'ShellMentor Setup — Terminal', prompt: '$',
+    con: [
+      [26.6, '<span class="w">ShellMentor</span> · local edition'],
+      [27.0, H('Checking this computer')],
+      [27.5, OK('Linux x86_64, 15 GB memory, 212 GB free disk')],
+      [28.1, H('Docker (runs ShellMentor and its practice labs)')],
+      [28.6, "    Docker is not installed. ShellMentor can install Docker Engine with Docker's\n    official script (needs your sudo password)."],
+      [29.1, ASK('Install Docker now?', 'y')],
+      [29.6, '    [sudo] password for kwame:'],
+      [30.6, OK('Docker 28.1, Compose 2.36')],
+      [31.1, H('Your AI mentor (runs on this computer, so your questions stay here)')],
+      [31.6, '    No local AI found. ShellMentor can set one up for you.'],
+      [32.1, WHICH],
+      [33.3, '    Choose [1]: <span class="y">1</span>'],
+      [33.8, ASK('Install Ollama from ollama.com?', 'y')],
+      [34.5, OK('Ollama 0.40 is running')],
+      [35.0, '    Downloading the model qwen2.5:3b (picked for 15 GB memory; change it later in Settings)…'],
+      [35.1, 'MODELBAR'],
+      ...TAIL,
+    ],
+  },
+};
+const O = OSC[OSNAME] || OSC.windows;
+const CON = O.con;
+function modelBar(t) {
+  const p = clamp((t - 35.1) / 3.2), n = Math.round(p * 30);
+  return `    <span class="g">${'█'.repeat(n)}</span><span class="d">${'░'.repeat(30 - n)}</span> ${(1.9 * p).toFixed(1)} / 1.9 GB`;
+}
+const DONE = `<span class="g">▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬</span>
+<span class="w">ShellMentor is installed.</span>
+
+  1. Open <span class="w">https://localhost:8443/install</span>
+  2. Enter this unlock code:  <span class="codebox y">7c41e09ab3f2d658</span>
+     (shown again any time with: shellmentor unlock-code)
+  3. Create your admin account and start learning.
+
+<span class="d">  Your browser will warn once about the certificate: it was made on this
+  computer for localhost. Choose "Advanced", then continue to localhost.</span>
+<span class="g">▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬</span>`;
+const CLI = `<span class="g">${O.prompt}</span>` + ' shellmentor status\n<span class="g">✓</span> ShellMentor is running at https://localhost:8443\n<span class="g">✓</span> AI mentor: ollama (qwen2.5:3b)';
+
+function seek(t) {
+  t = clamp(t, 0, DURATION);
+  SCENES.forEach((s, i) => {
+    const a = sceneAlpha(t, s, i), el = $('s' + i);
+    show(el, a); el.style.visibility = a > 0 ? 'visible' : 'hidden';
+  });
+  const head = clamp((t - 4) / 0.6);
+  $('brand').style.opacity = head; $('steps').style.opacity = head;
+  [...$('steps').children].forEach((d, i) => {
+    const [a, b] = SCENES[i + 1];
+    d.firstChild.style.width = clamp((t - a) / (b - a)) * 100 + '%';
+  });
+  $('introLogo').style.transform = `scale(${0.7 + 0.3 * prog(t, 0, 1)})`;
+
+  // 1 · download
+  $('dlBtn').className = 'btn' + (pressed('dlBtn', t) ? ' press' : '');
+  show($('dlbar'), prog(t, 8.7, 9.2));
+  const dp = clamp((t - 8.8) / 1.6);
+  $('dlProg').style.width = dp * 100 + '%';
+  $('dlTxt').textContent = dp < 1 ? `Downloading… ${Math.round(O.kb * dp)} KB of ${O.kb} KB` : `Done · ${O.kb} KB · Open file`;
+
+  // 2 · open: first panel (with its "later" parts), then the second, then the side notes
+  show($('panA'), prog(t, 13.4, 14) * (1 - prog(t, 19.0, 19.5)));
+  document.querySelectorAll('#v2 .later').forEach((e) => { e.style.opacity = prog(t, 16.3, 16.7); });
+  ['a1', 'a2', 'a3'].forEach((id) => $(id).classList.toggle('press', pressed(id, t)));
+  $('a1').classList.toggle('sel', OSNAME !== 'windows' && t >= 16.2);
+  show($('panB'), prog(t, 19.4, 20));
+  show($('side1'), prog(t, 22.4, 23)); show($('side2'), prog(t, 23.2, 23.8));
+
+  // 3 · console
+  let html = '';
+  CON.forEach(([ct, line]) => { if (t >= ct) html += (html ? '\n' : '') + (line === 'MODELBAR' ? modelBar(t) : line); });
+  if (t >= 39.4 && t < 42.6) html += '\n    ' + ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧'][Math.floor(t * 10) % 8] + ' <span class="d">building images…</span>';
+  $('con').innerHTML = html + (blink(t) ? ' <span class="y">▌</span>' : '');
+  show($('ff'), prog(t, 40.0, 40.4) * (1 - prog(t, 42.2, 42.6)), 8);
+
+  // 4 · unlock code
+  const lines = DONE.split('\n'); const n = Math.floor(clamp((t - 46.6) / 1.6) * lines.length);
+  $('con2').innerHTML = lines.slice(0, n).join('\n');
+  const cb = document.querySelector('#con2 .codebox');
+  if (cb) cb.style.boxShadow = `0 0 0 ${Math.round(6 * (0.5 + 0.5 * Math.sin(t * 6)) * prog(t, 48.4, 48.9))}px rgba(252,210,15,.35)`;
+
+  // 5 · certificate
+  $('advBtn').className = 'btn ghost' + (pressed('advBtn', t) ? ' press' : '');
+  $('adv').style.opacity = prog(t, 56.0, 56.4);
+
+  // 6 · wizard: unlock → account → AI
+  const step = t < 62.5 ? 0 : t < 67.6 ? 1 : 2;
+  ['w1', 'w2', 'w3'].forEach((id, i) => { $(id).className = 's' + (i === step ? ' on' : i < step ? ' done' : ''); $(id).firstChild.textContent = i < step ? '✓' : i + 1; });
+  show($('p1'), prog(t, 59.6, 60.1) * (1 - prog(t, 62.4, 62.7)));
+  show($('p2'), prog(t, 62.7, 63.1) * (1 - prog(t, 67.5, 67.8)));
+  show($('p3'), prog(t, 67.8, 68.2));
+  $('code').className = 'box code' + (t < 62.4 ? ' focus' : '');
+  $('code').innerHTML = typed('7c41e09ab3f2d658', t, 60.2, 11) + (t < 62.4 && blink(t) ? '<span class="caret"></span>' : '');
+  const acc = [['n1', 'Kwame Asante', 63.3], ['n2', 'kwame@example.com', 64.4], ['n3', '••••••••••', 65.9]];
+  acc.forEach(([id, s, a], i) => {
+    const next = acc[i + 1] ? acc[i + 1][2] : 67.2, f = t >= a - 0.1 && t < next;
+    $(id).className = 'box' + (f ? ' focus' : '');
+    $(id).innerHTML = typed(s, t, a, 14) + (f && blink(t) ? '<span class="caret"></span>' : '');
+  });
+  ['unlockBtn', 'accBtn', 'finishBtn'].forEach((id) => { $(id).className = 'btn' + (pressed(id, t) ? ' press' : ''); });
+
+  // 7 · done
+  const cl = CLI.split('\n'); $('cli').innerHTML = cl.slice(0, Math.floor(clamp((t - 73.6) / 1.2) * cl.length)).join('\n') || ' ';
+  ['c1', 'c2', 'c3', 'c4'].forEach((id, i) => show($(id), prog(t, 75.4 + i * 0.35, 75.9 + i * 0.35)));
+
+  // cursor + ripple
+  const c = cursorAt(t);
+  $('cursor').style.opacity = c ? 1 : 0;
+  if (c) $('cursor').style.transform = `translate(${c.x}px, ${c.y}px)`;
+  let rp = null;
+  CURSOR.forEach(([ct, id, click]) => { if (click && t >= ct && t < ct + 0.5) rp = { ...centre(id), p: (t - ct) / 0.5 }; });
+  $('ripple').style.opacity = rp ? 1 - rp.p : 0;
+  if (rp) { $('ripple').style.left = rp.x + 'px'; $('ripple').style.top = rp.y + 'px'; $('ripple').style.transform = `scale(${0.4 + rp.p})`; }
+}
+
+/* measure click targets once, with every scene laid out at rest */
+function measure() {
+  document.querySelectorAll('.scene').forEach((s) => { s.style.transform = 'none'; s.style.visibility = 'hidden'; });
+  // transient panes start hidden but positioned; take them at rest
+  ['panA', 'panB', 'p1', 'p2', 'p3'].forEach((id) => { $(id).style.transform = 'none'; });
+  rects = {};
+  CURSOR.forEach(([, id]) => id && centre(id));
+}
+function applyOs() {
+  $('tab-' + OSNAME).className = 'on';
+  $('dlBtn').textContent = `Download for ${O.label}`;
+  $('dlMeta').textContent = `${O.file} · ${O.kb} KB`;
+  $('detected').textContent = `We detected ${O.label}. Pick another tab if that is wrong.`;
+  $('fileIc').textContent = O.ext; $('fileName').textContent = O.file;
+  $('s2p').textContent = O.p2;
+  $('s2ul').innerHTML = O.ul2.map((x) => `<li>${x}</li>`).join('');
+  $('v2').innerHTML = O.v2;
+  document.querySelectorAll('.conTitle').forEach((e) => { e.textContent = O.title; });
+  $('con').style.fontSize = O.fontPx + 'px';
+}
+window.seek = seek;
+applyOs();
+measure();
+const q = new URLSearchParams(location.search);
+seek(q.has('t') ? +q.get('t') : 0);
+if (q.has('play')) {
+  const t0 = performance.now();
+  const loop = () => { seek(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

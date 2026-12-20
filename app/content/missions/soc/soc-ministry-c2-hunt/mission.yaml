@@ -1,0 +1,141 @@
+slug: soc-ministry-c2-hunt
+module: soc
+title: "Payslip day at the ministry: from click to command and control"
+level: intermediate
+lab: workbench
+minutes: 40
+order: 2
+summary: A staff member opened a fake payslip. Follow the trail from web proxy logs into Sysmon events with grep and jq, decode the hidden PowerShell, and name the C2 server and the persistence technique.
+brief_md: |
+  ## Situation
+  It is payslip week at the **Ministry of Digital Services** (fictional, Accra). The email gateway missed one phishing message. The ministry's EDR exports Sysmon events, and the web proxy logs every request. Your Tier 2 lead asks you to reconstruct what happened on the morning of 5 October 2026.
+
+  The IT unit is running an **authorised** phishing-awareness campaign through `phishdrill-training.example`. Traffic to that domain is expected and is not the attack.
+
+  ## Your evidence (in `~/missions/soc-ministry-c2-hunt/`)
+  - `proxy.log`: web proxy log, one request per line (time, client IP, user, method, URL, status, bytes, user agent).
+  - `sysmon.jsonl`: Sysmon events from four laptops, one JSON object per line. Event IDs you will need: **1** process creation, **3** network connection, **11** file created, **13** registry value set, **22** DNS query.
+  - `attack-reference.txt`: an excerpt of MITRE ATT&CK technique IDs.
+
+  ## Tools you will use
+  - `grep`, `awk`, `sort`, `uniq -c` on the proxy log.
+  - `jq` on the JSON lines, for example `jq -c 'select(.EventID==1) | {Computer, Image, ParentImage}' sysmon.jsonl`.
+  - `base64 -d` plus `iconv -f UTF-16LE` (or `python3`) to decode PowerShell `-enc` commands, which are Base64 of UTF-16LE text.
+
+  ## Rules
+  Answer from the evidence. Domains and IPs are fictional; do not try to contact them.
+objectives:
+  - key: malicious_domain
+    prompt: Which domain delivered the malicious file that a user downloaded?
+    answers: ["payroll-gh-portal.example"]
+    points: 10
+    hint: Payslips should be PDFs. Look in proxy.log for downloads with unusual extensions such as .hta, .js, .exe or .iso, and ignore the authorised PhishDrill domain.
+    teach: >-
+      A payslip should be a PDF. Phishing often delivers a file that only looks like a document but is really a
+      program or script, such as .hta, .js, .exe or .iso. The proxy log records every web address staff
+      visited, so the first job is to find a download whose file type does not belong, then read the domain
+      it came from. Remember that the authorised PhishDrill training site is not the attack.
+    steps:
+      - say: >-
+          See what the log looks like. The first line, starting with #, names the fields: the URL is field 5.
+        run: head -5 proxy.log
+      - say: >-
+          List the file endings of every URL. grep -v '^#' drops the header line, awk prints field 5, grep -oE
+          keeps only the ending after the last dot, and sort | uniq -c counts each kind.
+        run: "grep -v '^#' proxy.log | awk '{print $5}' | grep -oE '\\.[a-z0-9]+$' | sort | uniq -c"
+      - say: >-
+          Show the full lines for URLs that end in a risky file type. The $ means "at the end of the URL",
+          and grep -v phishdrill hides the authorised training site.
+        run: "awk '{print $1, $3, $5}' proxy.log | grep -E '\\.(hta|js|exe|iso|vbs)$' | grep -v phishdrill"
+    look_for: >-
+      The URL in the last output. The domain is the part between https:// and the next /. Type only the domain
+      name, not the path or file name.
+  - key: payload_process
+    prompt: Which Windows program (process image file name) executed the downloaded file?
+    answers: ["mshta.exe"]
+    points: 15
+    hint: In sysmon.jsonl, select EventID 1 events whose CommandLine contains the downloaded file name and read the Image field.
+    teach: >-
+      Downloading a file does nothing on its own; something has to run it. Sysmon EventID 1 records every new
+      process with the program that ran (Image) and its full CommandLine. If a process's command line mentions
+      the downloaded file, its Image is the Windows program that opened it. Attackers like built-in Windows
+      programs because they are trusted and allowed.
+    steps:
+      - say: >-
+          Find process creations (EventID 1) whose command line contains the downloaded file name. Put the file
+          name from the end of the URL you found (for example Something.ext) in place of <FILE_NAME>. jq -c
+          prints each event on one line; contains() checks whether the text includes the name.
+        run: "jq -c 'select(.EventID==1 and (.CommandLine|contains(\"<FILE_NAME>\")))' sysmon.jsonl"
+      - say: Print only the Image field, the full path of the program that ran.
+        run: "jq -r 'select(.EventID==1 and (.CommandLine|contains(\"<FILE_NAME>\"))) | .Image' sysmon.jsonl"
+    look_for: The last part of the path printed, after the final backslash. It ends in .exe. Type just that file name.
+  - key: c2_domain
+    prompt: The payload started PowerShell with an encoded command. Which domain does that command beacon to?
+    answers: ["cdn-update-check.example"]
+    points: 20
+    hint: "Take the text after -enc, decode it with base64 -d, then convert from UTF-16LE (iconv -f UTF-16LE -t UTF-8) to read the script."
+    teach: >-
+      PowerShell's -enc (encoded command) option takes a script written in Base64. Attackers use it to hide what
+      the script does from a quick look. Base64 is not encryption: base64 -d turns it back into bytes. PowerShell
+      encodes text as UTF-16LE (two bytes per letter), so iconv converts it to normal UTF-8 text you can read.
+      The decoded script shows which web address the implant calls home to.
+    steps:
+      - say: >-
+          Find the process started with an encoded command. This keeps EventID 1 events whose command line
+          contains -enc.
+        run: "jq -r 'select(.EventID==1 and (.CommandLine|contains(\"-enc\"))) | [.ParentImage, .CommandLine] | @tsv' sysmon.jsonl"
+      - say: >-
+          Keep only the Base64 text. It is the last word of the command line, and awk's $NF means "the last
+          field".
+        run: "jq -r 'select(.EventID==1 and (.CommandLine|contains(\"-enc\"))) | .CommandLine' sysmon.jsonl | awk '{print $NF}'"
+      - say: >-
+          Decode it: base64 -d turns Base64 back into bytes, and iconv -f UTF-16LE -t UTF-8 turns PowerShell's
+          two-byte text into readable text. echo adds a new line at the end.
+        run: "jq -r 'select(.EventID==1 and (.CommandLine|contains(\"-enc\"))) | .CommandLine' sysmon.jsonl | awk '{print $NF}' | base64 -d | iconv -f UTF-16LE -t UTF-8; echo"
+    look_for: >-
+      The web address inside the decoded script, after https://. The domain is the part between https:// and
+      the next /. Type only the domain name.
+  - key: c2_ip
+    prompt: Which IP address did powershell.exe keep connecting to?
+    answers: ["198.51.100.77"]
+    points: 15
+    hint: Select EventID 3 (network connection) events where Image ends with powershell.exe and count DestinationIp values. EventID 22 also shows what the domain resolved to.
+    teach: >-
+      A command-and-control (C2) implant "beacons": it calls its server again and again to ask for orders.
+      Sysmon EventID 3 logs each network connection with the program that made it (Image) and where it went
+      (DestinationIp). Counting PowerShell's destinations shows the server it keeps returning to. EventID 22
+      (DNS query) confirms which IP the C2 domain resolved to.
+    steps:
+      - say: >-
+          List PowerShell's network connections. endswith() checks the end of the Image path, so it matches
+          powershell.exe in any folder.
+        run: "jq -r 'select(.EventID==3 and (.Image|endswith(\"powershell.exe\"))) | [.UtcTime, .DestinationIp, .DestinationPort] | @tsv' sysmon.jsonl"
+      - say: Count how often each destination IP appears.
+        run: "jq -r 'select(.EventID==3 and (.Image|endswith(\"powershell.exe\"))) | .DestinationIp' sysmon.jsonl | sort | uniq -c | sort -rn"
+      - say: Check the DNS lookups made by PowerShell (EventID 22) to see the domain and the IP it got back.
+        run: "jq -r 'select(.EventID==22 and (.Image|endswith(\"powershell.exe\"))) | [.QueryName, .QueryResults] | @tsv' sysmon.jsonl"
+    look_for: >-
+      The IP address at the top of the count in step 2. Step 3 shows the same IP as the answer to the C2
+      domain's DNS lookup. Type just the IP address.
+  - key: persistence_technique
+    prompt: The attacker made sure the payload survives a reboot. Which MITRE ATT&CK technique ID (from attack-reference.txt) matches what they did?
+    answers: ["T1547.001"]
+    points: 20
+    hint: Look at EventID 13 (registry value set). Which registry key path was written, and which technique in the reference describes that key?
+    teach: >-
+      Persistence means making malware start again after a reboot or a new logon. A very common way is to add a
+      value under a Windows registry "Run" key: every program listed there starts when the user logs on.
+      Sysmon EventID 13 records registry values being set (TargetObject is the key path and Details is the
+      value). Analysts then name the behaviour with its MITRE ATT&CK technique ID so reports use the same language.
+    steps:
+      - say: List every registry value set (EventID 13), with the program that did it, the key path and the value.
+        run: "jq -r 'select(.EventID==13) | [.Image, .TargetObject, .Details] | @tsv' sysmon.jsonl"
+      - say: >-
+          Read the key path: note which part of the registry it is under (look near the end of the path). Then
+          open the reference list and find the technique that describes that kind of key.
+        run: cat attack-reference.txt
+      - say: Search the reference for registry techniques; -i ignores upper and lower case.
+        run: grep -i 'registry' attack-reference.txt
+    look_for: >-
+      The ID in the first column of the line whose name describes the registry key you saw in step 1. Type it
+      exactly as written, including the dot and the number after it.

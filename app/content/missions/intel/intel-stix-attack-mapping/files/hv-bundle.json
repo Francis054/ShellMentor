@@ -1,0 +1,338 @@
+{
+  "type": "bundle",
+  "id": "bundle--bd0a7898-aecd-53ba-8b5d-29fc8e60fbb3",
+  "objects": [
+    {
+      "type": "identity",
+      "spec_version": "2.1",
+      "id": "identity--9b73b4aa-80ea-58d3-9297-08178c4912c0",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Ghana FinSec Sharing Group (fictional)",
+      "identity_class": "organization"
+    },
+    {
+      "type": "intrusion-set",
+      "spec_version": "2.1",
+      "id": "intrusion-set--61fa9942-35f5-5350-a90a-ecec21ccefe5",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Harmattan Viper",
+      "aliases": [
+        "HV-12",
+        "DustyTide"
+      ],
+      "description": "Financially motivated group targeting West African banks and mobile money operators.",
+      "created_by_ref": "identity--9b73b4aa-80ea-58d3-9297-08178c4912c0"
+    },
+    {
+      "type": "intrusion-set",
+      "spec_version": "2.1",
+      "id": "intrusion-set--def98fb0-8577-56d1-a92d-3f077f03238c",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Lagoon Kraken",
+      "description": "Opportunistic ransomware affiliate (mentioned for context only).",
+      "created_by_ref": "identity--9b73b4aa-80ea-58d3-9297-08178c4912c0"
+    },
+    {
+      "type": "malware",
+      "spec_version": "2.1",
+      "id": "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "KoraLoader",
+      "is_family": true,
+      "malware_types": [
+        "downloader"
+      ]
+    },
+    {
+      "type": "malware",
+      "spec_version": "2.1",
+      "id": "malware--de82f429-f1a4-5e83-ac46-53c7d6a3cf73",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "TalkingDrum",
+      "is_family": true,
+      "malware_types": [
+        "ransomware"
+      ]
+    },
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--f021717c-09ff-5aab-b454-608e671f85ec",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Phishing landing domain",
+      "pattern": "[domain-name:value = 'invoice-portal-gh.example']",
+      "pattern_type": "stix",
+      "valid_from": "2026-09-30T10:00:00.000Z",
+      "indicator_types": [
+        "malicious-activity"
+      ]
+    },
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--7c452106-aa11-550e-a895-bd51c13b0790",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "KoraLoader C2 domain",
+      "pattern": "[domain-name:value = 'cdn-kora-sync.example']",
+      "pattern_type": "stix",
+      "valid_from": "2026-09-30T10:00:00.000Z",
+      "indicator_types": [
+        "malicious-activity"
+      ]
+    },
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--6c1c2d6f-ac26-54c0-bb6e-5bc7f6362b26",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "KoraLoader C2 IP",
+      "pattern": "[ipv4-addr:value = '198.51.100.140']",
+      "pattern_type": "stix",
+      "valid_from": "2026-09-30T10:00:00.000Z",
+      "indicator_types": [
+        "malicious-activity"
+      ]
+    },
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--2e03d95b-dbe2-555f-b20b-423e20c188d8",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Staging server",
+      "pattern": "[ipv4-addr:value = '203.0.113.210']",
+      "pattern_type": "stix",
+      "valid_from": "2026-09-30T10:00:00.000Z",
+      "indicator_types": [
+        "malicious-activity"
+      ]
+    },
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--11ba04e6-8caa-5c46-a2d9-e97cbf2b881f",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Q3_Payment_Schedule.xlsm (fake hash)",
+      "pattern": "[file:hashes.'SHA-256' = '3f1d0c4b8a7e6d5c4b3a29181716151413121110f0e0d0c0b0a0908070605040']",
+      "pattern_type": "stix",
+      "valid_from": "2026-09-30T10:00:00.000Z",
+      "indicator_types": [
+        "malicious-activity"
+      ]
+    },
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--04c57647-cde4-5a47-bfc5-3e1b6d53fd95",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "kora.dll (fake hash)",
+      "pattern": "[file:hashes.'SHA-256' = 'aa0b1c2d3e4f5061728394a5b6c7d8e9f00112233445566778899aabbccddeeff']",
+      "pattern_type": "stix",
+      "valid_from": "2026-09-30T10:00:00.000Z",
+      "indicator_types": [
+        "malicious-activity"
+      ]
+    },
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--6e2591c8-2436-547e-8fae-98dccccbf959",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Phishing sender",
+      "pattern": "[email-addr:value = 'payments@invoice-portal-gh.example']",
+      "pattern_type": "stix",
+      "valid_from": "2026-09-30T10:00:00.000Z",
+      "indicator_types": [
+        "malicious-activity"
+      ]
+    },
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--5cc52aae-59f5-5961-bd01-0d46cec27421",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Exfiltration endpoint",
+      "pattern": "[url:value = 'https://cdn-kora-sync.example/upload']",
+      "pattern_type": "stix",
+      "valid_from": "2026-09-30T10:00:00.000Z",
+      "indicator_types": [
+        "malicious-activity"
+      ]
+    },
+    {
+      "type": "indicator",
+      "spec_version": "2.1",
+      "id": "indicator--31dc8502-b837-5774-afe6-ac98047e966c",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Persistence key",
+      "pattern": "[windows-registry-key:key = 'HKEY_CURRENT_USER\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\KoraSvc']",
+      "pattern_type": "stix",
+      "valid_from": "2026-09-30T10:00:00.000Z",
+      "indicator_types": [
+        "malicious-activity"
+      ]
+    },
+    {
+      "type": "report",
+      "spec_version": "2.1",
+      "id": "report--8792dfce-7567-51ae-b880-c25ce0064c73",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "name": "Harmattan Viper campaign against mobile money operators",
+      "published": "2026-09-30T10:00:00.000Z",
+      "report_types": [
+        "threat-actor"
+      ],
+      "object_refs": [
+        "identity--9b73b4aa-80ea-58d3-9297-08178c4912c0",
+        "intrusion-set--61fa9942-35f5-5350-a90a-ecec21ccefe5",
+        "intrusion-set--def98fb0-8577-56d1-a92d-3f077f03238c",
+        "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e",
+        "malware--de82f429-f1a4-5e83-ac46-53c7d6a3cf73",
+        "indicator--f021717c-09ff-5aab-b454-608e671f85ec",
+        "indicator--7c452106-aa11-550e-a895-bd51c13b0790",
+        "indicator--6c1c2d6f-ac26-54c0-bb6e-5bc7f6362b26",
+        "indicator--2e03d95b-dbe2-555f-b20b-423e20c188d8",
+        "indicator--11ba04e6-8caa-5c46-a2d9-e97cbf2b881f",
+        "indicator--04c57647-cde4-5a47-bfc5-3e1b6d53fd95",
+        "indicator--6e2591c8-2436-547e-8fae-98dccccbf959",
+        "indicator--5cc52aae-59f5-5961-bd01-0d46cec27421",
+        "indicator--31dc8502-b837-5774-afe6-ac98047e966c",
+        "relationship--12f61e35-1e16-531c-8923-7fcc19f07819",
+        "relationship--85b4cee0-d7b7-597d-94e1-5ad34057d614",
+        "relationship--cae495c7-d96c-5bec-875e-93c53a82aca7",
+        "relationship--1011383a-d8e3-589d-b501-91f28046666a",
+        "relationship--fbec7e3f-fd63-56e6-80fe-60aa8746a4c7",
+        "relationship--aab24637-3f48-55de-b721-485fa42605eb",
+        "relationship--3c7e95d6-672c-5496-96ff-4cf2d5421df4",
+        "relationship--abc0ea1c-f697-54a7-bba6-62b08323bb57",
+        "relationship--8fa2ddcb-7065-5dfb-9a6a-e2001a8efbd8",
+        "relationship--7beb609e-f766-5621-ab19-8ad669e4d308",
+        "relationship--1aafc99f-ea90-5e40-9bfe-b21e5aaefc2d"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--12f61e35-1e16-531c-8923-7fcc19f07819",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--f021717c-09ff-5aab-b454-608e671f85ec",
+      "target_ref": "intrusion-set--61fa9942-35f5-5350-a90a-ecec21ccefe5"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--85b4cee0-d7b7-597d-94e1-5ad34057d614",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--7c452106-aa11-550e-a895-bd51c13b0790",
+      "target_ref": "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--cae495c7-d96c-5bec-875e-93c53a82aca7",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--6c1c2d6f-ac26-54c0-bb6e-5bc7f6362b26",
+      "target_ref": "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--1011383a-d8e3-589d-b501-91f28046666a",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--2e03d95b-dbe2-555f-b20b-423e20c188d8",
+      "target_ref": "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--fbec7e3f-fd63-56e6-80fe-60aa8746a4c7",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--11ba04e6-8caa-5c46-a2d9-e97cbf2b881f",
+      "target_ref": "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--aab24637-3f48-55de-b721-485fa42605eb",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--04c57647-cde4-5a47-bfc5-3e1b6d53fd95",
+      "target_ref": "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--3c7e95d6-672c-5496-96ff-4cf2d5421df4",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--6e2591c8-2436-547e-8fae-98dccccbf959",
+      "target_ref": "intrusion-set--61fa9942-35f5-5350-a90a-ecec21ccefe5"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--abc0ea1c-f697-54a7-bba6-62b08323bb57",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--5cc52aae-59f5-5961-bd01-0d46cec27421",
+      "target_ref": "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--8fa2ddcb-7065-5dfb-9a6a-e2001a8efbd8",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "indicates",
+      "source_ref": "indicator--31dc8502-b837-5774-afe6-ac98047e966c",
+      "target_ref": "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--7beb609e-f766-5621-ab19-8ad669e4d308",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "uses",
+      "source_ref": "intrusion-set--61fa9942-35f5-5350-a90a-ecec21ccefe5",
+      "target_ref": "malware--06224700-d83d-5081-b0c5-b2bc1df0bd0e"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--1aafc99f-ea90-5e40-9bfe-b21e5aaefc2d",
+      "created": "2026-09-30T10:00:00.000Z",
+      "modified": "2026-09-30T10:00:00.000Z",
+      "relationship_type": "uses",
+      "source_ref": "intrusion-set--def98fb0-8577-56d1-a92d-3f077f03238c",
+      "target_ref": "malware--de82f429-f1a4-5e83-ac46-53c7d6a3cf73"
+    }
+  ]
+}

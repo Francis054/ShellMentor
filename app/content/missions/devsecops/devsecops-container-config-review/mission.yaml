@@ -1,0 +1,129 @@
+slug: devsecops-container-config-review
+module: devsecops
+title: "Akwaaba Eats: review the containers before launch"
+level: beginner
+lab: workbench
+minutes: 25
+order: 3
+summary: A Kumasi food delivery start-up is about to ship its Docker stack. Read the Dockerfiles and docker-compose.yml with grep and less, and find the floating image tag, the root container, the baked-in key, the dangerous socket mount and the ports open to the network.
+brief_md: |
+  ## Situation
+  **Akwaaba Eats** (a fictional food delivery start-up in Kumasi) will move its order platform, `chop-express`, to a new production server on Monday. Everything runs in Docker containers. The CTO, Kofi, asks you for a quick container security review: "Just tell me what is wrong before we go live."
+
+  You do not need Docker to do this. A configuration review is reading text files carefully.
+
+  ## Your evidence
+  - `~/missions/devsecops-container-config-review/chop-express/`
+    - `docker-compose.yml`: the six services (`web`, `api`, `worker`, `db`, `cache`, `monitor`), their images, ports and volumes.
+    - `web/Dockerfile`, `api/Dockerfile`, `worker/Dockerfile`: how the three custom images are built.
+    - `README.md` and `.env.example`.
+
+  ## What to look for
+  - **Floating tags**: `image: something:latest` (or no tag at all) means you never know which version you will get next time.
+  - **Root containers**: a Dockerfile with no `USER` instruction runs its process as root.
+  - **Secrets baked into images**: anything in `ENV` is stored in the image and visible to anyone who can pull it (`docker history`, `docker inspect`). Mounting a secret file at run time is fine.
+  - **The Docker socket**: mounting `/var/run/docker.sock` into a container gives that container control of the whole host.
+  - **Published ports**: under `ports:`, `"HOST:CONTAINER"` or `"0.0.0.0:HOST:CONTAINER"` listens on every network interface; `"127.0.0.1:HOST:CONTAINER"` only on the server itself. `expose:` publishes nothing to the host.
+
+  ## Tools you will use
+  `cat`, `less`, `tree`, `grep -n`, `grep -L` (files that do NOT contain a pattern), `grep -A`/`-B` for context lines, and `awk` if you want to be clever.
+
+  ## Rules
+  Do not edit the files: your answers must describe the configuration as it is now.
+objectives:
+  - key: latest_service
+    prompt: Which compose service (give the service name) uses an image with the floating "latest" tag?
+    answers: ["cache"]
+    points: 10
+    hint: grep -n "image:" docker-compose.yml lists every image. The service name is the indented key a few lines above.
+    teach: >-
+      An image tag like :latest is a moving label: the image behind it changes whenever the publisher pushes
+      a new version. Two servers can run different code under the same name, and a bad update arrives without
+      anyone deciding to take it. Production images should be pinned to an exact version (or a digest).
+      In docker-compose.yml each service is a key indented by two spaces, and its image: line sits under it.
+    steps:
+      - say: See what is in the project folder. -a shows hidden files too.
+        run: ls -a chop-express
+      - say: List every image line with its line number (-n), so you can see which ones use a fixed version and which do not.
+        run: grep -n 'image:' chop-express/docker-compose.yml
+      - say: >-
+          Show the lines just above the :latest image. -B4 prints 4 lines Before each match, so the service
+          name (the two-space indented key ending in a colon) appears.
+        run: grep -n -B4 ':latest' chop-express/docker-compose.yml
+    look_for: >-
+      The last line before the image line that looks like "  <SERVICE>:" (two spaces, a name, a colon). Type
+      the service name without the colon.
+  - key: root_dockerfile
+    prompt: One of the three Dockerfiles has no USER instruction, so its container runs as root. Which folder is it in?
+    answers: ["worker", "worker/Dockerfile", "worker/", "./worker", "./worker/Dockerfile"]
+    points: 10
+    hint: grep -L "^USER" */Dockerfile prints the Dockerfiles that do NOT contain a USER line.
+    teach: >-
+      A container runs its main process as root unless the Dockerfile switches to another account with a
+      USER instruction. If an attacker breaks into a root container, they are root inside it and much closer
+      to the host. A missing USER line is easy to spot: look for the file that does not contain one.
+    steps:
+      - say: >-
+          Show the USER lines of all three Dockerfiles. chop-express/*/Dockerfile matches the
+          Dockerfile in every sub-folder.
+        run: grep -n '^USER' chop-express/*/Dockerfile
+      - say: >-
+          Now ask grep the opposite question. -L lists the files that do NOT contain the pattern at all.
+        run: grep -L '^USER' chop-express/*/Dockerfile
+    look_for: >-
+      The path printed by the second command, in the form chop-express/<FOLDER>/Dockerfile. Type the folder name.
+  - key: env_secret_name
+    prompt: Which ENV variable bakes a real secret value into an image? Give the variable name.
+    answers: ["MOMO_COLLECTIONS_API_KEY"]
+    points: 15
+    hint: grep -n "^ENV" */Dockerfile. One variable only points to a file mounted at run time; that one is fine. Look for a value that is the key itself.
+    teach: >-
+      Every ENV line in a Dockerfile is stored inside the image. Anyone who can pull the image can read it
+      with docker history or docker inspect, so a key in ENV is a leaked key. The safe pattern is to keep
+      only a path in ENV (for example a file under /run/secrets/) and mount the real secret at run time.
+    steps:
+      - say: List every ENV line in all Dockerfiles, with the file name and line number.
+        run: grep -n '^ENV' chop-express/*/Dockerfile
+      - say: >-
+          Narrow it to names that sound like credentials. -E allows the | (or) in the pattern, -i ignores case.
+        run: grep -nE -i '^ENV .*(KEY|SECRET|TOKEN|PASSWORD)' chop-express/*/Dockerfile
+    look_for: >-
+      Two lines match. One only points to a file under /run/secrets/ (that is fine). The other has a long
+      key value written directly after the = sign. Type the variable name: the text between "ENV " and "=".
+  - key: docker_socket_service
+    prompt: Which service mounts the host's Docker socket?
+    answers: ["monitor"]
+    points: 15
+    hint: grep -n -B8 docker.sock docker-compose.yml shows the mount and the service it belongs to.
+    teach: >-
+      /var/run/docker.sock is the control socket of the Docker engine. A container that can talk to it can
+      start a new privileged container that mounts the host's disk, so it effectively owns the host. Some
+      tools ask for it to read statistics, but that is a big trust decision and must be reviewed.
+    steps:
+      - say: Find the line that mounts the socket.
+        run: grep -n 'docker.sock' chop-express/docker-compose.yml
+      - say: Show the lines before it (-B8 means 8 lines Before) so the service the volume belongs to is visible.
+        run: grep -n -B8 'docker.sock' chop-express/docker-compose.yml
+    look_for: >-
+      Walk up from the docker.sock line. The first line of the form "  <SERVICE>:" (two spaces, a name, a
+      colon) above it is the service. Type the name without the colon.
+  - key: public_port_count
+    prompt: How many host ports does the compose file publish on ALL network interfaces (reachable from other machines)?
+    answers: ["2"]
+    points: 20
+    hint: 'Only entries under "ports:" count, not "expose:". A port bound to 127.0.0.1 is local only. Both "HOST:CONTAINER" and "0.0.0.0:HOST:CONTAINER" listen everywhere.'
+    teach: >-
+      Under ports:, an entry "HOST:CONTAINER" publishes the container port on the host. With no address in
+      front, or with 0.0.0.0, the host listens on every network interface, so other machines can reach it.
+      An entry starting with 127.0.0.1 is reachable only from the server itself. expose: only documents a
+      port for other containers and publishes nothing to the host.
+    steps:
+      - say: >-
+          Show every ports: and expose: line plus the line after it (-A1 means 1
+          line After), where the port entry is.
+        run: grep -n -E -A1 'ports:|expose:' chop-express/docker-compose.yml
+      - say: Keep only the entries under ports:. Then check which of them start with 127.0.0.1.
+        run: grep -n -A1 'ports:' chop-express/docker-compose.yml
+    look_for: >-
+      Count the port entries under ports: that do NOT start with 127.0.0.1. Ignore the expose: entries. Type
+      the count as a number.

@@ -1,0 +1,7 @@
+hostname,ip,role,owner,criticality
+thl-web01,10.40.1.11,Customer tracking portal,Digital Services Manager,high
+thl-web02,10.40.1.12,Shipping agent portal,Digital Services Manager,high
+thl-db01,10.40.2.21,Cargo manifest database,Head of Data,critical
+thl-app01,10.40.3.31,Customs declaration API,Integration Lead,critical
+thl-bastion01,10.40.9.5,Administrator jump host,,high
+thl-mail01,10.40.4.41,Mail relay (decommissioned 2026-08),IT Operations,low

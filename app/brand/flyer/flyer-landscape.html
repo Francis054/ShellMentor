@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="flyer.css">
+<style>
+.page { width: 3840px; height: 2160px; }
+.kente { top: 0; } .kente.b { top: auto; bottom: 0; }
+.left { position: absolute; left: 190px; top: 130px; width: 1680px; }
+.logo img { height: 150px; }
+.eyebrow { margin-top: 80px; font-size: 38px; }
+h1 { margin-top: 28px; font-size: 158px; }
+.lead { margin-top: 44px; font-size: 48px; width: 1560px; }
+.features { margin-top: 56px; grid-template-columns: 1fr 1fr; gap: 30px; width: 1640px; }
+.f { padding: 28px 38px; } .f .k { font-size: 30px; } .f h3 { font-size: 46px; margin-top: 8px; } .f p { font-size: 32px; margin-top: 10px; }
+.cta { margin-top: 56px; gap: 44px; } .btn { font-size: 50px; padding: 30px 62px; gap: 22px; } .who { font-size: 36px; line-height: 1.35; }
+.right { position: absolute; right: 170px; top: 230px; width: 1780px; }
+.shot.main { transform: perspective(3000px) rotateY(-7deg) rotateX(2deg); }
+.shot.coach { position: absolute; width: 820px; right: -30px; top: 930px; transform: rotate(1.5deg); border-color: var(--gold); }
+.tracks { position: absolute; left: 0; top: 1290px; gap: 18px; width: 880px; }
+.chip { font-size: 30px; padding: 14px 30px; }
+.foot { position: absolute; right: 190px; bottom: 70px; font-size: 28px; }
+</style></head><body><div class="page">
+<div class="kente">__KENTE__</div>
+<div class="left">
+  <div class="logo"><img src="../logo/shellmentor-logo-dark.svg"></div>
+  <div class="eyebrow">Hands-on cybersecurity · Built in Ghana</div>
+  <h1>Your terminal.<br><span class="g">Your mentor.</span><br><span class="y">Your cyber career.</span></h1>
+  <p class="lead">Learn security <b>by doing it</b>: type real commands in a real Linux terminal, on safe isolated labs, with a <b>private AI mentor on your own laptop</b> that watches your work and helps when you're stuck.</p>
+  <div class="features">
+    <div class="f"><div class="k">&gt;_ real terminal</div><h3>Type the commands yourself</h3><p>nmap, sqlmap, hydra, gobuster, tshark, YARA, gitleaks… already installed.</p></div>
+    <div class="f"><div class="k">★ AI mentor</div><h3>Nudges when you're stuck</h3><p>Runs on your laptop with Ollama or LM Studio. Your work stays private.</p></div>
+    <div class="f"><div class="k">30 missions · 6 tracks</div><h3>From first scan to report</h3><p>Real targets and real evidence, from beginner to advanced.</p></div>
+    <div class="f"><div class="k">level-aware</div><h3>Meets you where you are</h3><p>A skills check sets your level and a personal learning plan.</p></div>
+  </div>
+  <div class="cta"><span class="btn">Start Mission 1 &nbsp;→</span><span class="who">For students, career switchers<br>and instructors across Africa</span></div>
+</div>
+<div class="right">
+  <div class="shot main"><img src="__SHOT_MAIN__"></div>
+  <div class="shot coach"><img src="__SHOT_COACH__"></div>
+  <div class="tracks"><span class="chip">Penetration testing</span><span class="chip">SOC monitoring</span><span class="chip">Digital forensics</span><span class="chip">DevSecOps</span><span class="chip">Threat intelligence</span><span class="chip">GRC</span></div>
+</div>
+<div class="foot">ShellMentor · hands-on cyber training · Ghana</div>
+<div class="kente b">__KENTE__</div>
+</div></body></html>

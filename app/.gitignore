@@ -1,0 +1,9 @@
+docker/.env*
+!docker/example.env.dev
+frontend/node_modules/
+frontend/dist/
+**/__pycache__/
+backend/staticfiles/
+
+# explainer film: generated speech (voice-human/ recordings are kept)
+frontend/video/voice/

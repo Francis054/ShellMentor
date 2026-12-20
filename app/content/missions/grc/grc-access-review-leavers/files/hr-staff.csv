@@ -1,0 +1,47 @@
+employee_id,full_name,department,status
+E1001,Araba Kumi,Compliance,active
+E1002,Edem Kumi,Finance,active
+E1004,Efua Yeboah,Savings,active
+E1006,Naa Bonsu,Branch Ops,active
+E1008,Kofi Sarpong,Savings,active
+E1011,Akosua Kpodo,Loans,active
+E1013,Ato Agbeko,HR,active
+E1014,Elikem Kpodo,IT,active
+E1015,Efua Frimpong,Savings,active
+E1016,Akua Kumi,Compliance,active
+E1017,Mawuli Amoah,Compliance,active
+E1018,Naa Agbeko,Finance,active
+E1019,Kojo Amegashie,Loans,active
+E1020,Kwaku Quaye,Loans,active
+E1021,Abena Agbeko,HR,active
+E1022,Delali Tagoe,Branch Ops,active
+E1024,Kweku Nkansah,Savings,active
+E1025,Adwoa Adjei,Compliance,active
+E1028,Abena Quaye,Compliance,active
+E1029,Kweku Badu,Customer Service,active
+E1030,Dzifa Ansah,Finance,active
+E1032,Mawuli Kumi,Compliance,active
+E1034,Kojo Yeboah,HR,active
+E1037,Selorm Sarpong,IT,active
+E1038,Ekow Frimpong,Finance,active
+E1039,Senyo Ansah,IT,active
+E1040,Nii Frimpong,Customer Service,active
+E1042,Ato Tetteh,Savings,active
+E1044,Kwabena Quaye,Savings,active
+E1045,Afua Tetteh,Customer Service,active
+E1046,Dzifa Yeboah,Finance,active
+E1047,Afua Lartey,Branch Ops,active
+E1048,Baaba Kumi,Customer Service,active
+E1050,Kwaku Kpodo,Loans,active
+E1053,Afua Badu,Customer Service,active
+E1056,Baaba Acquah,Customer Service,active
+E1057,Kwaku Adjei,IT,active
+E1058,Yaw Adjei,Branch Ops,active
+E1059,Efua Kumi,Branch Ops,active
+E1064,Edem Agbeko,Compliance,active
+E1066,Mawuli Agbeko,Loans,active
+E1067,Afua Gbedemah,Branch Ops,active
+E1069,Yaa Frimpong,Customer Service,active
+E1073,Efua Amoah,HR,active
+E1075,Afua Amegashie,Branch Ops,active
+E1080,Akua Adjei,Compliance,active

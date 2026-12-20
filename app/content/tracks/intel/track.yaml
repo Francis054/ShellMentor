@@ -1,0 +1,5 @@
+slug: intel-foundations
+module: intel
+title: Threat intelligence foundations
+summary: Learn the intelligence cycle, how to handle and share indicators safely, how to use public vulnerability feeds to prioritise patching, and how to turn intelligence into detections.
+order: 3

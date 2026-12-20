@@ -1,0 +1,13 @@
+control_id,csf_function,title,evidence_file,requirement
+THL-BL-01,Protect,No direct root login over SSH,etc/ssh/sshd_config,PermitRootLogin is exactly no
+THL-BL-02,Protect,No SSH password logins,etc/ssh/sshd_config,PasswordAuthentication is exactly no
+THL-BL-03,Protect,Limit SSH authentication attempts,etc/ssh/sshd_config,MaxAuthTries is 4 or less
+THL-BL-04,Protect,Password maximum age,etc/login.defs,PASS_MAX_DAYS is 90 or less
+THL-BL-05,Protect,Password minimum length,etc/security/pwquality.conf,minlen is 12 or more
+THL-BL-06,Detect,Audit changes to password hashes,etc/audit/rules.d/audit.rules,an active watch rule (-w) on exactly /etc/shadow
+THL-BL-07,Detect,Audit changes to sudo rules,etc/audit/rules.d/audit.rules,an active watch rule (-w) on exactly /etc/sudoers
+THL-BL-08,Protect,Modern TLS protocols only,etc/nginx/conf.d/ssl.conf,the active ssl_protocols directive lists only TLSv1.2 and/or TLSv1.3
+THL-BL-09,Protect,Strong TLS keys,etc/nginx/tls/server.crt,the certificate public key is RSA 2048 bits or more
+THL-BL-10,Protect,Valid TLS certificate,etc/nginx/tls/server.crt,the certificate notAfter date is later than the audit date 2026-12-01
+THL-BL-11,Identify,Asset ownership,asset-inventory.csv,the host is listed with a non-empty owner
+THL-BL-12,Recover,Scheduled backups,etc/cron.d/,an active (uncommented) cron line runs /usr/local/bin/thl-backup

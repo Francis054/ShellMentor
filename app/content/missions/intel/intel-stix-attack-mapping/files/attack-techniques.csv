@@ -1,0 +1,15 @@
+technique_id,tactic,name
+T1566.001,initial-access,Phishing: Spearphishing Attachment
+T1566.002,initial-access,Phishing: Spearphishing Link
+T1566.003,initial-access,Phishing: Spearphishing via Service
+T1204.001,execution,User Execution: Malicious Link
+T1204.002,execution,User Execution: Malicious File
+T1218.011,defense-evasion,System Binary Proxy Execution: Rundll32
+T1547.001,persistence,Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder
+T1053.005,persistence,Scheduled Task/Job: Scheduled Task
+T1071.001,command-and-control,Application Layer Protocol: Web Protocols
+T1560.001,collection,Archive Collected Data: Archive via Utility
+T1039,collection,Data from Network Shared Drive
+T1041,exfiltration,Exfiltration Over C2 Channel
+T1048,exfiltration,Exfiltration Over Alternative Protocol
+T1567.002,exfiltration,Exfiltration Over Web Service: Exfiltration to Cloud Storage

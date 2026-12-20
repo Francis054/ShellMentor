@@ -1,0 +1,5 @@
+slug: soc-foundations
+module: soc
+title: SOC analyst foundations
+summary: Learn what a Security Operations Centre does, how to read the logs that matter, how to triage alerts with MITRE ATT&CK, and how to run and report an incident.
+order: 2

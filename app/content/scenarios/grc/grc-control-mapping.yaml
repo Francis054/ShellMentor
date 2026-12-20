@@ -1,0 +1,92 @@
+slug: grc-control-mapping
+title: "Control mapping: NIST CSF 2.0, ISO 27001 and Ghanaian law"
+summary: Map four real-world controls at a Ghanaian fintech group to NIST CSF 2.0 functions, ISO/IEC 27001:2022 Annex A themes and the relevant Ghanaian law, then say what audit evidence proves each control works.
+difficulty: beginner
+order: 2
+brief_md: |
+  ## Situation
+  You are preparing for an internal audit of the **KwikPay Group** (fictional). It has two entities:
+
+  - **KwikPay GH**: a mobile-money payments fintech in Accra. For this exercise, assume its payment platform has been **designated critical information infrastructure (CII)** under the **Cybersecurity Act 2020 (Act 1038)**. It processes customers' personal data.
+  - **Sika Retail**: a small online and showroom electronics shop in Kumasi, owned by the group. It is **not** designated CII. It processes customers' personal data (names, phone numbers, delivery addresses).
+
+  The audit team wants one **control library** in which each control is mapped once and tested once. For each control:
+
+  1. Pick the primary **NIST CSF 2.0 function**: Govern, Identify, Protect, Detect, Respond or Recover.
+  2. Pick the **ISO/IEC 27001:2022 Annex A theme**: Organisational (5.x), People (6.x), Physical (7.x) or Technological (8.x).
+  3. Pick the **Ghanaian law** that most directly drives the control for that entity:
+     - Act 1038 means it is driven by cybersecurity and CII obligations.
+     - Act 843 means it is driven by data protection.
+     - Both, or Neither.
+  4. Describe the **audit evidence** that would prove the control is designed and actually operating.
+
+  Mappings are many-to-many, and more than one answer is accepted where it is defensible. The rubric explains why.
+
+tasks:
+  - key: m1
+    title: "Control 1 — MFA on all administrator accounts (KwikPay GH)"
+    prompt: Map this control and describe the evidence.
+    data:
+      context: |
+        Entity: KwikPay GH (designated CII, processes personal data).
+        Control statement: "Multi-factor authentication is enforced for all administrator accounts on the payment platform, cloud console, VPN and identity provider. Exceptions need written approval from the CISO and are reviewed quarterly."
+        Implementation: Entra ID conditional access policy "CA-01 Admins require MFA"; FIDO2 keys for the cloud console; break-glass accounts stored in a safe.
+    fields:
+      - {name: nist_function, label: NIST CSF 2.0 function, type: choice, options: [Govern, Identify, Protect, Detect, Respond, Recover]}
+      - {name: iso_theme, label: ISO 27001:2022 Annex A theme, type: choice, options: [Organisational, People, Physical, Technological]}
+      - {name: ghana_law, label: Ghanaian law, type: choice, options: ["Act 1038 Cybersecurity Act 2020", "Act 843 Data Protection Act 2012", "Both", "Neither"]}
+      - {name: evidence, label: "What audit evidence proves the control works?", type: text}
+    expected: {nist_function: Protect, iso_theme: Technological, ghana_law: "Both"}
+    points: {nist_function: 2, iso_theme: 2, ghana_law: 2, evidence: 3}
+    rubric: "Mapping: Protect, under PR.AA (identity management, authentication and access control). Technological theme, chiefly control 8.5 (secure authentication), with 8.2 (privileged access) and 5.17 (authentication information) related. Both Acts apply: as CII, KwikPay is subject to Act 1038 and CSA directives, and MFA is also a security safeguard for personal data under Act 843. Good evidence includes: (1) an export of the conditional access policy showing that it is enabled and scoped to all admin roles, (2) a system report listing every admin account and its MFA registration status, compared against the admin list for gaps, (3) a sample of admin sign-in logs from across the audit period showing that MFA was required, (4) the exception register with CISO approvals and quarterly reviews, and (5) break-glass account controls and their usage logs. A policy document alone is design evidence only."
+
+  - key: m2
+    title: "Control 2 — Security awareness training and phishing simulations (Sika Retail)"
+    prompt: Map this control and describe the evidence.
+    data:
+      context: |
+        Entity: Sika Retail (not CII, processes customer personal data).
+        Control statement: "All staff complete security and data protection awareness training on joining and annually. Quarterly phishing simulations are run. Staff who click take a short refresher."
+        Implementation: an online learning platform; a phishing-simulation vendor; HR onboarding checklist item 7.
+    fields:
+      - {name: nist_function, label: NIST CSF 2.0 function, type: choice, options: [Govern, Identify, Protect, Detect, Respond, Recover]}
+      - {name: iso_theme, label: ISO 27001:2022 Annex A theme, type: choice, options: [Organisational, People, Physical, Technological]}
+      - {name: ghana_law, label: Ghanaian law, type: choice, options: ["Act 1038 Cybersecurity Act 2020", "Act 843 Data Protection Act 2012", "Both", "Neither"]}
+      - {name: evidence, label: "What audit evidence proves the control works?", type: text}
+    expected: {nist_function: Protect, iso_theme: People, ghana_law: "Act 843 Data Protection Act 2012"}
+    points: {nist_function: 2, iso_theme: 2, ghana_law: 2, evidence: 3}
+    rubric: "Mapping: Protect, under PR.AT (awareness and training). People theme, control 6.3 (awareness, education and training). Sika Retail is not CII, so the main legal driver is Act 843's requirement for appropriate organisational measures to safeguard personal data. Staff who handle customer data must know how to protect it. Good evidence includes: (1) a training completion report from the learning platform, compared against the current HR staff list, with completion rates and overdue staff, (2) a sample of new joiners showing training was completed within the required period, (3) phishing simulation results per quarter (sent, clicked, reported) showing the trend, (4) records that clickers completed the refresher, and (5) the training content, reviewed and dated, showing that it covers data protection."
+
+  - key: m3
+    title: "Control 3 — Incident response plan with CSA reporting procedure (KwikPay GH)"
+    prompt: Map this control and describe the evidence.
+    data:
+      context: |
+        Entity: KwikPay GH (designated CII).
+        Control statement: "A documented incident response plan defines roles, severity levels, escalation, evidence handling and the procedure for reporting cybersecurity incidents to the Cyber Security Authority as required for CII owners. The plan is tested by a tabletop exercise at least annually and updated after every major incident."
+        Implementation: IR plan v3.2 approved by the CEO; on-call rota; reporting template; tabletop exercise held in November.
+    fields:
+      - {name: nist_function, label: NIST CSF 2.0 function, type: choice, options: [Govern, Identify, Protect, Detect, Respond, Recover]}
+      - {name: iso_theme, label: ISO 27001:2022 Annex A theme, type: choice, options: [Organisational, People, Physical, Technological]}
+      - {name: ghana_law, label: Ghanaian law, type: choice, options: ["Act 1038 Cybersecurity Act 2020", "Act 843 Data Protection Act 2012", "Both", "Neither"]}
+      - {name: evidence, label: "What audit evidence proves the control works?", type: text}
+    expected: {nist_function: [Respond, Identify], iso_theme: Organisational, ghana_law: ["Act 1038 Cybersecurity Act 2020", "Both"]}
+    points: {nist_function: 2, iso_theme: 2, ghana_law: 2, evidence: 3}
+    rubric: "Mapping: Respond is the natural primary function (RS.MA incident management, RS.CO incident reporting and communication). Identify is also accepted, because CSF 2.0 places the establishment and improvement of incident response plans under ID.IM (improvement). Organisational theme, chiefly 5.24 (incident management planning and preparation), with 5.25 to 5.28 (assessing events, responding, learning from incidents, collecting evidence) related. The CSA reporting duty for CII owners comes from Act 1038, so Act 1038 is the main driver. Both is accepted because a breach of personal data also engages Act 843. Good evidence includes: (1) the approved, dated plan with version history and named roles, (2) the tabletop exercise report with attendees, findings and tracked actions, (3) records of real incidents showing that the plan was followed, including any reports to the CSA with timestamps, compared with what the current Act and CSA directives require, (4) a current on-call rota and contact list, and (5) post-incident reviews that led to plan updates."
+
+  - key: m4
+    title: "Control 4 — CCTV on the showroom floor (Sika Retail)"
+    prompt: Map this control and describe the evidence. Think carefully about the legal angle.
+    data:
+      context: |
+        Entity: Sika Retail, Kumasi showroom (not CII).
+        Control statement: "CCTV cameras monitor the showroom floor, stockroom door and car park around the clock to deter and investigate theft. Footage is kept for 30 days and then overwritten automatically. Only the Store Manager and Security Lead may view or export footage, and every export is logged. Signs at the entrance tell visitors that CCTV is in use and who to contact."
+        Implementation: an 8-camera network video recorder in a locked cabinet; an access log book; entrance signage.
+    fields:
+      - {name: nist_function, label: NIST CSF 2.0 function, type: choice, options: [Govern, Identify, Protect, Detect, Respond, Recover]}
+      - {name: iso_theme, label: ISO 27001:2022 Annex A theme, type: choice, options: [Organisational, People, Physical, Technological]}
+      - {name: ghana_law, label: Ghanaian law, type: choice, options: ["Act 1038 Cybersecurity Act 2020", "Act 843 Data Protection Act 2012", "Both", "Neither"]}
+      - {name: evidence, label: "What audit evidence proves the control works?", type: text}
+    expected: {nist_function: [Detect, Protect], iso_theme: Physical, ghana_law: "Act 843 Data Protection Act 2012"}
+    points: {nist_function: 2, iso_theme: 2, ghana_law: 2, evidence: 3}
+    rubric: "Mapping: Detect (DE.CM, where CSF 2.0 includes monitoring the physical environment) or Protect, because the cameras also deter and support physical access protection. Physical theme, control 7.4 (physical security monitoring). The twist is the law: CCTV images of identifiable people are personal data, so Act 843 applies to how the footage is collected, used, kept and accessed. That means openness (the signage), purpose specification (theft prevention), limited retention, security of the recordings and data subject access requests. Sika is not CII, so Act 1038 is not the driver. Good evidence includes: (1) photos of the signage at the entrances, (2) NVR settings showing 30-day retention and automatic overwrite, with a spot check that older footage is gone, (3) the NVR user list showing that only the authorised roles have accounts, with no shared or default passwords, (4) the export log compared with incident records, (5) camera health or maintenance checks showing cameras are working and correctly aimed, and (6) a documented purpose for the CCTV, plus Sika's registration with the Data Protection Commission covering it."

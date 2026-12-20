@@ -1,0 +1,142 @@
+slug: intel-ioc-defanged-report
+module: intel
+title: "Gold Weaver invoices: pull the IOCs out of a flash report"
+level: beginner
+lab: workbench
+minutes: 25
+order: 3
+summary: A sharing group has sent a flash report full of defanged indicators. Refang them with sed, extract IPs, domains and SHA-256 hashes with grep -oE, and count them properly so the blocklist is right.
+brief_md: |
+  ## Situation
+  You are the junior threat intelligence analyst at Akoma Rural Bank (fictional). This morning the Volta Sharing Group (a fictional sharing community for Ghanaian banks) sent **Flash Report 2026-117** about an actor called **Gold Weaver**, who mails fake Ghana-cedi invoices to finance staff. Your manager wants the indicators loaded into the proxy, DNS and EDR blocklists before lunch, and wants the numbers in your ticket to be exact.
+
+  The report is written for humans: indicators are **defanged** so nobody clicks them by mistake. `hxxp` means `http` and `[.]` means a dot. Some indicators are written in more than one way in different paragraphs, and some appear many times.
+
+  ## Your evidence (in `~/missions/intel-ioc-defanged-report/`)
+  - `vsg-flash-2026-117.html`: the flash report as an HTML page.
+
+  ## Tools you will use
+  - `less` to read the report.
+  - `sed` to refang it into a new file, for example `sed -e 's/\[\.\]/./g' -e 's/hxxp/http/g' vsg-flash-2026-117.html > refanged.txt`
+  - `grep -oE` to pull out only the text that matches a pattern, one match per line. Useful patterns:
+    - IPv4 address: `'([0-9]{1,3}\.){3}[0-9]{1,3}'`
+    - host name ending in .example: `'[a-z0-9.-]+\.example'`
+    - SHA-256 hash (64 hex characters): `'\b[0-9a-f]{64}\b'`
+  - `sort`, `sort -u`, `uniq -c`, `sort -rn` and `wc -l` to de-duplicate and count.
+
+  ## Rules
+  Do not edit the report: write refanged copies to new files. Count an indicator once even if it is written in several defanged forms. MD5 (32 hex) and SHA-1 (40 hex) hashes are not SHA-256 hashes.
+objectives:
+  - key: unique_ipv4
+    prompt: After refanging, how many distinct IPv4 addresses are mentioned in the report?
+    answers: ["6"]
+    points: 10
+    hint: Refang first. Some addresses are written as 198.51.100[.]23 in one place and 198[.]51[.]100[.]23 in another; after sed they become the same string. Then grep -oE, sort -u and wc -l.
+    teach: >-
+      Threat reports are written for people, so indicators are defanged: hxxp instead of http and [.] instead
+      of a dot. That stops anyone clicking a live link by mistake, but it also means a tool cannot read them.
+      Analysts first refang a copy of the report, then pull out every indicator with a pattern, and only then
+      de-duplicate and count. If you count before refanging, one address written two ways counts as two.
+    steps:
+      - say: >-
+          Look at how the addresses are written in the report. grep -n shows the line number of each match,
+          and \[\.\] matches the text [.] (the backslashes make [ and . ordinary characters).
+        run: grep -n '\[\.\]' vsg-flash-2026-117.html | head -20
+      - say: >-
+          Refang the report into a new file. sed -e runs one replace command; s/OLD/NEW/g replaces every match
+          on the line (g means global). The first one turns [.] into a dot, the second turns hxxp into http.
+        run: sed -e 's/\[\.\]/./g' -e 's/hxxp/http/g' vsg-flash-2026-117.html > refanged.txt
+      - say: >-
+          Pull out every IPv4 address from the refanged copy. grep -o prints only the matching text, one per
+          line, and -E allows the {1,3} and {3} repeat counts. sort -u sorts and keeps each address once.
+        run: grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' refanged.txt | sort -u
+      - say: 'Count the distinct addresses: wc -l counts lines.'
+        run: grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' refanged.txt | sort -u | wc -l
+    look_for: >-
+      The single number printed by the last command. Check it against the list from the step before: every
+      line there should be a real address, each one only once. Type the number only.
+  - key: unique_domains
+    prompt: After refanging, how many distinct host names ending in .example appear (in URLs, e-mail addresses and text)?
+    answers: ["7"]
+    points: 10
+    hint: A sub-domain such as portal.something.example is a different host name from something.example. Look at the grep -oE output with sort -u before you count it.
+    teach: >-
+      A host name is the name part of a URL or of an e-mail address after the @. For a blocklist, every host
+      name counts on its own: a sub-domain such as portal.something.example is a different entry from
+      something.example, because blocking one does not block the other. So you extract all of them, look at
+      the list, and count the distinct ones.
+    steps:
+      - say: >-
+          If you have not made refanged.txt yet, make it first (see the previous question). Then pull out
+          every host name ending in .example. The pattern [a-z0-9.-]+ means one or more letters, digits, dots
+          or dashes.
+        run: grep -oE '[a-z0-9.-]+\.example' refanged.txt | sort | uniq -c
+      - say: Keep each host name once and count them.
+        run: grep -oE '[a-z0-9.-]+\.example' refanged.txt | sort -u | wc -l
+    look_for: >-
+      The number printed by the last command. The list from the first step shows which names were counted:
+      sub-domains appear as their own lines. Type the number only.
+  - key: unique_sha256
+    prompt: How many distinct SHA-256 hashes does the report list?
+    answers: ["5"]
+    points: 10
+    hint: Match exactly 64 hex characters between word boundaries so MD5 and SHA-1 hashes are not counted, and remember one hash is repeated.
+    teach: >-
+      A file hash is a fingerprint of a file. Reports often list several kinds: MD5 is 32 hex characters,
+      SHA-1 is 40 and SHA-256 is 64. To count only SHA-256 hashes, match exactly 64 hex characters with a word
+      boundary (\b) on each side, so a longer or shorter string of hex is not cut down to fit.
+    steps:
+      - say: >-
+          List every SHA-256 hash with how often it appears. \b means a word boundary, and [0-9a-f]{64} means
+          exactly 64 hex characters.
+        run: grep -oE '\b[0-9a-f]{64}\b' refanged.txt | sort | uniq -c
+      - say: Count each hash once.
+        run: grep -oE '\b[0-9a-f]{64}\b' refanged.txt | sort -u | wc -l
+    look_for: >-
+      The number printed by the last command. In the first list, a hash with a 2 in front of it was mentioned
+      twice but counts once. Type the number only.
+  - key: top_ip
+    prompt: Which IPv4 address is mentioned most often in the report, once all its defanged forms are counted together?
+    answers: ["198.51.100.23"]
+    points: 15
+    hint: Run grep -oE on the refanged copy, then sort | uniq -c | sort -rn. If you count on the original file, the different spellings of the same address are split up and you get the wrong winner.
+    teach: >-
+      How often an indicator is mentioned is a rough sign of how central it is to the attack. To count it
+      properly, every spelling of the same address must first become one string, which is why you count on the
+      refanged copy. Then the classic count pattern applies: sort, uniq -c, sort -rn.
+    steps:
+      - say: >-
+          See the problem first: on the original report the same address is split into different defanged
+          spellings. -n numbers the lines so you can see where each appears.
+        run: grep -n -oE '[0-9]{1,3}(\[?\.\]?[0-9]{1,3}){3}' vsg-flash-2026-117.html
+      - say: >-
+          Now count on the refanged copy. uniq -c puts a count in front of each address, and sort -rn sorts
+          those counts as numbers (-n), biggest first (-r).
+        run: grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' refanged.txt | sort | uniq -c | sort -rn
+    look_for: >-
+      The first line of the last output: the address with the biggest count in front of it. Type the address
+      only, with normal dots.
+  - key: stage2_host
+    prompt: Which host name served the PowerShell second stage (the .ps1 file)? Give the host name only.
+    answers: ["cdn-update.ghs-invoice.example"]
+    points: 15
+    hint: Extract the full URLs (http or https followed by everything up to a space, quote or angle bracket) and grep for .ps1. The host name sits between // and the next /.
+    teach: >-
+      The second stage is the file the first, small piece of malware downloads to do the real work. Its
+      download server is a high-value indicator: block it at the proxy and DNS and new infections stop. A URL
+      has the form scheme://host/path, so the host name is the text between // and the next /.
+    steps:
+      - say: >-
+          Pull out every full URL from the refanged copy. [^ "<>]+ means one or more characters that are not a
+          space, a double quote or an angle bracket, so the match stops at the end of the URL.
+        run: grep -oE 'https?://[^ "<>]+' refanged.txt | sort -u
+      - say: >-
+          Keep only the URL of the PowerShell script. \.ps1 matches the text .ps1 (the backslash makes the dot
+          an ordinary dot).
+        run: grep -oE 'https?://[^ "<>]+' refanged.txt | grep '\.ps1'
+      - say: >-
+          Cut the host name out of the URL. With / as the separator (-d/), field 3 is the part after //.
+        run: grep -oE 'https?://[^ "<>]+' refanged.txt | grep '\.ps1' | cut -d/ -f3
+    look_for: >-
+      The host name printed by the last command: everything between // and the next /. Type the host name
+      only, without https:// or a path.

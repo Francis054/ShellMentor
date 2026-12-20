@@ -1,0 +1,3 @@
+# nightly backup to the DR site
+# disabled during the storage migration, re-enable after cut-over
+#30 1 * * * root /usr/local/bin/thl-backup --target dr-nas.thl.example

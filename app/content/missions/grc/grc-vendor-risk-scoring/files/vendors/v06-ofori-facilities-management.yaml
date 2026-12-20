@@ -1,0 +1,18 @@
+# Third-party security questionnaire, 2026 renewal cycle
+vendor_id: V06
+name: Ofori Facilities Management
+service: Cleaning and building maintenance
+handles_personal_data: no
+data_location: Ghana
+completed_by: Vendor security contact
+answers:
+  Q01: yes
+  Q02: yes
+  Q03: no
+  Q04: yes
+  Q05: no
+  Q06: no
+  Q07: no
+  Q08: no
+  Q09: no
+  Q10: no

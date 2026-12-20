@@ -1,0 +1,18 @@
+# Third-party security questionnaire, 2026 renewal cycle
+vendor_id: V05
+name: Bosomtwe Analytics
+service: Anonymised pricing and actuarial models
+handles_personal_data: no
+data_location: Ireland
+completed_by: Vendor security contact
+answers:
+  Q01: no
+  Q02: no
+  Q03: yes
+  Q04: no
+  Q05: yes
+  Q06: yes
+  Q07: yes
+  Q08: no
+  Q09: no
+  Q10: yes

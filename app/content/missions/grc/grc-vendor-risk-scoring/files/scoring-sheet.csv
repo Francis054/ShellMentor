@@ -1,0 +1,11 @@
+question_id,topic,weight,mandatory,pass_answer
+Q01,Multi-factor authentication on all administrator and remote access,10,yes,yes
+Q02,Customer data encrypted at rest,8,yes,yes
+Q03,Independent penetration test in the last 12 months,5,no,yes
+Q04,Security incidents reported to Kente Mutual within 72 hours,8,yes,yes
+Q05,Background checks for staff who handle customer data,3,no,yes
+Q06,Business continuity plan tested in the last 12 months,5,no,yes
+Q07,All subprocessors disclosed to Kente Mutual,4,no,yes
+Q08,Shared or generic logins used to access Kente Mutual data,6,yes,no
+Q09,Critical security patches applied within 14 days,5,no,yes
+Q10,Security logs kept for at least 12 months,4,no,yes

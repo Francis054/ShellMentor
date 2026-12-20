@@ -1,0 +1,5 @@
+slug: devsecops-foundations
+module: devsecops
+title: DevSecOps foundations
+summary: Learn to build security into the software lifecycle, from threat modelling and secrets management to automated scanning in CI and hardening containers and infrastructure as code.
+order: 6

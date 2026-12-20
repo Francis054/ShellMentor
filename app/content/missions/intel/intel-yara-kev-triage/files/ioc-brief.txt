@@ -1,0 +1,11 @@
+GH-CERT-STYLE FLASH ALERT (training data, fictional)  TLP:GREEN
+Subject: "SikaStealer" loader targeting mobile money agents
+
+The loader is identified by ALL THREE of the following strings in the file:
+  1. User-Agent string : Mozilla/5.0 (Windows NT 10.0; GhanaUpdater/2.1)
+  2. Mutex name        : Global\SikaMutex_77
+  3. PDB path          : C:\build\sikastealer\Release\loader.pdb
+
+Files that contain only one or two of these strings are related tooling or
+false positives and must not be reported as SikaStealer.
+The C2 address is stored in clear text in a line that starts with "cfg:c2=".

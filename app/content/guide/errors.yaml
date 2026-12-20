@@ -1,0 +1,281 @@
+# Terminal error messages for the ShellMentor Guide. Format: see README.md.
+# `match` is a case-insensitive Python regex tested against each output line; the FIRST match wins,
+# so keep specific rules above generic ones.
+errors:
+- match: all tested parameters do not appear to be injectable
+  title: sqlmap found no SQL injection
+  why: sqlmap tried its payloads on every parameter it tested and none of them changed the page in a way it could
+    detect.
+  fix: 'Check that you are logged in: pages behind a login need --cookie=''PHPSESSID=<SESSION>; security=low'' (copy
+    it with curl -i or from the browser). Make sure the URL includes the parameter (e.g. ?id=1&Submit=Submit). Then
+    try a deeper test: add --level 3 --risk 2, or name the parameter with -p id.'
+- match: got a 30[12] redirect to .*(login|index)
+  title: sqlmap is being sent to the login page
+  why: The page you are testing redirects to the login form, which means sqlmap is not logged in.
+  fix: 'Log in first, copy your session cookie and pass it: --cookie=''PHPSESSID=<SESSION>; security=low''. Answer
+    ''n'' to following the redirect, or use --batch.'
+- match: \[critical\].*(connection timed out|unable to connect|connection refused)
+  title: sqlmap cannot reach the target
+  why: sqlmap could not get an answer from the web server.
+  fix: Check the host name and port with curl -i <URL> first. Lab hosts are dvwa and juiceshop; the internet is
+    not reachable from the workbench. If the server is slow, add --timeout 30 --retries 3.
+- match: \b0 valid passwords? found
+  title: hydra did not find a password
+  why: hydra tried every username and password you gave it and none worked, or it could not tell success from failure.
+  fix: 'For web forms, check the failure text after F= appears on a failed login page exactly (it is case-sensitive),
+    and that the cookie is included with H=Cookie: .... Confirm the username is right, and try the full list /opt/wordlists/passwords.txt.'
+- match: No password hashes loaded
+  title: john did not recognise any hashes
+  why: john read the file but none of the lines looked like a hash in the format it expected.
+  fix: 'Look at the file with head hashes.txt: it should hold one hash per line (or user:hash). Tell john the type
+    with --format=<FORMAT>; list valid names with john --list=formats. Already cracked? Use john --show --format=<FORMAT>
+    hashes.txt.'
+- match: Unknown ciphertext format name
+  title: john does not know that format name
+  why: The name after --format= is not one john recognises (names are exact, e.g. Raw-SHA256, bcrypt).
+  fix: 'Find the exact name with: john --list=formats | tr '','' ''\n'' | grep -i <PART_OF_NAME>'
+- match: 'Failed to resolve \"|Assertion failed: new_reqs\.empty\(\)'
+  title: nmap cannot find that host name
+  why: nmap could not turn the name into an IP address.
+  fix: 'Check the spelling. Lab hosts are names like juiceshop and dvwa; internet sites cannot be resolved because
+    the workbench has no internet. Test with: dig +short dvwa, then scan the IP it prints if the name still fails.'
+- match: 0 hosts up|Host seems down
+  title: nmap thinks the host is down
+  why: nmap's 'are you there?' check got no reply, so it skipped the scan. Many hosts block that check.
+  fix: Add -Pn to scan anyway, e.g. nmap -sT -Pn -sV juiceshop. Also check the name is right.
+- match: matches the provided options for non existing urls
+  title: 'gobuster: every path seems to exist'
+  why: The server answers random, made-up paths with the same status code (often 200 or 302), so gobuster cannot
+    tell real paths from fake ones.
+  fix: Hide that status with -b, e.g. -b 404,302, or exclude the length of the fake page with --exclude-length <LENGTH>.
+    Single-page apps return the same page for every path, so look at their API paths instead.
+- match: isn't a valid display filter|neither a field nor a protocol|was unexpected in this context
+  title: tshark does not understand the display filter
+  why: The filter after -Y has a typo or uses a field name that does not exist.
+  fix: 'Field names are lower case with dots, e.g. dns.qry.name, ip.src, http.request.uri. Put the filter in quotes:
+    -Y ''dns && ip.src == 10.0.0.5''. Check a field name with: tshark -G fields | grep -i <WORD> | head'
+- match: 'tshark: .*(doesn''t exist|couldn''t run|isn''t a capture file|is not a capture file|appears to be damaged)'
+  title: tshark cannot open the capture
+  why: The file name is wrong, or the file is not a packet capture.
+  fix: 'Run ls to check the name (e.g. capture.pcap) and that you are in the mission folder; use -r before the file
+    name: tshark -r capture.pcap -c 5. Check the type with file <FILE>.'
+- match: Cannot determine file system type|Possible encryption detected|Invalid magic value
+  title: The Sleuth Kit cannot find a file system there
+  why: fls, icat or fsstat were pointed at the start of a disk that has a partition table, or at the wrong offset.
+  fix: 'Run mmls <IMAGE> to list partitions, then give the start sector with -o: fls -r -o <START_SECTOR> <IMAGE>.'
+- match: Cannot determine partition type
+  title: mmls found no partition table
+  why: The image is probably a single file system with no partition table (common for USB sticks and partition images).
+  fix: Skip mmls and run fls -r <IMAGE> or fsstat <IMAGE> directly.
+- match: 'Error: File not found'
+  title: exiftool cannot find that file
+  why: The file name or path given to exiftool does not exist where you are.
+  fix: 'Run ls to see the exact name (names are case-sensitive and may contain spaces: wrap them in quotes). Use
+    a folder to read all files: exiftool photos/'
+- match: 'error: rule \".*\" in .*\(\d+\)|\.yara?\(\d+\): (error|warning)'
+  title: Your YARA rule has a mistake
+  why: yara could not compile the rule. The message gives the file, line number and the problem.
+  fix: 'Open the rule and check that line: strings start with $ and are quoted, every string is used in the condition
+    (e.g. any of them), braces { } match, and the rule name has no spaces. Rule outline: rule name { strings: $a
+    = "text" condition: $a }'
+- match: 'error: could not open file|error scanning .*: could not'
+  title: yara cannot open a file
+  why: The rule file or the target path is wrong, or you scanned a folder without -r.
+  fix: 'Order is yara [options] RULES_FILE TARGET. Check both with ls, and add -r to scan a folder: yara -r rule.yar
+    samples/'
+- match: 'jq: error.*Cannot index'
+  title: 'jq: that field is not where you think'
+  why: You asked for a field (like .name) on something that is not an object, for example a list or a string.
+  fix: 'Look at the shape first: jq ''type'' file.json, jq ''keys'' file.json, or head -1 file.jsonl | jq . If it
+    is a list, loop over it with .[] first: jq ''.[] | .name''.'
+- match: 'jq: error.*Cannot iterate over'
+  title: 'jq: that value is not a list'
+  why: You used .[] on something that is a string, number or null.
+  fix: Check the path with jq 'keys' or jq '.field | type'. Use .field[]? to skip missing values, or select(.field
+    != null) to filter them out.
+- match: 'jq: error.*(syntax error|compile error)|jq: \d+ compile errors?'
+  title: jq cannot read your filter
+  why: 'The jq program has a typo: missing quote, bracket or pipe.'
+  fix: 'Wrap the whole filter in single quotes and strings inside it in double quotes: jq ''.[] | select(.type ==
+    "indicator")'' file.json'
+- match: 'parse error: .*at line \d+, column \d+|Invalid numeric literal'
+  title: 'jq: the input is not valid JSON'
+  why: 'jq could not read the input as JSON. Common causes: the file is CSV or plain text, curl printed headers
+    (-i) or an HTML error page, or the file has one JSON object per line.'
+  fix: Look at the input with head <FILE>. Drop -i from curl when piping to jq. For JSON Lines files jq reads each
+    line separately, which works; for a single document that is broken, find the line from the message.
+- match: Could not resolve host|Temporary failure in name resolution|Name or service not known|bad address '
+  title: That host name cannot be found
+  why: The name could not be turned into an IP address. The workbench has no internet, so outside sites never resolve;
+    lab names must be spelled exactly.
+  fix: Use the lab host names (for example dvwa or juiceshop). Check with dig +short <NAME>. Work with the files
+    in the mission folder for anything from the internet.
+- match: Network is unreachable|No route to host
+  title: No network path to that address
+  why: The workbench has no internet, and only lab hosts on the internal network can be reached.
+  fix: Target lab hosts by name (dvwa, juiceshop). Internet lookups are already captured in the mission files.
+- match: Connection refused|Failed to connect to|Couldn't connect to server
+  title: Nothing is listening on that port
+  why: The host exists but refused the connection, usually because the port is wrong or the service is not running.
+  fix: 'Check which ports are open: nmap -sT -p- <HOST>. Then use the right one in the URL, e.g. http://<HOST>:<PORT>/'
+- match: 'timed out|Operation timeout|curl: \(28\)'
+  title: The connection timed out
+  why: No answer came back in time. The host may be down, a firewall may drop the traffic, or the address points
+    outside the lab (no internet).
+  fix: Check the host name and port, try curl -m 10 -i <URL> to give up faster, and check the host with nmap -sT
+    -Pn -p <PORT> <HOST>.
+- match: 'SSL certificate problem|self[- ]signed certificate|wrong version number|curl: \((35|51|60)\)|SSL routines'
+  title: HTTPS/TLS problem
+  why: Either the certificate is not trusted (common in labs, which use self-signed certificates) or you used https://
+    on a port that speaks plain http.
+  fix: 'For a lab host, add -k to curl to accept the certificate. If it says wrong version number, the port is plain
+    HTTP: use http:// instead.'
+- match: HTTP/[0-9.]+ 401\b
+  title: HTTP 401 Unauthorized
+  why: 'The server wants you to log in first: no token or cookie was sent, or it was wrong or expired.'
+  fix: 'Log in, then send the token or cookie: curl -H ''Authorization: Bearer <TOKEN>'' <URL> or curl -b ''PHPSESSID=<SESSION>''
+    <URL>. A 401 is also useful evidence: it shows the endpoint exists and is protected.'
+- match: HTTP/[0-9.]+ 403\b
+  title: HTTP 403 Forbidden
+  why: The server knows who you are (or does not care) but refuses this request.
+  fix: 'You may need a different role, cookie or method. In a pentest, record it: a 403 proves the path exists.
+    Try the API or a different HTTP method only within scope.'
+- match: HTTP/[0-9.]+ 404\b
+  title: HTTP 404 Not Found
+  why: The server has nothing at that path.
+  fix: 'Check spelling, upper/lower case and the port. Discover real paths with gobuster dir -u <URL> -w /opt/wordlists/common-dirs.txt.
+    Single-page apps use # routes in the browser but real paths under /api or /rest.'
+- match: HTTP/[0-9.]+ 500\b
+  title: HTTP 500 Internal Server Error
+  why: Your request made the application crash or throw an error.
+  fix: 'During testing this is interesting: unexpected input (a quote '' or a long value) causing a 500 can hint
+    at injection. Read the body for error details: curl -s <URL> | head -40'
+- match: No module named|ModuleNotFoundError
+  title: Python cannot find that module
+  why: 'The script imports a package that is not installed. The workbench runs as the normal user ''learner'': there
+    is no sudo, no root and no package manager, and it has no internet. Everything a mission needs is already installed.'
+  fix: 'Use the standard library instead (json, base64, hashlib, csv, re, urllib). pip install will not work: there
+    is no internet and no root.'
+- match: Traceback \(most recent call last\)
+  title: Python stopped with an error
+  why: A Python program crashed. The useful line is the LAST one (the error type and message); the lines above show
+    where it happened.
+  fix: 'Read the last line first: FileNotFoundError means a wrong path, KeyError a missing field, SyntaxError a
+    typo on the shown line, IndentationError mixed spaces.'
+- match: externally-managed-environment|Could not find a version that satisfies
+  title: pip cannot install packages here
+  why: 'The workbench runs as the normal user ''learner'': there is no sudo, no root and no package manager, and
+    it has no internet. Everything a mission needs is already installed.'
+  fix: You do not need to install anything. Use the tools that are already there (type the tool name with --help)
+    and Python's standard library.
+- match: detected dubious ownership
+  title: git refuses a repository owned by someone else
+  why: The repository belongs to another user (it is part of the read-only lab files), and git protects you from
+    running its settings.
+  fix: 'Mark it as safe once, then run your command again: git config --global --add safe.directory ''*''  (this
+    only changes ~/.gitconfig). For a single command: git -c safe.directory=''*'' log --oneline'
+- match: not a git repository
+  title: This folder is not a git repository
+  why: git commands only work inside a folder that has a .git folder (or one of its subfolders).
+  fix: 'cd into the repository first (look for it with ls -a or find . -name .git -type d), or point git at it:
+    git -C <REPO_FOLDER> log --oneline'
+- match: unknown revision|bad revision|ambiguous argument
+  title: git does not know that commit or branch
+  why: The commit hash, branch or file name you gave does not exist, or git cannot tell whether it is a commit or
+    a path.
+  fix: List commits with git log --oneline --all and copy the hash. Separate paths with --, e.g. git log -p -- <FILE>.
+- match: 'base64: invalid input|Incorrect padding|invalid base64'
+  title: That is not valid Base64
+  why: The text contains characters that are not Base64, is cut short, or is Base64url (uses - and _ as in JWTs).
+  fix: 'Copy only the encoded part (no quotes or spaces). For JWTs or base64url, convert first: echo ''<TEXT>''
+    | tr ''_-'' ''/+'' and add = signs until the length is a multiple of 4.'
+- match: no such table
+  title: 'sqlite3: that table does not exist'
+  why: The table name is wrong, or you opened a different (or empty) database file.
+  fix: 'List the tables with sqlite3 <DB_FILE> ''.tables'' and the columns with sqlite3 <DB_FILE> ''.schema <TABLE>''.
+    If .tables shows nothing, check the file name: sqlite3 creates an empty database if the file does not exist.'
+- match: file is not a database|database disk image is malformed
+  title: 'sqlite3: that file is not an SQLite database'
+  why: The file is another format or is damaged.
+  fix: Check it with file <FILE>; an SQLite file says 'SQLite 3.x database'. Use the right file, or work on a copy
+    in your home folder if it is locked.
+- match: binary file .*matches
+  title: grep found a match in a binary file
+  why: The file contains non-text bytes, so grep only says there is a match instead of printing the line.
+  fix: 'Use grep -a to treat it as text, or pull out the readable text first: strings <FILE> | grep ''<PATTERN>'''
+- match: 'grep: (Unmatched|Invalid (regular expression|range end|character class|back reference|preceding regular
+    expression|content of)|Trailing backslash)'
+  title: grep does not understand the pattern
+  why: The pattern has a special character that is not closed, like ( or [, or an invalid range.
+  fix: 'Use -F to search for plain text (e.g. grep -F ''[.]'' file). With -E, escape special characters with a backslash:
+    \( \[ \. . Always wrap the pattern in single quotes.'
+- match: 'awk: .*(unterminated string|runaway string|non-terminated string)'
+  title: 'awk: a string is not closed'
+  why: A double quote inside the awk program was opened but not closed.
+  fix: 'Wrap the whole awk program in single quotes and its strings in double quotes: awk -F, ''$3 == "allow" {print
+    $2}'' <FILE>'
+- match: 'awk: .*(syntax error|unexpected newline|unexpected end|source line)'
+  title: 'awk: syntax error'
+  why: The awk program has a typo; the ^ marks where awk got confused.
+  fix: 'Check the program is in single quotes, braces match: ''{print $1}'', and fields use $ (e.g. $3). For CSV
+    add -F, before the program.'
+- match: unexpected EOF while looking for matching
+  title: A quote was never closed
+  why: bash reached the end of the line while still inside a ' or " quote.
+  fix: 'Count your quotes: every '' and " needs a partner. To put a single quote inside a pattern, use double quotes
+    around it instead, or press Ctrl+C and retype.'
+- match: syntax error near unexpected token
+  title: bash cannot parse the command
+  why: A special character like ( ) | ; < > & is in the wrong place, usually because a pattern or URL was not quoted.
+  fix: Put patterns and URLs inside single quotes, e.g. curl 'http://dvwa/page.php?id=1&x=2' or grep 'a|b'.
+- match: 'sudo: (command )?not found|is not in the sudoers|(apt|apt-get|apk|yum|dnf): (command )?not found|apk:
+    .*(permission denied|lock)'
+  title: No admin rights in the workbench
+  why: 'The workbench runs as the normal user ''learner'': there is no sudo, no root and no package manager, and
+    it has no internet. Everything a mission needs is already installed.'
+  fix: You do not need sudo or to install anything. If a tool seems missing, check its name with type <TOOL> or
+    ls /usr/bin | grep <PART>.
+- match: Read-only file system
+  title: You cannot write there
+  why: The system and mission folders are read-only so evidence cannot be changed by accident.
+  fix: 'Write output to your home folder or /tmp instead, e.g. > ~/result.txt or -o ~/scan.txt. Copy a file first
+    if you need to edit it: cp <FILE> ~/'
+- match: Is a directory
+  title: That is a folder, not a file
+  why: The command expected a file but you gave it a folder.
+  fix: List the folder with ls <FOLDER> and pick a file inside it, or use the tool's recursive option (grep -r,
+    yara -r, bandit -r).
+- match: No space left on device|Disk quota exceeded
+  title: The disk is full
+  why: Your home folder or /tmp has run out of space, often because of a huge output file.
+  fix: Find big files with du -sh ~/* /tmp/* 2>/dev/null | sort -h | tail and delete what you do not need with rm.
+- match: Permission denied
+  title: Permission denied
+  why: 'You are not allowed to read, write or run that file. The workbench runs as the normal user ''learner'':
+    there is no sudo, no root and no package manager, and it has no internet. Everything a mission needs is already
+    installed.'
+  fix: To write, use your home folder or /tmp. To run a script you copied, use bash <SCRIPT> or chmod +x <SCRIPT>
+    first. Some system files (e.g. /etc/shadow) are protected on purpose.
+- match: No such file or directory|cannot access|can't open
+  title: File or folder not found
+  why: Nothing exists at that path from where you are. Names are case-sensitive.
+  fix: Run pwd to see where you are and ls to see the exact names. Use Tab to complete names. Missions start in
+    ~/missions/<slug>/.
+- match: 'command not found|: not found$'
+  title: That command does not exist
+  why: bash could not find a program with that name. It may be a typo, a tool that is not installed, or a script
+    that needs ./ in front.
+  fix: Check the spelling (lower case). Run a script in the current folder as ./script.sh or bash script.sh. Not
+    every tool is installed (for example hashcat and ffuf are not; use john and gobuster).
+- match: (unrecognized|unrecognised|unknown|invalid|illegal) (option|flag|argument)|flag provided but not defined
+  title: The tool does not know that option
+  why: The flag is misspelled, needs a different number of dashes, or belongs to another tool or version.
+  fix: Check the tool's options with <TOOL> --help | less (or -h). Short options use one dash (-v), long ones two
+    (--verbose).
+- match: ^\s*usage:|missing (argument|operand|file operand)|requires an argument|too few arguments|you must specify|Try
+    '.*--help' for more information
+  title: Something is missing from the command
+  why: The tool printed its usage line because a required argument (a file, a value for a flag, a target) is missing
+    or in the wrong order.
+  fix: 'Read the usage line: items in [ ] are optional, the others are required. Make sure every flag that takes
+    a value has one, e.g. -w <WORDLIST>, -u <URL>.'

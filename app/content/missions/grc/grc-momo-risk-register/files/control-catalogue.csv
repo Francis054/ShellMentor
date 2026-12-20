@@ -1,0 +1,13 @@
+control_id,title,threat_category,description
+CTL-01,Phishing-resistant MFA for staff portals,credential-phishing,FIDO2 security keys or number-matching MFA for every back-office login; approvals need a second approver
+CTL-02,SIM swap check before high-value transactions,sim-swap,Query the telco SIM-change API and hold transactions for 48 hours after a recent SIM swap
+CTL-03,Quarterly access review,access-review,Line managers confirm every admin account each quarter; HR leavers feed disables accounts within 24 hours
+CTL-04,Agent awareness programme,social-engineering,Monthly SMS tips and quarterly training for agents on reversal and impersonation scams
+CTL-05,Cloud storage configuration baseline,data-exposure,Block public buckets by policy; scan storage weekly for public objects
+CTL-06,Endpoint protection and application allow-listing,malware,EDR on all servers and allow-listing on the reconciliation server
+CTL-07,Dual power feed and generator,availability,Second power feed and tested generator for the USSD data centre
+CTL-08,Backup restore testing,backup,Quarterly restore test of reconciliation and wallet databases with signed results
+CTL-09,Mobile device management for agent phones,device-loss,Remote wipe and screen-lock enforcement on agent phones
+CTL-10,Admin action logging to SIEM,logging,Forward all back-office approval events to the SIEM and alert on unusual approvals
+CTL-11,Supplier security assessments,supplier,Annual security assessment and contract clauses for aggregators
+CTL-12,PIN hygiene enforcement,credential-sharing,Per-assistant sub-accounts for agents so PINs never need to be shared
