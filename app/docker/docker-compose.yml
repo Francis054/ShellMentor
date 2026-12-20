@@ -37,14 +37,40 @@ services:
     <<: *django
     environment:
       RUN_MIGRATIONS: "1"
+      FREELLMAPI_URL: ${FREELLMAPI_URL:-}
 
   celery:
     <<: *django
     command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency", "2"]
+    environment:
+      FREELLMAPI_URL: ${FREELLMAPI_URL:-}
 
   celery-beat:
     <<: *django
     command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+
+  # Free cloud AI (local edition, opt-in with the "freellmapi" profile): FreeLLMAPI
+  # (github.com/tashfeenahmed/freellmapi, MIT) pools the learner's own free keys for Groq,
+  # Gemini, Cerebras, … behind one OpenAI-compatible /v1. Single-user by design: its
+  # dashboard is published on this computer's 127.0.0.1 only, and it is never on a lab network.
+  freellmapi:
+    image: ghcr.io/tashfeenahmed/freellmapi:v0.16.79
+    profiles: ["freellmapi"]
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      ENCRYPTION_KEY: ${FREELLMAPI_ENCRYPTION_KEY:-}
+      FREELLMAPI_HOST_BIND: 127.0.0.1
+      FREELLMAPI_UPDATE_CHECK: "off"
+    ports: ["127.0.0.1:${FREELLMAPI_PORT:-3001}:3001"]
+    volumes: [freellmapi-data:/app/server/data]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/ping').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    restart: unless-stopped
 
   # Local models. Mounts the user's own model store so nothing is downloaded twice;
   # runs as the host user so new downloads stay owned by them.
@@ -147,3 +173,4 @@ networks:
 
 volumes:
   pgdata:
+  freellmapi-data:

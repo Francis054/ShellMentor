@@ -134,6 +134,10 @@ HOST_OLLAMA_URL = config("HOST_OLLAMA_URL", default="http://host.docker.internal
 # Signs browser-terminal tickets; term-gateway verifies them with the same secret.
 TERM_TICKET_SECRET = config("TERM_TICKET_SECRET", default="")
 HOST_LMSTUDIO_URL = config("HOST_LMSTUDIO_URL", default="http://host.docker.internal:11436/v1")
+# FreeLLMAPI (local edition only): a gateway to free cloud AI tiers, run as the
+# `freellmapi` compose service with the learner's own free keys. Empty = not offered.
+FREELLMAPI_URL = config("FREELLMAPI_URL", default="")
+FREELLMAPI_DASHBOARD_URL = config("FREELLMAPI_DASHBOARD_URL", default="http://localhost:3001")
 LLM_TIMEOUT_S = config("LLM_TIMEOUT_S", default=300, cast=int)
 
 # --- labs ---

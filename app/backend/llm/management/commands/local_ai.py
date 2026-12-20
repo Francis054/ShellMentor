@@ -2,7 +2,10 @@
 
     python manage.py local_ai --ollama --model qwen2.5:3b
     python manage.py local_ai --lmstudio --model qwen2.5-3b-instruct
+    python manage.py local_ai --freellmapi            # free cloud AI; key pasted later in /install
 """
+import os
+
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
@@ -17,11 +20,22 @@ class Command(BaseCommand):
         src = parser.add_mutually_exclusive_group(required=True)
         src.add_argument("--ollama", action="store_true")
         src.add_argument("--lmstudio", action="store_true")
+        src.add_argument("--freellmapi", action="store_true", help="FreeLLMAPI (the freellmapi service)")
         parser.add_argument("--model", default="", help="Model to answer every task (empty: keep the current one)")
 
-    def handle(self, *args, ollama, lmstudio, model, **kw):
+    def handle(self, *args, ollama, lmstudio, freellmapi, model, **kw):
         s = LLMSettings.load()
-        if ollama:
+        if freellmapi:
+            if not settings.FREELLMAPI_URL:
+                raise CommandError("FREELLMAPI_URL is not set: turn it on with `shellmentor ai freellmapi`.")
+            s.openai_base_url = settings.FREELLMAPI_URL
+            model = model or "auto"
+            model = f"openai:{model}" if not model.startswith("openai:") else model
+            # The unified key can come from the environment (never a command-line argument).
+            key = os.environ.get("FREELLMAPI_KEY", "").strip()
+            if key:
+                s.set_openai_api_key(key)
+        elif ollama:
             s.ollama_url = settings.HOST_OLLAMA_URL
         else:
             s.openai_base_url = settings.HOST_LMSTUDIO_URL
@@ -32,6 +46,10 @@ class Command(BaseCommand):
         reachable, models, error = providers.list_models()
         names = {m["name"] for m in models}
         self.stdout.write(f"AI on this computer: {'reachable' if reachable else 'NOT reachable'}; {len(names)} models.")
+        if freellmapi and not s.openai_api_key_enc:
+            self.stdout.write("FreeLLMAPI chosen. Add your free keys at "
+                              f"{settings.FREELLMAPI_DASHBOARD_URL}, then paste its unified key at /install.")
+            return
         if not reachable:
             raise CommandError(error or "The AI on this computer did not answer.")
         if model and model not in names:

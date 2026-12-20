@@ -11,6 +11,9 @@ class LLMSettings(models.Model):
     task_models = models.JSONField(default=dict, blank=True)
     # OpenAI-compatible server (LM Studio, llama.cpp, vLLM), e.g. http://host.docker.internal:11436/v1.
     openai_base_url = models.CharField(max_length=300, blank=True, default="")
+    # API key for that server (e.g. FreeLLMAPI's unified key), Fernet-encrypted
+    # (llm.byok.encrypt). Never returned by the API: only a hint is shown.
+    openai_api_key_enc = models.TextField(blank=True, default="")
     # Which Ollama server to use. Empty = settings.OLLAMA_URL (the bundled container).
     ollama_url = models.CharField(max_length=300, blank=True, default="")
     updated_at = models.DateTimeField(auto_now=True)
@@ -27,6 +30,19 @@ class LLMSettings(models.Model):
     def ollama_base(self) -> str:
         from django.conf import settings
         return (self.ollama_url or settings.OLLAMA_URL).rstrip("/")
+
+    def openai_api_key(self) -> str:
+        if not self.openai_api_key_enc:
+            return ""
+        from llm.byok import ApiKeyError, decrypt
+        try:
+            return decrypt(self.openai_api_key_enc)
+        except ApiKeyError:
+            return ""
+
+    def set_openai_api_key(self, key: str) -> None:
+        from llm.byok import encrypt
+        self.openai_api_key_enc = encrypt(key) if key else ""
 
     def model_for(self, task: str) -> str:
         return (self.task_models or {}).get(task) or self.default_model

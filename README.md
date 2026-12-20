@@ -32,6 +32,8 @@ and work offline.
   - the **built-in Guide**: explains each step with no AI model at all;
   - the learner's **own API key** (OpenAI, Claude, Gemini, Groq, Mistral, OpenRouter);
   - a **local model** through Ollama or LM Studio, so nothing leaves the laptop.
+  - **free cloud AI** in the local edition, through [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi):
+    the learner's own free Groq, Gemini or Cerebras keys, with no model to download.
 - **Progress, streaks and an instructor view** of the whole class.
 - **A threat-intel feed** (CISA KEV, NVD, security news) with an AI daily digest.
 

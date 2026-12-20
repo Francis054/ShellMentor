@@ -24,6 +24,12 @@ It asks before every change to the computer (`--yes` answers for you; `--dry-run
    Memory is counted in whole GB, rounded down: a "16 GB" laptop reports 15.x and gets the 3b model, which is what CPU-only machines need.
 
    The AI runs on the host, not in Docker, so it uses the GPU or Apple silicon and keeps the learner's models.
+
+   **Free cloud AI instead** (`--ai freellmapi`, menu option 2):
+   - The installer downloads no model. It turns on the `freellmapi` compose service ([FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi)), which sends questions to free AI tiers (Groq, Gemini, Cerebras …) using free accounts the learner makes.
+   - The learner adds their free keys at `http://localhost:3001`, then pastes its unified key in `/install`.
+   - Questions and terminal lines go over the internet to those services. It is one person's own accounts only.
+   - It can be turned on later with `shellmentor ai freellmapi`.
 3. Downloads `shellmentor-local.tar.gz` and verifies its SHA-256. It installs to `~/.shellmentor/app`, or `%LOCALAPPDATA%\ShellMentor\app` on Windows, and keeps the previous version as `app.old`.
 4. Writes `shellmentor.env` (mode 600) with fresh random secrets and a one-time `SETUP_UNLOCK_CODE`. It also makes this install's own HTTPS certificate for localhost.
 5. Builds and starts the stack as compose project `shellmentor` on `https://localhost:8443`, or the first free port up to 8499. It points the app at the local AI (`manage.py local_ai`) and pre-pulls the lab targets.

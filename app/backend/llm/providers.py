@@ -4,11 +4,13 @@
   * OpenAI-compatible:  POST {base}/chat/completions, GET {base}/models
     (LM Studio, llama.cpp server, vLLM). Selected by naming a model "openai:<id>".
 
-Secrets (OPENAI_API_KEY) come from the environment and are never logged or returned.
+The OpenAI-compatible server's key (LLMSettings, encrypted; else OPENAI_API_KEY from the
+environment) is never logged or returned.
 """
 from __future__ import annotations
 
 import json
+import re
 import secrets
 from collections.abc import Iterator
 
@@ -34,8 +36,27 @@ def _timeout(read: float | None = None) -> httpx.Timeout:
 
 
 def _openai_headers() -> dict:
-    key = config("OPENAI_API_KEY", default="")
+    key = LLMSettings.load().openai_api_key() or config("OPENAI_API_KEY", default="")
     return {"Authorization": f"Bearer {key}"} if key else {}
+
+
+def is_freellmapi(base: str) -> bool:
+    return bool(settings.FREELLMAPI_URL) and base.rstrip("/") == settings.FREELLMAPI_URL.rstrip("/")
+
+
+# FreeLLMAPI's routers: "auto" follows its fallback chain, the others rank every free model.
+FREELLMAPI_AUTO = ["auto", "auto:smart", "auto:fast"]
+_NOT_CHAT = re.compile(r"embed|rerank|tts|whisper|transcri|speech|audio|image|video|vision-only|dall-e|flux|"
+                       r"stable-diffusion|sdxl|guard|moderation", re.I)
+
+
+def _chat_model(m: dict) -> bool:
+    """Catalogs like FreeLLMAPI's also list image, audio and embedding models."""
+    mid = str(m.get("id", ""))
+    if not mid or _NOT_CHAT.search(mid):
+        return False
+    kind = str(m.get("type") or m.get("modality") or m.get("mode") or "").lower()
+    return not kind or kind in ("chat", "text", "llm", "completion", "text->text", "text-generation")
 
 
 def _ollama() -> str:
@@ -67,16 +88,27 @@ def list_models() -> tuple[bool, list[dict], str]:
     base = LLMSettings.load().openai_base_url
     if base:
         try:
-            r = httpx.get(f"{base.rstrip('/')}/models", headers=_openai_headers(), timeout=_timeout(15))
+            free = is_freellmapi(base)
+            # FreeLLMAPI lists its whole catalog; available=true keeps the ones its keys can call.
+            r = httpx.get(f"{base.rstrip('/')}/models", params={"available": "true"} if free else None,
+                          headers=_openai_headers(), timeout=_timeout(15))
+            if free and r.status_code in (401, 403):
+                raise LLMError("FreeLLMAPI rejected the key. Copy the unified key from its Keys page.")
             r.raise_for_status()
             reachable = True
-            family = "LM Studio" if base.rstrip("/") == settings.HOST_LMSTUDIO_URL.rstrip("/") else "openai-compatible"
-            for m in r.json().get("data", []):
-                mid = m.get("id", "")
-                if not mid or "embed" in mid.lower():  # embedding models cannot chat
-                    continue
+            family = ("FreeLLMAPI" if free else
+                      "LM Studio" if base.rstrip("/") == settings.HOST_LMSTUDIO_URL.rstrip("/") else "openai-compatible")
+            ids = [m["id"] for m in r.json().get("data", []) if isinstance(m, dict) and _chat_model(m)]
+            if free and ids:  # "auto" only works once at least one free model is ready
+                ids = FREELLMAPI_AUTO + [i for i in ids if i not in FREELLMAPI_AUTO]
+            elif free:
+                error = (error + " " if error else "") + (
+                    "FreeLLMAPI has no free model ready yet: add a free key on its Keys page.")
+            for mid in ids:
                 models.append({"name": OPENAI_PREFIX + mid, "size_bytes": 0, "parameter_size": "",
                                "family": family, "modified_at": "", "source": "openai"})
+        except LLMError as exc:
+            error = (error + " " if error else "") + str(exc)
         except (httpx.HTTPError, ValueError) as exc:
             error = (error + " " if error else "") + (
                 f"OpenAI-compatible server at {base} is not reachable ({exc.__class__.__name__}).")
@@ -129,8 +161,8 @@ def _openai_stream(model: str, messages: list[dict], temperature: float, max_tok
         with httpx.stream("POST", f"{base}/chat/completions", json=payload, headers=_openai_headers(),
                           timeout=_timeout()) as r:
             if r.status_code >= 400:
-                r.read()
-                raise LLMError(f"Model server error {r.status_code}.")
+                r.read()  # the body is never passed on: it can echo the key
+                raise LLMError(_openai_status(r.status_code, is_freellmapi(base)))
             for line in r.iter_lines():
                 if not line.startswith("data:"):
                     continue
@@ -143,6 +175,16 @@ def _openai_stream(model: str, messages: list[dict], temperature: float, max_tok
                     yield delta
     except httpx.HTTPError as exc:
         raise LLMError(f"The model server did not answer ({exc.__class__.__name__}).") from exc
+
+
+def _openai_status(status: int, free: bool) -> str:
+    if status in (401, 403):
+        return ("FreeLLMAPI rejected the key. Copy the unified key from its Keys page into Settings → AI models."
+                if free else f"The model server refused the request ({status}): check its API key.")
+    if status == 429:
+        return ("The free AI limit is used up for now. Try again later, add another free key in FreeLLMAPI, "
+                "or use the built-in Guide." if free else "The model server is busy or over its limit (429). Try again later.")
+    return f"Model server error {status}."
 
 
 def chat(model: str, messages: list[dict], temperature: float = 0.2) -> str:

@@ -20,7 +20,15 @@ def _settings_payload(s: LLMSettings) -> dict:
         "task_models": {t: (s.task_models or {}).get(t, "") for t in TASKS},
         "openai_base_url": s.openai_base_url,
         "ollama_url": s.ollama_url,
+        "has_openai_key": bool(s.openai_api_key_enc),
+        "openai_key_hint": _key_hint(s),
     }
+
+
+def _key_hint(s: LLMSettings) -> str:
+    from llm.byok import hint
+    key = s.openai_api_key()
+    return hint(key) if key else ""
 
 
 def _ollama_sources() -> list[dict]:
@@ -31,7 +39,11 @@ def _ollama_sources() -> list[dict]:
 
 
 def _openai_sources() -> list[dict]:
-    return [{"key": "lmstudio", "label": "LM Studio on this computer", "url": settings.HOST_LMSTUDIO_URL}]
+    sources = [{"key": "lmstudio", "label": "LM Studio on this computer", "url": settings.HOST_LMSTUDIO_URL}]
+    if settings.FREELLMAPI_URL:  # local edition with the freellmapi service; never the online site
+        sources.append({"key": "freellmapi", "label": "FreeLLMAPI (free cloud AI)", "url": settings.FREELLMAPI_URL,
+                        "dashboard": settings.FREELLMAPI_DASHBOARD_URL, "needs_key": True})
+    return sources
 
 
 class StatusView(APIView):
@@ -51,8 +63,9 @@ class SettingsView(APIView):
         ser = SettingsSerializer(s, data=request.data)
         ser.is_valid(raise_exception=True)
         ser.save()
-        record(request.user, "llm.settings", _settings_payload(s))
-        return Response(_settings_payload(s))
+        payload = _settings_payload(s)
+        record(request.user, "llm.settings", {k: v for k, v in payload.items() if k != "openai_key_hint"})
+        return Response(payload)
 
 
 class PullView(APIView):

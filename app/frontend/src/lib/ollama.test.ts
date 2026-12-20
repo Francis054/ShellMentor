@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CUSTOM, modelLabel, OFF, openaiKeyFor, sourceKeyFor } from './ollama';
+import { CUSTOM, freeModelNote, freeSource, modelLabel, OFF, openaiKeyFor, sourceKeyFor, usesFreeLlmApi } from './ollama';
 
 const SOURCES = [
   { key: 'host', url: 'http://host.docker.internal:11435' },
@@ -21,5 +21,32 @@ describe('LM Studio', () => {
   it('labels models by server', () => {
     expect(modelLabel('openai:qwen2.5-7b-instruct', 'LM Studio')).toBe('qwen2.5-7b-instruct · LM Studio');
     expect(modelLabel('qwen2.5:3b', 'qwen2')).toBe('qwen2.5:3b');
+  });
+});
+
+describe('FreeLLMAPI helpers', () => {
+  const sources = [
+    { key: 'lmstudio', url: 'http://host.docker.internal:11436/v1' },
+    { key: 'freellmapi', url: 'http://freellmapi:3001/v1', dashboard: 'http://localhost:3001', needs_key: true },
+  ];
+
+  it('finds the source only when the server offers it', () => {
+    expect(freeSource(sources)?.dashboard).toBe('http://localhost:3001');
+    expect(freeSource(sources.slice(0, 1))).toBeUndefined();
+    expect(freeSource(undefined)).toBeUndefined();
+  });
+
+  it('knows when the saved server is FreeLLMAPI', () => {
+    expect(usesFreeLlmApi('http://freellmapi:3001/v1/', sources)).toBe(true);
+    expect(usesFreeLlmApi('http://host.docker.internal:11436/v1', sources)).toBe(false);
+    expect(usesFreeLlmApi('', sources)).toBe(false);
+    expect(usesFreeLlmApi('http://freellmapi:3001/v1', [])).toBe(false);
+  });
+
+  it('labels and explains its models', () => {
+    expect(modelLabel('openai:auto', 'FreeLLMAPI')).toBe('auto · FreeLLMAPI');
+    expect(freeModelNote('openai:auto')).toMatch(/recommended/);
+    expect(freeModelNote('openai:auto:fast')).toMatch(/fastest/);
+    expect(freeModelNote('openai:llama-3.3-70b-versatile')).toBe('');
   });
 });

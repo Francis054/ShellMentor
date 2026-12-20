@@ -10,7 +10,7 @@
 #   4. adds the `shellmentor` command; prints the one-time unlock code and opens the setup page.
 #
 # Options (when saved as a file: .\install.ps1 -Ai ollama -Model qwen2.5:3b):
-#   -Ai ollama|lmstudio|none  -Model NAME  -Port N  -Bundle FILE|URL  -Yes  -NoBrowser
+#   -Ai ollama|lmstudio|freellmapi|none  -Model NAME  -Port N  -Bundle FILE|URL  -Yes  -NoBrowser
 param(
   [string]$Ai = "", [string]$Model = "", [int]$Port = 0, [string]$Bundle = "",
   [switch]$Yes, [switch]$NoBrowser
@@ -32,7 +32,10 @@ function Ask($q) {
   return (-not $a) -or ($a -match '^[Yy]')
 }
 function Have($c) { [bool](Get-Command $c -ErrorAction SilentlyContinue) }
-function RandHex($n) { -join ((1..$n) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) }) }
+function RandHex($n) {  # secrets: a cryptographic generator, not Get-Random
+  $b = New-Object byte[] $n; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+  -join ($b | ForEach-Object { '{0:x2}' -f $_ })
+}
 function Up($url) { try { Invoke-RestMethod -Uri $url -TimeoutSec 3 | Out-Null; $true } catch { $false } }
 function WaitFor($seconds, $what, [scriptblock]$test) {
   $t = 0
@@ -78,7 +81,7 @@ if (-not (DockerOk)) {
 Ok ("Docker " + (docker version -f '{{.Server.Version}}'))
 
 # ---------------------------------------------------------------- 3. your AI
-Step "Your AI mentor (runs on this computer, so your questions stay here)"
+Step "Your AI mentor"
 $ollamaApi = "http://127.0.0.1:11434/api/version"; $lmsApi = "http://127.0.0.1:1234/v1/models"
 $lms = (Get-Command lms -ErrorAction SilentlyContinue).Source
 if (-not $lms -and (Test-Path "$env:USERPROFILE\.lmstudio\bin\lms.exe")) { $lms = "$env:USERPROFILE\.lmstudio\bin\lms.exe" }
@@ -88,16 +91,18 @@ if (-not $Ai) {
   elseif ($Yes) { $Ai = "ollama" }
   else {
     Info "No local AI found. ShellMentor can set one up for you."
-    Info "  1) Install Ollama for me (recommended: free, automatic)"
-    Info "  2) Install LM Studio for me"
-    Info "  3) No local AI for now (the built-in Guide, or your own API key)"
+    Info "  1) Install Ollama for me (recommended: free, automatic, works offline)"
+    Info "  2) Free cloud AI with FreeLLMAPI (no model download; needs internet and free accounts)"
+    Info "  3) Install LM Studio for me"
+    Info "  4) No local AI for now (the built-in Guide, or your own API key)"
     $c = Read-Host "    Choose [1]"
-    $Ai = switch ($c) { "2" { "lmstudio" } "3" { "none" } default { "ollama" } }
+    $Ai = switch ($c) { "2" { "freellmapi" } "3" { "lmstudio" } "4" { "none" } default { "ollama" } }
   }
 }
 if (-not $Model) {
   $Model = if ($ramGb -lt 7) { "qwen2.5:1.5b" } elseif ($ramGb -lt 16) { "qwen2.5:3b" } else { "qwen2.5:7b" }
   if ($Ai -eq "lmstudio") { $Model = ($Model -replace ':', '-') + "-instruct" }
+  if ($Ai -eq "freellmapi") { $Model = "auto" }
 }
 switch ($Ai) {
   "ollama" {
@@ -129,8 +134,14 @@ switch ($Ai) {
     if (WaitFor 30 "LM Studio's server" { Up $lmsApi }) { Ok "LM Studio's server is running" }
     else { Warn "LM Studio's server is not answering. In LM Studio: Developer -> Start server (port 1234)." }
   }
+  "freellmapi" {
+    Info "FreeLLMAPI runs next to ShellMentor and passes your questions to free AI services"
+    Info "(Groq, Google Gemini, Cerebras, Mistral, OpenRouter ...) using free accounts you make yourself."
+    Info "Your questions and terminal lines then go over the internet to those services."
+    Ok "No model to download"
+  }
   "none" { Info "No local AI: the built-in Guide will teach you; you can add an AI later."; $Model = "" }
-  default { Die "-Ai must be ollama, lmstudio or none" }
+  default { Die "-Ai must be ollama, lmstudio, freellmapi or none" }
 }
 
 # ---------------------------------------------------------------- 4. ShellMentor itself
@@ -194,6 +205,21 @@ if (Test-Path $envf) {
   New-Item -ItemType Directory -Force -Path (Join-Path $SmHome "models") | Out-Null
   Ok "Settings saved to $envf (port $Port)"
 }
+# FreeLLMAPI: its compose profile, its own encryption key and the address ShellMentor uses
+function EnableFreeLLMAPI($f) {
+  $t = Get-Content -Path $f
+  if (-not ($t -match '^FREELLMAPI_ENCRYPTION_KEY=')) { $t += "FREELLMAPI_ENCRYPTION_KEY=$(RandHex 32)" }
+  if (-not ($t -match '^FREELLMAPI_URL=')) { $t += "FREELLMAPI_URL=http://freellmapi:3001/v1" }
+  $t = $t | ForEach-Object {
+    if ($_ -match '^COMPOSE_PROFILES=(.*)$') {
+      $p = @($Matches[1] -split ',' | Where-Object { $_ })
+      if ($p -notcontains 'freellmapi') { $p += 'freellmapi' }
+      "COMPOSE_PROFILES=" + ($p -join ',')
+    } else { $_ }
+  }
+  Set-Content -Path $f -Value $t -Encoding ascii
+}
+if ($Ai -eq "freellmapi") { EnableFreeLLMAPI $envf; Ok "FreeLLMAPI turned on" }
 $certs = Join-Path $SmHome "certs"
 if (-not (Test-Path (Join-Path $certs "dev.crt"))) {
   New-Item -ItemType Directory -Force -Path $certs | Out-Null
@@ -219,7 +245,7 @@ Info "Getting the practice targets ready (Juice Shop, DVWA)..."
 foreach ($img in "bkimminich/juice-shop:latest", "vulnerables/web-dvwa:latest") { docker pull -q $img | Out-Null }
 if ($Ai -ne "none") {
   Compose exec -T web python manage.py local_ai "--$Ai" --model $Model
-  if ($LASTEXITCODE -eq 0) { Ok "ShellMentor uses your $Ai ($Model)" } else { Warn "ShellMentor cannot reach your $Ai yet; finish this on the setup page." }
+  if ($LASTEXITCODE -eq 0) { if ($Ai -eq "freellmapi") { Ok "ShellMentor uses FreeLLMAPI (model: auto)" } else { Ok "ShellMentor uses your $Ai ($Model)" } } else { Warn "ShellMentor cannot reach your $Ai yet; finish this on the setup page." }
 }
 
 # ---------------------------------------------------------------- 7. the shellmentor command
@@ -241,7 +267,19 @@ switch ($Cmd) {
   "open" { Start-Process $url; $url }
   "logs" { if ($A1) { Compose logs --tail 200 -f $A1 } else { Compose logs --tail 200 -f } }
   "unlock-code" { "Unlock code: $(Val SETUP_UNLOCK_CODE)"; "Enter it at $url/install (only needed until the first admin account exists)." }
-  "ai" { $src = if ($A1) { $A1 } else { "ollama" }; if ($A2) { Compose exec -T web python manage.py local_ai "--$src" --model $A2 } else { Compose exec -T web python manage.py local_ai "--$src" } }
+  "ai" { $src = if ($A1) { $A1 } else { "ollama" }
+    if ($src -eq "freellmapi") {
+      $t = Get-Content -Path $envf
+      if (-not ($t -match '^FREELLMAPI_ENCRYPTION_KEY=')) { $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); $t += "FREELLMAPI_ENCRYPTION_KEY=" + (-join ($b | ForEach-Object { '{0:x2}' -f $_ })) }
+      if (-not ($t -match '^FREELLMAPI_URL=')) { $t += "FREELLMAPI_URL=http://freellmapi:3001/v1" }
+      $t = $t | ForEach-Object { if ($_ -match '^COMPOSE_PROFILES=(.*)$') { $p = @($Matches[1] -split ',' | Where-Object { $_ }); if ($p -notcontains 'freellmapi') { $p += 'freellmapi' }; "COMPOSE_PROFILES=" + ($p -join ',') } else { $_ } }
+      Set-Content -Path $envf -Value $t -Encoding ascii
+      Compose up -d
+      "FreeLLMAPI is at http://localhost:3001: create its account and add your free keys on its Keys page,"
+      "then paste its unified key in ShellMentor under Settings -> AI models (or the setup page)."
+      "Note: your questions and terminal lines go over the internet to the free AI services you add."
+    }
+    if ($A2) { Compose exec -T web python manage.py local_ai "--$src" --model $A2 } else { Compose exec -T web python manage.py local_ai "--$src" } }
   "trust-cert" { Import-Certificate -FilePath "$SmHome\certs\dev.crt" -CertStoreLocation Cert:\CurrentUser\Root | Out-Null; "Trusted for Edge and Chrome. Restart the browser." }
   "update" { $env:SHELLMENTOR_URL = $url0; Invoke-Expression ((Invoke-WebRequest -UseBasicParsing "$url0/download/install.ps1").Content) }
   "uninstall" {
@@ -253,7 +291,7 @@ switch ($Cmd) {
     } else { Compose down --rmi local; "ShellMentor removed; progress kept (shellmentor uninstall --purge deletes it)." }
   }
   "version" { Get-Content "$app\VERSION" }
-  default { "shellmentor  start | stop | restart | status | open | logs [service] | unlock-code | ai ollama|lmstudio [model] | trust-cert | update | uninstall [--purge] | version" }
+  default { "shellmentor  start | stop | restart | status | open | logs [service] | unlock-code | ai ollama|lmstudio [model] | ai freellmapi | trust-cert | update | uninstall [--purge] | version" }
 }
 '@
 $cli = $cli.Replace("__SMHOME__", $SmHome).Replace("__URL__", $ShellMentorUrl)
@@ -272,6 +310,10 @@ Write-Host "  1. Open $url"
 Write-Host "  2. Enter this unlock code:  " -NoNewline; Write-Host $code -ForegroundColor Yellow
 Write-Host "     (shown again any time with: shellmentor unlock-code)"
 Write-Host "  3. Create your admin account and start learning."
+if ($Ai -eq "freellmapi") {
+  Write-Host "  Free cloud AI: open http://localhost:3001 (FreeLLMAPI), create its account, add your free keys"
+  Write-Host "  on its Keys page, then paste its unified key on the setup page's AI step."
+}
 Write-Host "  Your browser will warn once about the certificate: it was made on this computer for localhost."
 Write-Host "  Choose 'Advanced', then continue to localhost. (Or run: shellmentor trust-cert)"
 if (-not $NoBrowser) { Start-Process $url }

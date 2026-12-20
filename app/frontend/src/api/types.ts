@@ -82,12 +82,21 @@ export interface LlmSettings {
   openai_base_url: string;
   /** Empty = the bundled Ollama container. */
   ollama_url: string;
+  /** The OpenAI-compatible server's key is never sent back: only whether one is saved, and its last 4. */
+  has_openai_key?: boolean;
+  openai_key_hint?: string;
 }
+
+/** What the settings form may send: the key is write-only. */
+export type LlmSettingsUpdate = LlmSettings & { openai_api_key?: string; clear_openai_api_key?: boolean };
 
 export interface OllamaSource {
   key: string;
   label: string;
   url: string;
+  /** FreeLLMAPI: its dashboard on this computer, and that it needs its unified key. */
+  dashboard?: string;
+  needs_key?: boolean;
 }
 
 export interface LlmStatus {

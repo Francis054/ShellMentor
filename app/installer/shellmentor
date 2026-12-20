@@ -30,8 +30,22 @@ case "${1:-help}" in
   unlock-code)
     echo "Unlock code: $(val SETUP_UNLOCK_CODE)"
     echo "Enter it at $URL/install (only needed until the first admin account exists)." ;;
-  ai)      # point ShellMentor at this computer's Ollama or LM Studio: shellmentor ai ollama qwen2.5:3b
+  ai)      # choose the AI: shellmentor ai ollama qwen2.5:3b | ai lmstudio | ai freellmapi
     shift; src="${1:-ollama}"; model="${2:-}"
+    case "$src" in ollama|lmstudio|freellmapi) ;; *) echo "Use: shellmentor ai ollama|lmstudio|freellmapi [model]" >&2; exit 2 ;; esac
+    if [ "$src" = freellmapi ]; then  # turn on the FreeLLMAPI service (free cloud AI, your own free keys)
+      grep -q '^FREELLMAPI_ENCRYPTION_KEY=' "$ENVF" ||
+        echo "FREELLMAPI_ENCRYPTION_KEY=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')" >>"$ENVF"
+      grep -q '^FREELLMAPI_URL=' "$ENVF" || echo "FREELLMAPI_URL=http://freellmapi:3001/v1" >>"$ENVF"
+      profiles="$(val COMPOSE_PROFILES)"
+      case ",$profiles," in *,freellmapi,*) ;; *)
+        sed -i.bak "s/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=${profiles:+$profiles,}freellmapi/" "$ENVF" && rm -f "$ENVF.bak" ;;
+      esac
+      compose up -d
+      echo "FreeLLMAPI is at http://localhost:3001: create its account and add your free keys on its Keys page,"
+      echo "then paste its unified key in ShellMentor under Settings → AI models (or the setup page)."
+      echo "Note: your questions and terminal lines go over the internet to the free AI services you add."
+    fi
     compose exec -T web python manage.py local_ai "--$src" ${model:+--model "$model"} </dev/null ;;
   trust-cert)
     crt="$SM_HOME/certs/dev.crt"
@@ -73,6 +87,7 @@ shellmentor — ShellMentor local edition ($URL)
   logs [service]           follow the logs (web, nginx, sandbox-runner, ...)
   unlock-code              the one-time code for the first setup
   ai ollama|lmstudio [model]  use this computer's AI (and model) for everyone
+  ai freellmapi            free cloud AI instead, with your own free keys (needs internet)
   trust-cert               stop the browser's certificate warning
   update                   get the newest ShellMentor (keeps your progress)
   uninstall [--purge]      remove ShellMentor (--purge also deletes progress)

@@ -17,8 +17,10 @@ import { useLoaderData, useNavigate } from 'react-router';
 import { api, ApiError, ensureCsrf, messageOf, sse } from '@/src/api/client';
 import type { Level, LlmStatus, LlmTestResult } from '@/src/api/types';
 import { CheckIcon, CpuIcon, DownloadIcon, KeyIcon, PlayIcon, RefreshIcon } from '@/src/components/icons';
+import FreeAiPanel from '@/src/components/FreeAiPanel';
 import { GoldButton } from '@/src/components/ui';
 import { formatGb } from '@/src/lib/format';
+import { freeModelNote, freeSource, usesFreeLlmApi } from '@/src/lib/ollama';
 import StandalonePage from '../StandalonePage';
 
 import type { InstallState } from '../loaders/auth';
@@ -135,7 +137,19 @@ export default function InstallPage() {
     }
   };
 
-  const rec = state.recommended_model;
+  const saveFreeKey = async (key: string) => {
+    if (!llm) return;
+    try {
+      await api.put('/api/llm/settings/', { ...llm.settings, openai_api_key: key });
+    } catch (err) {
+      throw new Error(first(err, 'openai_api_key'));
+    }
+    await loadAi();
+  };
+
+  const free = freeSource(llm?.openai_sources);
+  const freeOn = Boolean(llm && usesFreeLlmApi(llm.settings.openai_base_url, llm.openai_sources));
+  const rec = freeOn ? 'auto' : state.recommended_model;
   const hasRec = llm?.models.some((m) => m.name === rec || m.name === `openai:${rec}`);
   const pct = pull?.total ? Math.round(((pull.completed ?? 0) / pull.total) * 100) : null;
 
@@ -215,12 +229,29 @@ export default function InstallPage() {
       {step === 2 && (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <Typography>
-            Your AI mentor runs on this computer, so your questions and terminal never leave it. Pick the model it uses.
+            {freeOn
+              ? 'Your AI mentor uses free cloud AI through FreeLLMAPI, which runs on this computer. Connect it, then pick the model.'
+              : 'Your AI mentor runs on this computer, so your questions and terminal never leave it. Pick the model it uses.'}
           </Typography>
+          {freeOn && free && llm && (
+            <FreeAiPanel
+              source={free}
+              hasKey={Boolean(llm.settings.has_openai_key)}
+              keyHint={llm.settings.openai_key_hint}
+              onSaveKey={saveFreeKey}
+            />
+          )}
           {!llm ? (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <CircularProgress size={16} /> Looking for the AI on this computer…
             </Box>
+          ) : freeOn && llm.models.length === 0 ? (
+            <Alert severity="info">
+              {llm.settings.has_openai_key
+                ? llm.error || 'FreeLLMAPI has no free model ready yet.'
+                : 'Save the FreeLLMAPI key above, then press Check again.'}{' '}
+              After adding keys in FreeLLMAPI, press <em>Check again</em>.
+            </Alert>
           ) : !llm.reachable ? (
             <Alert severity="warning">
               ShellMentor cannot reach Ollama or LM Studio on this computer. Start it, then press <em>Check again</em>.
@@ -229,7 +260,7 @@ export default function InstallPage() {
             </Alert>
           ) : (
             <>
-              {rec && !hasRec && (
+              {!freeOn && rec && !hasRec && (
                 <Alert severity="info" icon={<DownloadIcon />}>
                   The installer picked <strong>{rec}</strong> for this computer, and it is not downloaded yet.{' '}
                   <Button size="small" onClick={() => void download(rec)} disabled={pull?.busy}>
@@ -252,7 +283,11 @@ export default function InstallPage() {
                     <MenuItem key={m.name} value={m.name}>
                       {m.name.replace(/^openai:/, '')}
                       {m.size_bytes ? ` · ${formatGb(m.size_bytes)}` : ''}
-                      {m.name === rec || m.name === `openai:${rec}` ? ' · recommended' : ''}
+                      {freeOn && freeModelNote(m.name)
+                        ? ` · ${freeModelNote(m.name)}`
+                        : m.name === rec || m.name === `openai:${rec}`
+                          ? ' · recommended'
+                          : ''}
                     </MenuItem>
                   ))}
                 </TextField>

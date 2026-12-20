@@ -37,9 +37,29 @@ def _server_url(value: str, *, allow_path: bool, example: str) -> str:
 
 
 class SettingsSerializer(serializers.ModelSerializer):
+    # Write-only: the OpenAI-compatible server's key (e.g. FreeLLMAPI's unified key).
+    # Omitted or blank keeps the saved key; clear_openai_api_key removes it.
+    openai_api_key = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=500,
+                                           trim_whitespace=True)
+    clear_openai_api_key = serializers.BooleanField(write_only=True, required=False, default=False)
+
     class Meta:
         model = LLMSettings
-        fields = ["default_model", "task_models", "openai_base_url", "ollama_url"]
+        fields = ["default_model", "task_models", "openai_base_url", "ollama_url",
+                  "openai_api_key", "clear_openai_api_key"]
+
+    def validate_openai_api_key(self, value):
+        if value and (any(c.isspace() for c in value) or not value.isprintable()):
+            raise serializers.ValidationError("That does not look like an API key.")
+        return value
+
+    def update(self, instance, validated_data):
+        key = validated_data.pop("openai_api_key", "")
+        if validated_data.pop("clear_openai_api_key", False):
+            instance.set_openai_api_key("")
+        if key:
+            instance.set_openai_api_key(key)
+        return super().update(instance, validated_data)
 
     def validate_ollama_url(self, value):
         return _server_url(value, allow_path=False, example="http://host.docker.internal:11435")

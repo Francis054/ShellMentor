@@ -13,7 +13,9 @@
 #   6. prints a one-time unlock code and opens the setup page, where you create your admin account.
 #
 # Options:
-#   --ai ollama|lmstudio|none   which AI to use (default: the one you have, else ask)
+#   --ai ollama|lmstudio|freellmapi|none
+#                               which AI to use (default: the one you have, else ask);
+#                               freellmapi = free cloud AI with your own free keys, no model download
 #   --model NAME                model to download (default: picked from your memory)
 #   --port N                    HTTPS port (default: first free from 8443)
 #   --home DIR                  where ShellMentor lives (default: ~/.shellmentor)
@@ -162,7 +164,7 @@ fi
 [ "$DRY" = 0 ] && ok "Docker $("${DOCKER[@]}" version -f '{{.Server.Version}}' 2>/dev/null), Compose $("${DOCKER[@]}" compose version --short 2>/dev/null)"
 
 # ---------------------------------------------------------------- 3. your AI
-step "Your AI mentor (runs on this computer, so your questions stay here)"
+step "Your AI mentor"
 ollama_up()   { curl -fs -m 3 -o /dev/null http://127.0.0.1:11434/api/version; }
 lmstudio_up() { curl -fs -m 3 -o /dev/null http://127.0.0.1:1234/v1/models; }
 LMS="$(command -v lms || true)"; [ -z "$LMS" ] && [ -x "$HOME/.lmstudio/bin/lms" ] && LMS="$HOME/.lmstudio/bin/lms"
@@ -172,10 +174,11 @@ if [ -z "$AI" ]; then
   else
     info "No local AI found. ShellMentor can set one up for you."
     case "$(choose "Which AI should ShellMentor use?" 1 \
-      "Install Ollama for me (recommended: free, automatic)" \
+      "Install Ollama for me (recommended: free, automatic, works offline)" \
+      "Free cloud AI with FreeLLMAPI (no model download; needs internet and free accounts)" \
       "I will install LM Studio myself (opens its download page)" \
       "No local AI for now (the built-in Guide, or your own API key)")" in
-      1) AI=ollama ;; 2) AI=lmstudio ;; *) AI=none ;;
+      1) AI=ollama ;; 2) AI=freellmapi ;; 3) AI=lmstudio ;; *) AI=none ;;
     esac
   fi
 fi
@@ -183,6 +186,7 @@ fi
 if [ -z "$MODEL" ]; then
   if [ "$RAM_GB" -lt 7 ]; then MODEL=qwen2.5:1.5b; elif [ "$RAM_GB" -lt 16 ]; then MODEL=qwen2.5:3b; else MODEL=qwen2.5:7b; fi
   [ "$AI" = lmstudio ] && MODEL="$(echo "$MODEL" | sed 's/:/-/')-instruct"
+  [ "$AI" = freellmapi ] && MODEL=auto
 fi
 
 case "$AI" in
@@ -228,8 +232,13 @@ case "$AI" in
     [ "$DRY" = 0 ] && { wait_for 30 "LM Studio's server" lmstudio_up && ok "LM Studio's server is running" ||
       warn "LM Studio's server is not answering. In LM Studio: Developer → Start server (port 1234)."; }
     ;;
+  freellmapi)
+    info "FreeLLMAPI runs next to ShellMentor and passes your questions to free AI services"
+    info "(Groq, Google Gemini, Cerebras, Mistral, OpenRouter …) using free accounts you make yourself."
+    info "Your questions and terminal lines then go over the internet to those services."
+    ok "No model to download" ;;
   none) info "No local AI: ShellMentor's built-in Guide will teach you; you can add an AI later." ; MODEL="" ;;
-  *) die "--ai must be ollama, lmstudio or none" ;;
+  *) die "--ai must be ollama, lmstudio, freellmapi or none" ;;
 esac
 
 # ---------------------------------------------------------------- 4. ShellMentor itself
@@ -325,6 +334,20 @@ EOF
   [ "$DRY" = 1 ] && info "Would save settings to $ENVF (port $PORT)" || ok "Settings saved to $ENVF (port $PORT)"
 fi
 
+# FreeLLMAPI: its compose profile, its own encryption key and the address ShellMentor uses
+enable_freellmapi() {
+  local f="$1" profiles
+  grep -q '^FREELLMAPI_ENCRYPTION_KEY=' "$f" || echo "FREELLMAPI_ENCRYPTION_KEY=$(rand_hex 32)" >>"$f"
+  grep -q '^FREELLMAPI_URL=' "$f" || echo "FREELLMAPI_URL=http://freellmapi:3001/v1" >>"$f"
+  profiles="$(sed -n 's/^COMPOSE_PROFILES=//p' "$f")"
+  case ",$profiles," in *,freellmapi,*) ;; *)
+    sed -i.bak "s/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=${profiles:+$profiles,}freellmapi/" "$f" && rm -f "$f.bak" ;;
+  esac
+}
+if [ "$AI" = freellmapi ]; then
+  if [ "$DRY" = 1 ]; then info "Would turn on FreeLLMAPI in $ENVF"; else enable_freellmapi "$ENVF"; ok "FreeLLMAPI turned on"; fi
+fi
+
 # this install's own HTTPS certificate for localhost
 CERTS="$SM_HOME/certs"
 if [ ! -f "$CERTS/dev.crt" ] && [ "$DRY" = 0 ]; then
@@ -356,7 +379,8 @@ info "Getting the practice targets ready (Juice Shop, DVWA)…"
 for img in bkimminich/juice-shop:latest vulnerables/web-dvwa:latest; do run "${DOCKER[@]}" pull -q "$img" >/dev/null || warn "Could not download $img now; it downloads on the first lab."; done
 
 if [ "$AI" != none ] && [ "$DRY" = 0 ]; then
-  if compose exec -T web python manage.py local_ai "--$AI" --model "$MODEL" </dev/null; then ok "ShellMentor uses your $AI ($MODEL)"
+  if compose exec -T web python manage.py local_ai "--$AI" --model "$MODEL" </dev/null; then
+    if [ "$AI" = freellmapi ]; then ok "ShellMentor uses FreeLLMAPI (model: auto)"; else ok "ShellMentor uses your $AI ($MODEL)"; fi
   else warn "ShellMentor cannot reach your $AI yet; finish this on the setup page."; fi
 fi
 
@@ -389,6 +413,14 @@ cat <<EOF
   2. Enter this unlock code:  ${Y}${B}$CODE${N}
      (shown again any time with: shellmentor unlock-code)
   3. Create your admin account and start learning.
+EOF
+[ "$AI" = freellmapi ] && cat <<EOF
+
+  ${B}Free cloud AI:${N} open ${B}http://localhost:3001${N} (FreeLLMAPI), create its account,
+  add your free keys on its Keys page, then paste its unified key on the
+  setup page's AI step.
+EOF
+cat <<EOF
 
   Your browser will warn once about the certificate: it was made on this
   computer for localhost. Choose "Advanced", then continue to localhost.

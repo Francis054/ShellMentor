@@ -13,12 +13,13 @@ import Typography from '@mui/material/Typography';
 import { MaterialReactTable, useMaterialReactTable, type MRT_ColumnDef } from 'material-react-table';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLoaderData, useRevalidator } from 'react-router';
-import { api, messageOf, sse } from '@/src/api/client';
+import { api, ApiError, messageOf, sse } from '@/src/api/client';
 import { LLM_TASKS, type LlmModel, type LlmSettings, type LlmStatus, type LlmTask, type LlmTestResult } from '@/src/api/types';
+import FreeAiPanel from '@/src/components/FreeAiPanel';
 import { CpuIcon, DownloadIcon, PlayIcon, RefreshIcon } from '@/src/components/icons';
 import { Badge, EmptyState, GlassCard, PageHeader } from '@/src/components/ui';
 import { formatDate, formatGb } from '@/src/lib/format';
-import { CUSTOM, modelLabel, OFF, openaiKeyFor, sourceKeyFor } from '@/src/lib/ollama';
+import { CUSTOM, FREELLMAPI, modelLabel, OFF, openaiKeyFor, sourceKeyFor } from '@/src/lib/ollama';
 import type { settingsLoader } from '../../loaders/data';
 
 const TASK_LABELS: Record<LlmTask, { label: string; help: string }> = {
@@ -103,6 +104,18 @@ export default function Settings() {
     if (key === CUSTOM) return;
     setForm((f) => ({ ...f, openai_base_url: key === OFF ? '' : openaiSources.find((s) => s.key === key)?.url ?? '' }));
   };
+
+  // FreeLLMAPI's unified key: saved with the chosen server, never sent back (only its last 4).
+  const saveFreeKey = async (key: string) => {
+    try {
+      const saved = await api.put<LlmSettings>('/api/llm/settings/', { ...form, openai_api_key: key });
+      setForm({ ...saved, task_models: withTasks(saved.task_models) });
+    } catch (err) {
+      throw new Error(err instanceof ApiError && err.field('openai_api_key') ? (err.field('openai_api_key') as string) : messageOf(err));
+    }
+    await sync().catch(() => undefined);
+  };
+  const freeSrc = openaiSources.find((s) => s.key === FREELLMAPI);
 
   const missingDefault = Boolean(status.reachable && form.default_model && !modelNames.includes(form.default_model));
 
@@ -335,6 +348,16 @@ export default function Settings() {
             </Button>
           </Box>
         </Box>
+        {openaiKey === FREELLMAPI && freeSrc && (
+          <Box sx={{ mt: 2 }}>
+            <FreeAiPanel
+              source={freeSrc}
+              hasKey={Boolean(status.settings.has_openai_key)}
+              keyHint={status.settings.openai_key_hint}
+              onSaveKey={saveFreeKey}
+            />
+          </Box>
+        )}
       </GlassCard>
 
       <GlassCard title="Installed models" titleId="llm-models" subtitle={`${status.models.length} on the server`} flush>
